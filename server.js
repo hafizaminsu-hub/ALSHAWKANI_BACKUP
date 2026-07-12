@@ -1,6 +1,6 @@
 // ============================================================
 // server.js - خادم نظام الشوكاني (Express) - نسخة Render
-// الإصدار: 2.1.0 (متوافق مع Render و Persistent Disk)
+// الإصدار: 2.1.1 (مع إصلاح مشكلة الجلسة)
 // ============================================================
 
 require('dotenv').config();
@@ -40,7 +40,11 @@ const PORT = process.env.PORT || 3000;
 // ============================================================
 // 2. الميدلوير (Middleware)
 // ============================================================
-app.use(cors({ origin: true, credentials: true }));
+app.use(cors({ 
+    origin: true, 
+    credentials: true 
+}));
+
 app.use(bodyParser.json({ limit: '50mb' }));
 app.use(bodyParser.urlencoded({ extended: true, limit: '50mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
@@ -49,16 +53,17 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 app.use('/backups', express.static(path.join(__dirname, 'backups')));
 
 // ============================================================
-// 3. إعداد الجلسات (Session)
+// 3. إعداد الجلسات (Session) - تم إصلاحها
 // ============================================================
 app.use(session({
   secret: process.env.SESSION_SECRET || 'شوكاني_سري_آمن_جدا_2026',
   resave: false,
   saveUninitialized: false,
   cookie: { 
-    secure: process.env.NODE_ENV === 'production', 
-    maxAge: 1000 * 60 * 60 * 24,
-    sameSite: 'lax'
+    secure: false,  // تم التعطيل لإصلاح مشكلة Render
+    maxAge: 1000 * 60 * 60 * 24, // 24 ساعة
+    sameSite: 'lax',
+    httpOnly: true
   }
 }));
 
@@ -936,7 +941,6 @@ app.post('/api/backups/create', isAuthenticated, async (req, res) => {
     const fileName = `backup-${timestamp}.db`;
     const filePath = path.join(backupDir, fileName);
 
-    // نسخ ملف قاعدة البيانات
     const dbPath = DB_PATH;
     if (fs.existsSync(dbPath)) {
       fs.copyFileSync(dbPath, filePath);
