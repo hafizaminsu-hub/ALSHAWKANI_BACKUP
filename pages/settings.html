@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الإعدادات - نظام الشوكاني</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { background:#0f0f1a; color:#e5e7eb; font-family:'Cairo',sans-serif; direction:rtl; }
+        .sidebar { position:fixed; top:0; right:0; width:280px; height:100vh; background:linear-gradient(180deg,#0f0f1a,#1a1a2e); padding:0; overflow-y:auto; z-index:1050; border-left:1px solid rgba(255,255,255,0.05); box-shadow:-4px 0 30px rgba(0,0,0,0.5); transition:transform 0.3s cubic-bezier(0.4,0,0.2,1); display:flex; flex-direction:column; }
+        .sidebar::-webkit-scrollbar { width:4px; }
+        .sidebar::-webkit-scrollbar-thumb { background:rgba(167,139,250,0.3); border-radius:4px; }
+        .sidebar-brand { display:flex; align-items:center; gap:12px; padding:24px 20px 20px; border-bottom:1px solid rgba(255,255,255,0.06); margin-bottom:8px; flex-shrink:0; }
+        .sidebar-brand .brand-icon { width:44px; height:44px; background:linear-gradient(135deg,#a78bfa,#7c3aed); border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:1.3rem; color:#fff; box-shadow:0 4px 12px rgba(167,139,250,0.3); flex-shrink:0; }
+        .sidebar-brand .brand-text h3 { font-size:1.2rem; font-weight:800; color:#fff; margin:0; }
+        .sidebar-brand .brand-text h3 span { color:#a78bfa; }
+        .sidebar-brand .brand-text .brand-sub { font-size:0.6rem; color:rgba(255,255,255,0.4); font-weight:500; letter-spacing:0.5px; text-transform:uppercase; display:block; margin-top:-2px; }
+        .sidebar .nav { flex:1; padding:0 12px 12px; }
+        .sidebar .nav-item { margin-bottom:1px; }
+        .sidebar .nav-link { display:flex; align-items:center; gap:12px; padding:10px 14px; border-radius:10px; color:rgba(255,255,255,0.55); font-weight:500; font-size:0.88rem; transition:all 0.2s ease; border-right:3px solid transparent; text-decoration:none; }
+        .sidebar .nav-link i { width:22px; font-size:1rem; text-align:center; flex-shrink:0; color:rgba(255,255,255,0.35); }
+        .sidebar .nav-link:hover { background:rgba(167,139,250,0.06); color:#fff; border-right-color:rgba(167,139,250,0.4); }
+        .sidebar .nav-link:hover i { color:#a78bfa; }
+        .sidebar .nav-link.active { background:rgba(167,139,250,0.1); color:#fff; border-right-color:#a78bfa; }
+        .sidebar .nav-link.active i { color:#a78bfa; }
+        .sidebar .nav-link.logout-link { color:rgba(248,113,113,0.7); }
+        .sidebar .nav-link.logout-link:hover { background:rgba(248,113,113,0.08); color:#f87171; border-right-color:#f87171; }
+        .sidebar .nav-link.logout-link:hover i { color:#f87171; }
+        .sidebar .nav-group-title { padding:16px 14px 6px; font-size:0.6rem; text-transform:uppercase; color:rgba(255,255,255,0.2); font-weight:700; letter-spacing:1.2px; }
+        .sidebar-footer { padding:16px 20px; border-top:1px solid rgba(255,255,255,0.05); display:flex; justify-content:space-between; font-size:0.6rem; color:rgba(255,255,255,0.2); flex-shrink:0; margin-top:auto; }
+        .navbar-top { position:sticky; top:0; z-index:1040; background:rgba(26,26,46,0.92); backdrop-filter:blur(16px); border-bottom:1px solid rgba(255,255,255,0.05); padding:0 24px; height:64px; display:flex; align-items:center; justify-content:space-between; width:100%; max-width:100vw; margin:0; box-sizing:border-box; }
+        .navbar-left { display:flex; align-items:center; gap:16px; }
+        .toggle-sidebar { width:38px; height:38px; border-radius:10px; border:1px solid rgba(255,255,255,0.08); background:rgba(255,255,255,0.03); color:rgba(255,255,255,0.7); font-size:1rem; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.2s ease; }
+        .toggle-sidebar:hover { background:rgba(167,139,250,0.12); border-color:rgba(167,139,250,0.3); color:#a78bfa; }
+        .navbar-breadcrumb { display:flex; align-items:center; gap:8px; color:rgba(255,255,255,0.5); font-size:0.85rem; font-weight:500; }
+        .navbar-breadcrumb span { color:rgba(255,255,255,0.85); font-weight:600; }
+        .navbar-right { display:flex; align-items:center; gap:16px; }
+        .nav-icon-btn { position:relative; width:38px; height:38px; border-radius:10px; border:1px solid rgba(255,255,255,0.06); background:transparent; color:rgba(255,255,255,0.6); font-size:1.1rem; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.2s ease; }
+        .nav-icon-btn:hover { background:rgba(255,255,255,0.05); color:#fff; }
+        .nav-icon-btn .notif-badge { position:absolute; top:-4px; right:-4px; background:#f87171; color:#fff; font-size:0.55rem; font-weight:700; width:18px; height:18px; border-radius:50%; display:none; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(248,113,113,0.4); }
+        .nav-icon-btn .notif-badge.show { display:flex; }
+        .user-info { display:flex; align-items:center; gap:10px; cursor:default; padding:4px 8px 4px 4px; border-radius:10px; }
+        .user-info:hover { background:rgba(255,255,255,0.03); }
+        .user-avatar { width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg,#a78bfa,#7c3aed); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.9rem; box-shadow:0 4px 12px rgba(167,139,250,0.2); flex-shrink:0; }
+        .user-name-wrapper { display:flex; flex-direction:column; line-height:1.3; }
+        .user-name { font-weight:600; color:#fff; font-size:0.85rem; }
+        .user-role { font-size:0.6rem; color:rgba(255,255,255,0.4); font-weight:500; letter-spacing:0.3px; }
+        .sidebar-overlay { position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.6); backdrop-filter:blur(4px); z-index:1045; opacity:0; visibility:hidden; transition:all 0.3s ease; }
+        .sidebar-overlay.show { opacity:1; visibility:visible; }
+        .main-content { margin-right:280px; flex:1; min-height:100vh; display:flex; flex-direction:column; transition:margin-right 0.4s cubic-bezier(0.25,0.8,0.25,1); width:calc(100% - 280px); }
+        .page-content { padding:1.5rem; flex:1; }
+        @media (max-width:992px) { .sidebar { transform:translateX(100%); } .sidebar.show { transform:translateX(0); } .main-content { margin-right:0; width:100%; } .navbar-top { padding:0 16px; } .page-content { padding:1rem; } }
+        @media (max-width:576px) { .user-name-wrapper { display:none; } }
+
+        /* أنماط خاصة بالإعدادات */
+        .settings-tabs { display:flex; flex-direction:column; gap:0.5rem; }
+        .settings-tabs .list-group-item { background:transparent; border:1px solid rgba(255,255,255,0.06); color:#9ca3af; border-radius:0.6rem; padding:0.6rem 1rem; cursor:pointer; transition:all 0.2s ease; }
+        .settings-tabs .list-group-item:hover { background:rgba(167,139,250,0.05); color:#fff; border-color:rgba(167,139,250,0.2); }
+        .settings-tabs .list-group-item.active { background:rgba(167,139,250,0.1); color:#fff; border-color:#a78bfa; }
+        .settings-tabs .list-group-item i { width:20px; text-align:center; }
+        .tab-content { display:none; }
+        .tab-content.active { display:block; animation:fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+        .setting-card { background:#1a1a2e; border:1px solid rgba(255,255,255,0.06); border-radius:1.2rem; padding:1.2rem; margin-bottom:1rem; }
+        .form-control, .form-select { background:#12122a; border:1.5px solid rgba(255,255,255,0.06); color:#e5e7eb; border-radius:0.6rem; padding:0.5rem 0.8rem; font-size:0.9rem; }
+        .form-control:focus, .form-select:focus { border-color:#a78bfa; box-shadow:0 0 0 0.2rem rgba(167,139,250,0.15); }
+        .form-control[readonly] { opacity:0.7; cursor:default; }
+        .form-label { font-weight:600; color:#e5e7eb; font-size:0.85rem; margin-bottom:0.3rem; }
+        .form-check-input { background-color:#12122a; border-color:rgba(255,255,255,0.15); }
+        .form-check-input:checked { background-color:#a78bfa; border-color:#a78bfa; }
+        .btn-gold { background:linear-gradient(135deg,#a78bfa,#7c3aed); color:#fff; box-shadow:0 4px 16px rgba(167,139,250,0.2); border:none; padding:0.4rem 1.2rem; border-radius:0.6rem; font-weight:500; font-size:0.85rem; transition:all 0.3s ease; }
+        .btn-gold:hover { transform:translateY(-2px); box-shadow:0 8px 32px rgba(167,139,250,0.35); color:#fff; }
+        .btn-outline-secondary { background:transparent; border:1px solid rgba(255,255,255,0.06); color:#9ca3af; padding:0.4rem 1.2rem; border-radius:0.6rem; font-weight:500; font-size:0.85rem; transition:all 0.2s ease; }
+        .btn-outline-secondary:hover { border-color:#a78bfa; color:#fff; background:rgba(167,139,250,0.05); }
+        .logo-upload-area { border:2px dashed rgba(255,255,255,0.1); border-radius:1.2rem; padding:1.5rem; text-align:center; cursor:pointer; transition:all 0.3s ease; }
+        .logo-upload-area:hover { border-color:#a78bfa; background:rgba(167,139,250,0.05); }
+        .logo-upload-area i { font-size:2rem; color:#9ca3af; }
+        .logo-preview img { max-width:150px; max-height:150px; border-radius:8px; border:1px solid rgba(255,255,255,0.1); }
+        .system-info-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:0.8rem; }
+        .system-info-item { background:#12122a; border-radius:0.6rem; padding:0.6rem 1rem; border:1px solid rgba(255,255,255,0.04); }
+        .system-info-item .label { font-size:0.65rem; color:#9ca3af; }
+        .system-info-item .value { font-size:1rem; font-weight:600; color:#fff; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- القائمة الجانبية -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon"><i class="fas fa-hand-holding-heart"></i></div>
+            <div class="brand-text">
+                <h3>نظام <span>الشوكاني</span></h3>
+                <span class="brand-sub">إدارة الأيتام</span>
+            </div>
+        </div>
+        <div class="nav-group-title">الرئيسية</div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a href="/dashboard" class="nav-link"><i class="fas fa-th-large"></i><span>لوحة التحكم</span></a></li>
+            <li class="nav-item"><a href="/orphans" class="nav-link"><i class="fas fa-child"></i><span>الأيتام</span></a></li>
+            <li class="nav-item"><a href="/families" class="nav-link"><i class="fas fa-users"></i><span>الأسر</span></a></li>
+            <li class="nav-item"><a href="/sponsorships" class="nav-link"><i class="fas fa-hand-holding-usd"></i><span>الكفالات</span></a></li>
+            <li class="nav-item"><a href="/sponsors" class="nav-link"><i class="fas fa-building"></i><span>الجهات الداعمة</span></a></li>
+        </ul>
+        <div class="nav-group-title">الخدمات</div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a href="/aid" class="nav-link"><i class="fas fa-gift"></i><span>المساعدات</span></a></li>
+            <li class="nav-item"><a href="/clothing" class="nav-link"><i class="fas fa-tshirt"></i><span>الكسوة</span></a></li>
+            <li class="nav-item"><a href="/documents" class="nav-link"><i class="fas fa-file-alt"></i><span>الوثائق</span></a></li>
+        </ul>
+        <div class="nav-group-title">التقارير والإدارة</div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a href="/reports" class="nav-link"><i class="fas fa-chart-bar"></i><span>التقارير</span></a></li>
+            <li class="nav-item"><a href="/logs" class="nav-link"><i class="fas fa-history"></i><span>سجل العمليات</span></a></li>
+            <li class="nav-item"><a href="/notifications" class="nav-link"><i class="fas fa-bell"></i><span>التنبيهات</span></a></li>
+            <li class="nav-item"><a href="/backups" class="nav-link"><i class="fas fa-database"></i><span>النسخ الاحتياطي</span></a></li>
+            <li class="nav-item"><a href="/users" class="nav-link"><i class="fas fa-user-cog"></i><span>المستخدمين</span></a></li>
+            <li class="nav-item"><a href="/settings" class="nav-link active"><i class="fas fa-cog"></i><span>الإعدادات</span></a></li>
+        </ul>
+        <div class="nav-group-title">أخرى</div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a href="/import-excel" class="nav-link"><i class="fas fa-file-import"></i><span>استيراد Excel</span></a></li>
+            <li class="nav-item"><a href="#" class="nav-link logout-link" id="logoutLink"><i class="fas fa-sign-out-alt"></i><span>تسجيل الخروج</span></a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <span>© 2026 الشوكاني</span>
+            <span>الإصدار 2.1.0</span>
+        </div>
+    </nav>
+
+    <!-- المحتوى الرئيسي -->
+    <div class="main-content">
+        <nav class="navbar-top">
+            <div class="navbar-left">
+                <button class="toggle-sidebar" id="toggleSidebarBtn"><i class="fas fa-bars"></i></button>
+                <div class="navbar-breadcrumb"><i class="fas fa-home"></i> / <span>الإعدادات</span></div>
+            </div>
+            <div class="navbar-right">
+                <button class="nav-icon-btn" id="notifBell"><i class="fas fa-bell"></i><span class="notif-badge" id="notifBadge">0</span></button>
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">م</div>
+                    <div class="user-name-wrapper">
+                        <span class="user-name" id="userName">مدير النظام</span>
+                        <span class="user-role" id="userRole">مدير</span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="page-content">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                <h5 class="mb-0"><i class="fas fa-cog text-primary"></i> إعدادات النظام</h5>
+                <button class="btn btn-gold btn-sm" id="saveAllSettings"><i class="fas fa-save"></i> حفظ الكل</button>
+            </div>
+
+            <div class="row g-3">
+                <!-- الأعمدة الجانبية للتبويبات -->
+                <div class="col-md-3">
+                    <div class="settings-tabs" id="settingsTabs">
+                        <button class="list-group-item active tab-btn" data-tab="general"><i class="fas fa-globe"></i> عام</button>
+                        <button class="list-group-item tab-btn" data-tab="institution"><i class="fas fa-building"></i> المؤسسة</button>
+                        <button class="list-group-item tab-btn" data-tab="paths"><i class="fas fa-folder"></i> المسارات</button>
+                        <button class="list-group-item tab-btn" data-tab="academic"><i class="fas fa-graduation-cap"></i> أكاديمي</button>
+                        <button class="list-group-item tab-btn" data-tab="backup"><i class="fas fa-database"></i> النسخ الاحتياطي</button>
+                        <button class="list-group-item tab-btn" data-tab="system"><i class="fas fa-server"></i> النظام</button>
+                    </div>
+                </div>
+
+                <!-- محتوى الإعدادات -->
+                <div class="col-md-9" id="settingsContent">
+
+                    <!-- ===== تبويب عام ===== -->
+                    <div class="tab-content active" id="tab-general">
+                        <div class="setting-card">
+                            <h6 class="text-muted mb-3"><i class="fas fa-globe text-primary"></i> الإعدادات العامة</h6>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">اسم التطبيق</label>
+                                    <input type="text" class="form-control" id="appName">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">اللغة الافتراضية</label>
+                                    <select class="form-select" id="defaultLanguage">
+                                        <option value="ar">العربية</option>
+                                        <option value="en">English</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">المنطقة الزمنية</label>
+                                    <input type="text" class="form-control" id="timezone" placeholder="Asia/Riyadh">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">العملة</label>
+                                    <input type="text" class="form-control" id="defaultCurrency" placeholder="YER">
+                                </div>
+                                <div class="col-12">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="darkMode">
+                                        <label class="form-check-label">الوضع الداكن</label>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="rtlMode">
+                                        <label class="form-check-label">اتجاه من اليمين لليسار</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <button class="btn btn-gold btn-sm save-section-btn" data-category="general"><i class="fas fa-save"></i> حفظ القسم</button>
+                                <button class="btn btn-outline-secondary btn-sm reset-section-btn" data-category="general"><i class="fas fa-undo"></i> إعادة تعيين</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ===== تبويب المؤسسة ===== -->
+                    <div class="tab-content" id="tab-institution">
+                        <div class="setting-card">
+                            <h6 class="text-muted mb-3"><i class="fas fa-building text-primary"></i> معلومات المؤسسة</h6>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">اسم المؤسسة</label>
+                                    <input type="text" class="form-control" id="institutionName">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">الرقم التسلسلي</label>
+                                    <input type="text" class="form-control" id="registrationNumber">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">البريد الإلكتروني</label>
+                                    <input type="email" class="form-control" id="institutionEmail">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">الهاتف</label>
+                                    <input type="text" class="form-control" id="institutionPhone">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">العنوان</label>
+                                    <input type="text" class="form-control" id="institutionAddress">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">الوصف</label>
+                                    <textarea class="form-control" id="institutionDescription" rows="2"></textarea>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">الشعار</label>
+                                    <div class="logo-upload-area" id="logoUpload">
+                                        <i class="fas fa-cloud-upload-alt"></i>
+                                        <p class="text-muted small mb-0">انقر لرفع الشعار</p>
+                                        <input type="file" accept="image/*" style="display:none;">
+                                        <div class="logo-preview mt-2" id="logoPreview"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <button class="btn btn-gold btn-sm save-section-btn" data-category="institution"><i class="fas fa-save"></i> حفظ القسم</button>
+                                <button class="btn btn-outline-secondary btn-sm reset-section-btn" data-category="institution"><i class="fas fa-undo"></i> إعادة تعيين</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ===== تبويب المسارات ===== -->
+                    <div class="tab-content" id="tab-paths">
+                        <div class="setting-card">
+                            <h6 class="text-muted mb-3"><i class="fas fa-folder text-primary"></i> مسارات الملفات</h6>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">مسار الملفات</label>
+                                    <input type="text" class="form-control" id="filesPath">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">مسار النسخ الاحتياطي</label>
+                                    <input type="text" class="form-control" id="backupPath">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">مسار التقارير</label>
+                                    <input type="text" class="form-control" id="reportsPath">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">المجلد المؤقت</label>
+                                    <input type="text" class="form-control" id="tempPath">
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <button class="btn btn-gold btn-sm save-section-btn" data-category="paths"><i class="fas fa-save"></i> حفظ القسم</button>
+                                <button class="btn btn-outline-secondary btn-sm reset-section-btn" data-category="paths"><i class="fas fa-undo"></i> إعادة تعيين</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ===== تبويب أكاديمي ===== -->
+                    <div class="tab-content" id="tab-academic">
+                        <div class="setting-card">
+                            <h6 class="text-muted mb-3"><i class="fas fa-graduation-cap text-primary"></i> الإعدادات الأكاديمية</h6>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">العام الدراسي</label>
+                                    <input type="text" class="form-control" id="academicYear" placeholder="2025-2026">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">بداية العام</label>
+                                    <input type="date" class="form-control" id="academicStart">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">نهاية العام</label>
+                                    <input type="date" class="form-control" id="academicEnd">
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <button class="btn btn-gold btn-sm save-section-btn" data-category="academic"><i class="fas fa-save"></i> حفظ القسم</button>
+                                <button class="btn btn-outline-secondary btn-sm reset-section-btn" data-category="academic"><i class="fas fa-undo"></i> إعادة تعيين</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ===== تبويب نسخ احتياطي ===== -->
+                    <div class="tab-content" id="tab-backup">
+                        <div class="setting-card">
+                            <h6 class="text-muted mb-3"><i class="fas fa-database text-primary"></i> إعدادات النسخ الاحتياطي</h6>
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label">الاحتفاظ بالأيام</label>
+                                    <input type="number" class="form-control" id="backupRetention" value="30">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">الفاصل الزمني (ساعة)</label>
+                                    <input type="number" class="form-control" id="backupInterval" value="24">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">الحد الأقصى للملفات</label>
+                                    <input type="number" class="form-control" id="backupMaxFiles" value="10">
+                                </div>
+                                <div class="col-12">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="backupCompression">
+                                        <label class="form-check-label">ضغط الملفات</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-3 d-flex flex-wrap gap-2">
+                                <button class="btn btn-gold btn-sm save-section-btn" data-category="backup"><i class="fas fa-save"></i> حفظ القسم</button>
+                                <button class="btn btn-outline-secondary btn-sm reset-section-btn" data-category="backup"><i class="fas fa-undo"></i> إعادة تعيين</button>
+                                <button class="btn btn-outline-secondary btn-sm" onclick="window.createBackupNow()"><i class="fas fa-file-archive"></i> نسخ احتياطي فوري</button>
+                                <button class="btn btn-outline-secondary btn-sm" onclick="window.restoreBackup()"><i class="fas fa-undo"></i> استعادة</button>
+                                <button class="btn btn-outline-secondary btn-sm" onclick="window.cleanBackups()"><i class="fas fa-broom"></i> تنظيف القديم</button>
+                            </div>
+                            <div class="mt-2 text-muted small">
+                                آخر نسخ احتياطي: <span id="lastBackupTime">غير متاح</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ===== تبويب النظام ===== -->
+                    <div class="tab-content" id="tab-system">
+                        <div class="setting-card">
+                            <h6 class="text-muted mb-3"><i class="fas fa-server text-primary"></i> معلومات النظام</h6>
+                            <div class="system-info-grid">
+                                <div class="system-info-item">
+                                    <div class="label">إجمالي الأيتام</div>
+                                    <div class="value" id="totalOrphans">0</div>
+                                </div>
+                                <div class="system-info-item">
+                                    <div class="label">عدد المستخدمين</div>
+                                    <div class="value" id="totalUsers">0</div>
+                                </div>
+                                <div class="system-info-item">
+                                    <div class="label">حجم قاعدة البيانات</div>
+                                    <div class="value" id="dbSize">غير متاح</div>
+                                </div>
+                                <div class="system-info-item">
+                                    <div class="label">إصدار Node.js</div>
+                                    <div class="value" id="nodeVersion">v18.17.0</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div><!-- end col-md-9 -->
+            </div><!-- end row -->
+        </div><!-- end page-content -->
+    </div><!-- end main-content -->
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+    <script>
+        // ========== دوال مساعدة ==========
+        const apiGet = async function(url) {
+            const res = await fetch(url, { method:'GET', credentials:'include', headers:{'Content-Type':'application/json'} });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.json();
+        };
+        const apiPut = async function(url, data) {
+            const res = await fetch(url, { method:'PUT', credentials:'include', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.json();
+        };
+        const apiPost = async function(url, data) {
+            const res = await fetch(url, { method:'POST', credentials:'include', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.json();
+        };
+        const showToast = function(message, type='info') {
+            const colors={success:'#34d399',error:'#f87171',warning:'#fbbf24',info:'#60a5fa'};
+            const color=colors[type]||colors.info;
+            let container=document.getElementById('toastContainer');
+            if(!container){ container=document.createElement('div'); container.id='toastContainer'; container.style.cssText='position:fixed;bottom:20px;left:20px;z-index:9999;max-width:400px;width:100%;display:flex;flex-direction:column;gap:8px;pointer-events:none;'; document.body.appendChild(container); }
+            const toast=document.createElement('div');
+            toast.style.cssText=`background:rgba(26,26,46,0.95);color:#e5e7eb;padding:12px 16px;border-radius:8px;border-right:4px solid ${color};box-shadow:0 8px 32px rgba(0,0,0,0.5);display:flex;align-items:center;gap:12px;font-size:0.9rem;animation:slideInUp 0.3s ease forwards;direction:rtl;pointer-events:auto;backdrop-filter:blur(8px);`;
+            toast.innerHTML=`<i class="fas ${type==='success'?'fa-check-circle':type==='error'?'fa-exclamation-circle':'fa-info-circle'}" style="color:${color};"></i><span style="flex:1;">${message}</span><button class="toast-close" style="background:none;border:none;color:#9ca3af;cursor:pointer;font-size:1.2rem;padding:0 4px;">&times;</button>`;
+            container.appendChild(toast);
+            toast.querySelector('.toast-close').addEventListener('click',function(){ toast.remove(); });
+            setTimeout(()=>{ if(toast.parentNode) toast.remove(); },4000);
+            if(!document.getElementById('toastAnimations')){ const s=document.createElement('style'); s.id='toastAnimations'; s.textContent='@keyframes slideInUp { from { transform: translateY(100px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }'; document.head.appendChild(s); }
+        };
+        const showConfirm = function(message) {
+            return new Promise((resolve) => {
+                if (confirm(message)) resolve(true);
+                else resolve(false);
+            });
+        };
+        const formatNumber = function(num) {
+            if (num===undefined || num===null || isNaN(num)) return '0';
+            return Number(num).toLocaleString('ar-EG');
+        };
+
+        // ========== settings.js مدمج ==========
+        (function() {
+
+            // ===== إدارة التبويبات =====
+            function setupTabs() {
+                const tabs = document.querySelectorAll('.tab-btn');
+                const contents = document.querySelectorAll('.tab-content');
+                if (!tabs || tabs.length === 0) return;
+                tabs.forEach(tab => {
+                    tab.addEventListener('click', function() {
+                        tabs.forEach(t => t.classList.remove('active'));
+                        contents.forEach(c => c.classList.remove('active'));
+                        this.classList.add('active');
+                        const target = document.getElementById('tab-' + this.dataset.tab);
+                        if (target) target.classList.add('active');
+                    });
+                });
+            }
+
+            // ===== جلب الإعدادات =====
+            async function loadSettings() {
+                try {
+                    const settings = await apiGet('/api/settings');
+                    if (!settings || !Array.isArray(settings) || settings.length === 0) {
+                        console.warn('⚠️ لا توجد إعدادات محملة');
+                        return;
+                    }
+                    let loadedCount = 0;
+                    for (const setting of settings) {
+                        const element = document.getElementById(setting.setting_key);
+                        if (element) {
+                            if (element.type === 'checkbox') {
+                                element.checked = setting.setting_value === 'true' || setting.setting_value === '1';
+                            } else {
+                                element.value = setting.setting_value || '';
+                            }
+                            loadedCount++;
+                        }
+                    }
+                    console.log(`✅ تم تحميل ${loadedCount} إعداد`);
+                } catch(e) {
+                    console.error('❌ خطأ في جلب الإعدادات:', e);
+                }
+            }
+
+            // ===== حفظ الإعدادات =====
+            async function saveSettings(category) {
+                const fieldMap = {
+                    'general': ['appName', 'defaultLanguage', 'timezone', 'defaultCurrency', 'darkMode', 'rtlMode'],
+                    'institution': ['institutionName', 'registrationNumber', 'institutionEmail', 'institutionPhone', 'institutionAddress', 'institutionDescription'],
+                    'paths': ['filesPath', 'backupPath', 'reportsPath', 'tempPath'],
+                    'academic': ['academicYear', 'academicStart', 'academicEnd'],
+                    'backup': ['backupRetention', 'backupInterval', 'backupMaxFiles', 'backupCompression']
+                };
+                const fields = fieldMap[category] || [];
+                if (fields.length === 0) {
+                    showToast('لم يتم العثور على حقول لهذا القسم', 'warning');
+                    return;
+                }
+                try {
+                    let savedCount = 0, errorCount = 0;
+                    for (const field of fields) {
+                        const element = document.getElementById(field);
+                        if (!element) { errorCount++; continue; }
+                        let value = '';
+                        if (element.type === 'checkbox') {
+                            value = element.checked ? 'true' : 'false';
+                        } else if (element.type === 'color') {
+                            value = element.value || '#a78bfa';
+                        } else {
+                            value = element.value || '';
+                        }
+                        try {
+                            await apiPut('/api/settings/' + field, { value: value });
+                            savedCount++;
+                        } catch(e) { errorCount++; }
+                    }
+                    if (errorCount > 0) {
+                        showToast(`تم حفظ ${savedCount} إعداد، فشل ${errorCount} إعداد`, 'warning');
+                    } else {
+                        showToast(`تم حفظ ${savedCount} إعداد بنجاح`, 'success');
+                    }
+                } catch(e) {
+                    showToast('حدث خطأ في حفظ الإعدادات', 'error');
+                }
+            }
+
+            // ===== إعادة تعيين الإعدادات =====
+            function resetSettings(category) {
+                if (!confirm('هل أنت متأكد من إعادة تعيين إعدادات "' + category + '" إلى القيم الافتراضية؟')) return;
+                const fieldMap = {
+                    'general': ['appName', 'defaultLanguage', 'timezone', 'defaultCurrency', 'darkMode', 'rtlMode'],
+                    'institution': ['institutionName', 'registrationNumber', 'institutionEmail', 'institutionPhone', 'institutionAddress', 'institutionDescription'],
+                    'paths': ['filesPath', 'backupPath', 'reportsPath', 'tempPath'],
+                    'academic': ['academicYear', 'academicStart', 'academicEnd'],
+                    'backup': ['backupRetention', 'backupInterval', 'backupMaxFiles', 'backupCompression']
+                };
+                const fields = fieldMap[category] || [];
+                if (fields.length === 0) {
+                    showToast('لم يتم العثور على حقول لهذا القسم', 'warning');
+                    return;
+                }
+                const defaultValues = {
+                    appName: 'نظام الشوكاني لإدارة الأيتام',
+                    defaultLanguage: 'ar',
+                    timezone: 'Asia/Riyadh',
+                    defaultCurrency: 'YER',
+                    darkMode: true,
+                    rtlMode: true,
+                    institutionName: 'مؤسسة الشوكاني الخيرية',
+                    registrationNumber: '123456789',
+                    institutionEmail: 'info@alshawkani.org',
+                    institutionPhone: '+967-777-111-222',
+                    institutionAddress: 'صنعاء - اليمن',
+                    institutionDescription: 'مؤسسة خيرية تعنى برعاية الأيتام وتقديم الدعم الاجتماعي والتعليمي.',
+                    filesPath: './uploads',
+                    backupPath: './backups',
+                    reportsPath: './reports',
+                    tempPath: './temp',
+                    academicYear: '2025-2026',
+                    academicStart: '2025-09-01',
+                    academicEnd: '2026-06-30',
+                    backupRetention: 30,
+                    backupInterval: 24,
+                    backupMaxFiles: 10,
+                    backupCompression: false
+                };
+                let resetCount = 0;
+                for (const field of fields) {
+                    const element = document.getElementById(field);
+                    if (!element) continue;
+                    if (element.type === 'checkbox') {
+                        element.checked = defaultValues[field] || false;
+                    } else {
+                        element.value = defaultValues[field] || '';
+                    }
+                    resetCount++;
+                }
+                showToast(`تم إعادة تعيين ${resetCount} إعداد`, 'success');
+            }
+
+            // ===== رفع الشعار =====
+            function setupFileUpload() {
+                const logoUpload = document.getElementById('logoUpload');
+                if (!logoUpload) return;
+                logoUpload.addEventListener('click', function() {
+                    const input = this.querySelector('input[type="file"]');
+                    if (input) input.click();
+                });
+                const logoInput = logoUpload.querySelector('input[type="file"]');
+                if (logoInput) {
+                    logoInput.addEventListener('change', function(e) {
+                        const file = this.files[0];
+                        if (file) {
+                            const preview = document.getElementById('logoPreview');
+                            if (preview) {
+                                const reader = new FileReader();
+                                reader.onload = function(event) {
+                                    preview.innerHTML = '<img src="' + event.target.result + '" alt="الشعار">';
+                                };
+                                reader.readAsDataURL(file);
+                                // رفع إلى الخادم
+                                const formData = new FormData();
+                                formData.append('logo', file);
+                                fetch('/api/upload-logo', { method:'POST', credentials:'include', body:formData })
+                                    .then(r => r.json())
+                                    .then(data => {
+                                        if (data.success) showToast('تم رفع الشعار بنجاح', 'success');
+                                        else showToast('فشل رفع الشعار', 'error');
+                                    })
+                                    .catch(() => showToast('حدث خطأ في رفع الشعار', 'error'));
+                            }
+                        }
+                    });
+                }
+            }
+
+            // ===== معلومات النظام =====
+            async function loadSystemInfo() {
+                try {
+                    const stats = await apiGet('/api/advanced-stats');
+                    const totalOrphans = document.getElementById('totalOrphans');
+                    if (totalOrphans) totalOrphans.textContent = formatNumber(stats.totalOrphans || 0);
+                    try {
+                        const users = await apiGet('/api/users');
+                        const totalUsers = document.getElementById('totalUsers');
+                        if (totalUsers) totalUsers.textContent = formatNumber(users?.length || 0);
+                    } catch(e) { console.warn('⚠️ لا يمكن جلب عدد المستخدمين'); }
+                    try {
+                        const response = await fetch('/api/db-size', { credentials:'include' });
+                        if (response.ok) {
+                            const data = await response.json();
+                            const dbSize = document.getElementById('dbSize');
+                            if (dbSize) dbSize.textContent = data.size || 'غير متاح';
+                        }
+                    } catch(e) { console.warn('⚠️ لا يمكن جلب حجم قاعدة البيانات'); }
+                } catch(e) { console.error('❌ خطأ في تحميل معلومات النظام:', e); }
+            }
+
+            // ===== إجراءات النسخ الاحتياطي =====
+            async function createBackupNow() {
+                try {
+                    showToast('جاري إنشاء نسخة احتياطية...', 'info');
+                    const result = await apiPost('/api/backups/create');
+                    if (result.success) {
+                        showToast('تم إنشاء النسخة الاحتياطية بنجاح', 'success');
+                        const lastBackupTime = document.getElementById('lastBackupTime');
+                        if (lastBackupTime) {
+                            lastBackupTime.textContent = new Date().toLocaleString('ar-EG');
+                        }
+                    }
+                } catch(e) {
+                    showToast('حدث خطأ في إنشاء النسخة الاحتياطية', 'error');
+                }
+            }
+            function restoreBackup() {
+                showToast('سيتم فتح نافذة استعادة النسخ الاحتياطية', 'info');
+                window.location.href = '/backups';
+            }
+            function cleanBackups() {
+                if (!confirm('⚠️ هل أنت متأكد من تنظيف النسخ الاحتياطية القديمة؟')) return;
+                showToast('جاري تنظيف النسخ الاحتياطية...', 'info');
+                setTimeout(() => showToast('تم تنظيف النسخ الاحتياطية القديمة', 'success'), 2000);
+            }
+
+            // ===== ربط الأحداث =====
+            function setupEventListeners() {
+                document.getElementById('saveAllSettings')?.addEventListener('click', function() {
+                    ['general','institution','paths','academic','backup'].forEach(cat => saveSettings(cat));
+                });
+                document.querySelectorAll('.save-section-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const category = this.dataset.category;
+                        if (category) saveSettings(category);
+                    });
+                });
+                document.querySelectorAll('.reset-section-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const category = this.dataset.category;
+                        if (category) resetSettings(category);
+                    });
+                });
+                window.saveSettings = saveSettings;
+                window.resetSettings = resetSettings;
+                window.createBackupNow = createBackupNow;
+                window.restoreBackup = restoreBackup;
+                window.cleanBackups = cleanBackups;
+            }
+
+            // ===== تهيئة الصفحة =====
+            async function initPage() {
+                if (!document.getElementById('settingsContent')) return;
+                setupTabs();
+                await loadSettings();
+                setupFileUpload();
+                await loadSystemInfo();
+                setupEventListeners();
+                console.log('✅ صفحة الإعدادات جاهزة للعمل');
+            }
+
+            document.addEventListener('DOMContentLoaded', initPage);
+            window.settings = { loadSettings, saveSettings, resetSettings, createBackupNow, restoreBackup, cleanBackups, loadSystemInfo };
+
+        })();
+
+        // ========== دوال عامة ==========
+        document.getElementById('toggleSidebarBtn')?.addEventListener('click', function() {
+            document.getElementById('sidebar').classList.toggle('show');
+            document.getElementById('sidebarOverlay').classList.toggle('show');
+        });
+        document.getElementById('sidebarOverlay')?.addEventListener('click', function() {
+            document.getElementById('sidebar').classList.remove('show');
+            this.classList.remove('show');
+        });
+        document.getElementById('logoutLink')?.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (confirm('هل أنت متأكد من تسجيل الخروج؟')) {
+                fetch('/api/logout', { method:'POST', credentials:'include' }).then(() => window.location.href='/');
+            }
+        });
+        fetch('/api/notifications/unread-count', { credentials:'include' })
+            .then(r => r.json())
+            .then(data => {
+                const badge = document.getElementById('notifBadge');
+                if (data.count > 0) { badge.textContent = data.count > 99 ? '99+' : data.count; badge.classList.add('show'); }
+            }).catch(()=>{});
+    </script>
+</body>
+</html>

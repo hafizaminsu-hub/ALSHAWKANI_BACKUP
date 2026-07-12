@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>إدارة المساعدات - نظام الشوكاني</title>
+    
+    <!-- Bootstrap 5 RTL -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- DataTables -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css">
+    <!-- أنماط النظام -->
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/navbar.css">
+    <link rel="stylesheet" href="/css/forms.css">
+</head>
+<body>
+
+
+<div class="wrapper">
+    <!-- ===== خلفية التعتيم ===== -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- ===== المحتوى الرئيسي ===== -->
+    <div class="main-content" id="mainContent">
+        
+        <!-- ===== الشريط العلوي ===== -->
+        <nav class="navbar-top">
+            <button class="toggle-sidebar" id="toggleSidebar" aria-label="تبديل القائمة">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="header-actions">
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">م</div>
+                    <div class="user-name-wrapper">
+                        <span class="user-name" id="userName">مدير النظام</span>
+                        <span class="user-role" id="userRole">صلاحيات كاملة</span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- ===== محتوى الصفحة ===== -->
+        <div class="page-content">
+            
+            <!-- ===== عنوان الصفحة ===== -->
+            <div class="page-header">
+                <h4><i class="fas fa-gift"></i> إدارة المساعدات</h4>
+                <div class="action-buttons">
+                    <button class="btn btn-gold" id="addAidBtn">
+                        <i class="fas fa-plus"></i> مساعدة جديدة
+                    </button>
+                    <button class="btn btn-outline-secondary" id="exportAidBtn">
+                        <i class="fas fa-file-export"></i> تصدير
+                    </button>
+                    <button class="btn btn-outline-secondary" id="printAidBtn">
+                        <i class="fas fa-print"></i> طباعة
+                    </button>
+                    <button class="btn btn-outline-secondary" id="refreshAidBtn">
+                        <i class="fas fa-sync"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ===== فلتر البحث ===== -->
+            <div class="filter-row">
+                <input type="text" class="form-control flex-grow-1" id="searchAid" placeholder="🔍 بحث (اسم اليتيم، نوع المساعدة)...">
+                <select class="form-select" id="filterType">
+                    <option value="">جميع الأنواع</option>
+                </select>
+                <input type="date" class="form-control" id="filterDateFrom" placeholder="من تاريخ" style="min-width:140px;">
+                <input type="date" class="form-control" id="filterDateTo" placeholder="إلى تاريخ" style="min-width:140px;">
+                <button class="btn btn-outline-secondary" id="clearFiltersBtn">
+                    <i class="fas fa-times"></i> مسح
+                </button>
+            </div>
+
+            <!-- ===== الجدول ===== -->
+            <div class="table-wrapper">
+                <div class="table-responsive">
+                    <table class="table table-hover" id="aidTable">
+                        <thead>
+                            <tr>
+                                <th>اليتيم</th>
+                                <th>نوع المساعدة</th>
+                                <th>التاريخ</th>
+                                <th>المبلغ</th>
+                                <th>الكمية</th>
+                                <th>طريقة التوزيع</th>
+                                <th>المستلم</th>
+                                <th style="min-width:160px;">الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="aidTableBody">
+                            <!-- يتم تعبئتها بواسطة JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ===== إحصائيات سريعة ===== -->
+            <div class="quick-stats" id="quickStats">
+                <div class="stat-item">
+                    <span class="number" id="statTotal">0</span>
+                    <span class="label">إجمالي المساعدات</span>
+                </div>
+                <div class="stat-item">
+                    <span class="number" id="statFinancial">0</span>
+                    <span class="label">مالية</span>
+                </div>
+                <div class="stat-item">
+                    <span class="number" id="statFood">0</span>
+                    <span class="label">غذائية</span>
+                </div>
+                <div class="stat-item">
+                    <span class="number" id="statClothing">0</span>
+                    <span class="label">كسوة</span>
+                </div>
+                <div class="stat-item">
+                    <span class="number" id="statEducational">0</span>
+                    <span class="label">تعليمية</span>
+                </div>
+                <div class="stat-item">
+                    <span class="number" id="statTotalAmount">0</span>
+                    <span class="label">إجمالي المبالغ</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================
+     مودال إضافة / تعديل مساعدة
+     ============================================================ -->
+<div class="modal fade" id="aidModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="aidFormTitle">
+                    <i class="fas fa-gift me-2 text-primary"></i> تسجيل مساعدة جديدة
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="aidForm" novalidate>
+                <div class="modal-body">
+                    <input type="hidden" id="aidRecordId">
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">اليتيم <span class="text-danger">*</span></label>
+                            <select class="form-select" id="aidOrphanId" required>
+                                <option value="">اختر يتيم</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">نوع المساعدة <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <select class="form-select" id="aidTypeId" required>
+                                    <option value="">اختر نوع المساعدة</option>
+                                </select>
+                                <button class="btn btn-outline-secondary" type="button" id="addAidTypeBtn" title="إضافة نوع جديد">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">تاريخ المساعدة <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" id="aidDate" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">طريقة التوزيع</label>
+                            <select class="form-select" id="distributionMethod">
+                                <option value="يدوي">يدوي</option>
+                                <option value="بريد">بريد</option>
+                                <option value="تحويل">تحويل</option>
+                                <option value="منزل">منزل</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">المبلغ (ريال)</label>
+                            <input type="number" class="form-control" id="aidAmount" step="0.01" min="0" placeholder="0.00">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">الكمية</label>
+                            <input type="number" class="form-control" id="aidQuantity" step="0.01" min="0" placeholder="0">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">الوحدة</label>
+                            <input type="text" class="form-control" id="aidUnit" placeholder="كيلو، لتر، حبة، قطعة...">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">اسم المستلم</label>
+                            <input type="text" class="form-control" id="recipientName" placeholder="اسم الشخص المستلم">
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label">الوصف</label>
+                            <textarea class="form-control" id="aidDescription" rows="2" placeholder="وصف المساعدة..."></textarea>
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label">ملاحظات</label>
+                            <textarea class="form-control" id="aidNotes" rows="2" placeholder="أي ملاحظات إضافية..."></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="aidResetBtn">إلغاء</button>
+                    <button type="submit" class="btn btn-gold" id="aidSubmitBtn">حفظ المساعدة</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================
+     مودال عرض تفاصيل المساعدة
+     ============================================================ -->
+<div class="modal fade" id="aidDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-info-circle me-2 text-primary"></i> تفاصيل المساعدة
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="aidDetailBody">
+                <div class="text-center py-3 text-muted">جاري التحميل...</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================
+     JavaScript
+     ============================================================ -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+
+<!-- ملفات النظام -->
+<script src="/js/app.js"></script>
+<script src="/js/aid.js"></script>
+
+</body>
+</html>

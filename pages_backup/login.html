@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>تسجيل الدخول - نظام الشوكاني</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #0f0f1a;
+            padding: 1.5rem;
+            background-image: radial-gradient(ellipse at 30% 20%, rgba(167,139,250,0.06) 0%, transparent 60%),
+                              radial-gradient(ellipse at 70% 80%, rgba(124,58,237,0.04) 0%, transparent 50%);
+        }
+        .login-container {
+            width: 100%;
+            max-width: 440px;
+        }
+        .login-card {
+            background: #1a1a2e;
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 1.8rem;
+            padding: 2.5rem 2rem;
+            box-shadow: 0 16px 64px rgba(0,0,0,0.5);
+            backdrop-filter: blur(12px);
+        }
+        .login-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 64px rgba(0,0,0,0.6);
+        }
+        .brand-logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .brand-logo .logo-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.8rem;
+        }
+        .brand-logo .logo-wrapper .logo-placeholder {
+            width: 72px;
+            height: 72px;
+            background: linear-gradient(135deg, #a78bfa, #7c3aed);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            color: #fff;
+            box-shadow: 0 8px 32px rgba(167,139,250,0.25);
+        }
+        .brand-logo h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #fff;
+            margin: 0;
+        }
+        .brand-logo h1 span {
+            color: #a78bfa;
+        }
+        .brand-logo p {
+            color: #9ca3af;
+            font-size: 0.9rem;
+            margin-top: 0.2rem;
+        }
+        .version-badge {
+            display: inline-block;
+            background: rgba(167,139,250,0.08);
+            border: 1px solid rgba(255,255,255,0.06);
+            padding: 0.15rem 0.8rem;
+            border-radius: 999px;
+            font-size: 0.65rem;
+            color: #9ca3af;
+            margin-top: 0.3rem;
+        }
+        .form-floating {
+            margin-bottom: 1.2rem;
+        }
+        .form-floating .form-control {
+            background: #12122a;
+            border: 1.5px solid rgba(255,255,255,0.06);
+            border-radius: 0.6rem;
+            color: #e5e7eb;
+            height: 56px;
+            padding-right: 1rem;
+        }
+        .form-floating .form-control:focus {
+            border-color: #a78bfa;
+            box-shadow: 0 0 0 0.2rem rgba(167,139,250,0.15);
+        }
+        .form-floating label {
+            color: #9ca3af;
+            padding-right: 1rem;
+            font-weight: 500;
+        }
+        .input-group-icon {
+            position: relative;
+        }
+        .input-group-icon .form-control {
+            padding-right: 2.8rem;
+        }
+        .input-group-icon .input-icon {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+            font-size: 1.1rem;
+            z-index: 10;
+            pointer-events: none;
+        }
+        .btn-login {
+            width: 100%;
+            padding: 0.75rem;
+            border: none;
+            border-radius: 0.6rem;
+            background: linear-gradient(135deg, #a78bfa, #7c3aed);
+            color: #fff;
+            font-weight: 700;
+            font-size: 1.1rem;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-shadow: 0 4px 20px rgba(167,139,250,0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px rgba(167,139,250,0.35);
+        }
+        .btn-login:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .login-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 1rem 0 1.5rem 0;
+        }
+        .login-options .form-check {
+            padding-right: 0;
+        }
+        .login-options .form-check-input {
+            background-color: #12122a;
+            border-color: rgba(255,255,255,0.06);
+            width: 1.1rem;
+            height: 1.1rem;
+        }
+        .login-options .form-check-input:checked {
+            background-color: #a78bfa;
+            border-color: #a78bfa;
+        }
+        .login-options .form-check-label {
+            color: #9ca3af;
+            font-size: 0.9rem;
+            padding-right: 0.3rem;
+        }
+        .login-options a {
+            color: #a78bfa;
+            font-size: 0.9rem;
+            text-decoration: none;
+        }
+        .login-options a:hover {
+            color: #c4b5fd;
+            text-decoration: underline;
+        }
+        #loginError {
+            display: none;
+            margin-top: 1rem;
+            border-radius: 0.6rem;
+            padding: 0.6rem 1rem;
+            font-size: 0.9rem;
+            background: rgba(248,113,113,0.12);
+            border: 1px solid rgba(248,113,113,0.2);
+            color: #f87171;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        #loginError i {
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+        .login-footer {
+            text-align: center;
+            margin-top: 1.8rem;
+            padding-top: 1.2rem;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            color: #9ca3af;
+            font-size: 0.8rem;
+        }
+        @media (max-width: 576px) {
+            .login-card {
+                padding: 1.8rem 1.2rem;
+                border-radius: 1.2rem;
+            }
+            .brand-logo h1 {
+                font-size: 1.5rem;
+            }
+            .brand-logo .logo-wrapper .logo-placeholder {
+                width: 56px;
+                height: 56px;
+                font-size: 1.6rem;
+            }
+            .form-floating .form-control {
+                height: 48px;
+                font-size: 0.9rem;
+            }
+            .btn-login {
+                font-size: 1rem;
+                padding: 0.6rem;
+            }
+            .login-options {
+                flex-direction: column;
+                gap: 0.5rem;
+                align-items: flex-start;
+            }
+        }
+        @media (max-width: 400px) {
+            .login-card {
+                padding: 1.2rem 0.8rem;
+            }
+            .brand-logo h1 {
+                font-size: 1.3rem;
+            }
+            .form-floating .form-control {
+                height: 42px;
+                font-size: 0.8rem;
+            }
+            .btn-login {
+                font-size: 0.9rem;
+                padding: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-container">
+    <div class="login-card">
+        <div class="brand-logo">
+            <div class="logo-wrapper">
+                <div id="loginLogoContainer">
+                    <div class="logo-placeholder" id="loginLogoPlaceholder">
+                        <i class="fas fa-hands-helping"></i>
+                    </div>
+                </div>
+            </div>
+            <h1>نظام <span>الشوكاني</span></h1>
+            <p>إدارة الأيتام والرعاية الاجتماعية</p>
+            <span class="version-badge"><i class="fas fa-code-branch me-1"></i> الإصدار 2.0.0</span>
+        </div>
+
+        <form id="loginForm" autocomplete="off" novalidate>
+            <div class="form-floating input-group-icon">
+                <input type="text" class="form-control" id="username" name="username" placeholder="اسم المستخدم" required autofocus>
+                <label for="username">اسم المستخدم</label>
+                <i class="fas fa-user input-icon"></i>
+            </div>
+            <div class="form-floating input-group-icon">
+                <input type="password" class="form-control" id="password" name="password" placeholder="كلمة المرور" required>
+                <label for="password">كلمة المرور</label>
+                <i class="fas fa-lock input-icon"></i>
+            </div>
+
+            <div class="login-options">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="rememberMe" name="rememberMe">
+                    <label class="form-check-label" for="rememberMe">تذكرني</label>
+                </div>
+                <a href="#" onclick="alert('📧 سيتم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني.'); return false;">
+                    <i class="fas fa-key me-1"></i> نسيت كلمة المرور؟
+                </a>
+            </div>
+
+            <button type="submit" class="btn-login" id="loginBtn">
+                <i class="fas fa-sign-in-alt"></i> دخول
+            </button>
+
+            <div id="loginError" class="alert" role="alert">
+                <i class="fas fa-exclamation-circle"></i>
+                <span id="errorMessage">اسم المستخدم أو كلمة المرور غير صحيحة.</span>
+            </div>
+        </form>
+
+        <div class="login-footer">
+            <span>نسخة <strong>2.0.0</strong></span>
+            <span class="divider">|</span>
+            <span>مؤسسة الشوكاني الخيرية</span>
+            <br>
+            <span class="text-muted" style="font-size: 0.65rem;">جميع الحقوق محفوظة &copy; 2026</span>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var form = document.getElementById('loginForm');
+        var username = document.getElementById('username');
+        var password = document.getElementById('password');
+        var errorAlert = document.getElementById('loginError');
+        var errorMsg = document.getElementById('errorMessage');
+        var loginBtn = document.getElementById('loginBtn');
+
+        async function loadLogo() {
+            try {
+                var response = await fetch('/api/logo');
+                var data = await response.json();
+                var container = document.getElementById('loginLogoContainer');
+                if (data.exists && data.path) {
+                    container.innerHTML = '<img src="' + data.path + '?t=' + Date.now() + '" alt="شعار المؤسسة" style="max-width:72px;max-height:72px;border-radius:50%;object-fit:contain;background:rgba(255,255,255,0.05);padding:4px;border:1px solid rgba(255,255,255,0.06);">';
+                } else {
+                    container.innerHTML = '<div class="logo-placeholder" id="loginLogoPlaceholder"><i class="fas fa-hands-helping"></i></div>';
+                }
+            } catch (e) {
+                console.warn('لا يمكن تحميل الشعار:', e);
+            }
+        }
+        loadLogo();
+
+        async function checkSession() {
+            try {
+                var response = await fetch('/api/session', { credentials: 'include' });
+                var data = await response.json();
+                if (data.loggedIn) {
+                    window.location.href = '/dashboard';
+                }
+            } catch (e) {}
+        }
+        checkSession();
+
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            errorAlert.style.display = 'none';
+            var user = username.value.trim();
+            var pass = password.value.trim();
+
+            if (!user || !pass) {
+                errorMsg.textContent = 'يرجى ملء جميع الحقول.';
+                errorAlert.style.display = 'flex';
+                return;
+            }
+
+            loginBtn.disabled = true;
+            loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> جاري التحقق...';
+
+            try {
+                var response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ username: user, password: pass })
+                });
+                var data = await response.json();
+                if (data.success) {
+                    window.location.href = '/dashboard';
+                } else {
+                    errorMsg.textContent = data.error || 'فشل تسجيل الدخول';
+                    errorAlert.style.display = 'flex';
+                }
+            } catch (err) {
+                errorMsg.textContent = 'حدث خطأ في الاتصال بالخادم.';
+                errorAlert.style.display = 'flex';
+            } finally {
+                loginBtn.disabled = false;
+                loginBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> دخول';
+            }
+        });
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>طباعة بيانات يتيم - نظام الشوكاني</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/navbar.css">
+    <link rel="stylesheet" href="/css/theme.css">
+    <style>
+        /* ===== الأنماط الأساسية ===== */
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            background: #0f0f1a;
+            color: #e5e7eb;
+            font-family: 'Cairo', sans-serif;
+            direction: rtl;
+        }
+        /* ===== القائمة الجانبية ===== */
+        .sidebar { position:fixed; top:0; right:0; width:280px; height:100vh; background:linear-gradient(180deg,#0f0f1a,#1a1a2e); padding:0; overflow-y:auto; z-index:1050; border-left:1px solid rgba(255,255,255,0.05); box-shadow:-4px 0 30px rgba(0,0,0,0.5); transition:transform 0.3s cubic-bezier(0.4,0,0.2,1); display:flex; flex-direction:column; }
+        .sidebar::-webkit-scrollbar { width:4px; }
+        .sidebar::-webkit-scrollbar-thumb { background:rgba(167,139,250,0.3); border-radius:4px; }
+        .sidebar-brand { display:flex; align-items:center; gap:12px; padding:24px 20px 20px; border-bottom:1px solid rgba(255,255,255,0.06); margin-bottom:8px; flex-shrink:0; }
+        .sidebar-brand .brand-icon { width:44px; height:44px; background:linear-gradient(135deg,#a78bfa,#7c3aed); border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:1.3rem; color:#fff; box-shadow:0 4px 12px rgba(167,139,250,0.3); flex-shrink:0; }
+        .sidebar-brand .brand-text h3 { font-size:1.2rem; font-weight:800; color:#fff; margin:0; }
+        .sidebar-brand .brand-text h3 span { color:#a78bfa; }
+        .sidebar-brand .brand-text .brand-sub { font-size:0.6rem; color:rgba(255,255,255,0.4); font-weight:500; letter-spacing:0.5px; text-transform:uppercase; display:block; margin-top:-2px; }
+        .sidebar .nav { flex:1; padding:0 12px 12px; }
+        .sidebar .nav-item { margin-bottom:1px; }
+        .sidebar .nav-link { display:flex; align-items:center; gap:12px; padding:10px 14px; border-radius:10px; color:rgba(255,255,255,0.55); font-weight:500; font-size:0.88rem; transition:all 0.2s ease; border-right:3px solid transparent; text-decoration:none; }
+        .sidebar .nav-link i { width:22px; font-size:1rem; text-align:center; flex-shrink:0; color:rgba(255,255,255,0.35); }
+        .sidebar .nav-link:hover { background:rgba(167,139,250,0.06); color:#fff; border-right-color:rgba(167,139,250,0.4); }
+        .sidebar .nav-link:hover i { color:#a78bfa; }
+        .sidebar .nav-link.active { background:rgba(167,139,250,0.1); color:#fff; border-right-color:#a78bfa; }
+        .sidebar .nav-link.active i { color:#a78bfa; }
+        .sidebar .nav-link.logout-link { color:rgba(248,113,113,0.7); }
+        .sidebar .nav-link.logout-link:hover { background:rgba(248,113,113,0.08); color:#f87171; border-right-color:#f87171; }
+        .sidebar .nav-link.logout-link:hover i { color:#f87171; }
+        .sidebar .nav-group-title { padding:16px 14px 6px; font-size:0.6rem; text-transform:uppercase; color:rgba(255,255,255,0.2); font-weight:700; letter-spacing:1.2px; }
+        .sidebar-footer { padding:16px 20px; border-top:1px solid rgba(255,255,255,0.05); display:flex; justify-content:space-between; font-size:0.6rem; color:rgba(255,255,255,0.2); flex-shrink:0; margin-top:auto; }
+        /* ===== الشريط العلوي ===== */
+        .navbar-top { position:sticky; top:0; z-index:1040; background:rgba(26,26,46,0.92); backdrop-filter:blur(16px); border-bottom:1px solid rgba(255,255,255,0.05); padding:0 24px; height:64px; display:flex; align-items:center; justify-content:space-between; width:100%; max-width:100vw; margin:0; box-sizing:border-box; }
+        .navbar-left { display:flex; align-items:center; gap:16px; }
+        .toggle-sidebar { width:38px; height:38px; border-radius:10px; border:1px solid rgba(255,255,255,0.08); background:rgba(255,255,255,0.03); color:rgba(255,255,255,0.7); font-size:1rem; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.2s ease; }
+        .toggle-sidebar:hover { background:rgba(167,139,250,0.12); border-color:rgba(167,139,250,0.3); color:#a78bfa; }
+        .navbar-breadcrumb { display:flex; align-items:center; gap:8px; color:rgba(255,255,255,0.5); font-size:0.85rem; font-weight:500; }
+        .navbar-breadcrumb span { color:rgba(255,255,255,0.85); font-weight:600; }
+        .navbar-right { display:flex; align-items:center; gap:16px; }
+        .nav-icon-btn { position:relative; width:38px; height:38px; border-radius:10px; border:1px solid rgba(255,255,255,0.06); background:transparent; color:rgba(255,255,255,0.6); font-size:1.1rem; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.2s ease; }
+        .nav-icon-btn:hover { background:rgba(255,255,255,0.05); color:#fff; }
+        .nav-icon-btn .notif-badge { position:absolute; top:-4px; right:-4px; background:#f87171; color:#fff; font-size:0.55rem; font-weight:700; width:18px; height:18px; border-radius:50%; display:none; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(248,113,113,0.4); }
+        .nav-icon-btn .notif-badge.show { display:flex; }
+        .user-info { display:flex; align-items:center; gap:10px; cursor:default; padding:4px 8px 4px 4px; border-radius:10px; }
+        .user-info:hover { background:rgba(255,255,255,0.03); }
+        .user-avatar { width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg,#a78bfa,#7c3aed); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.9rem; box-shadow:0 4px 12px rgba(167,139,250,0.2); flex-shrink:0; }
+        .user-name-wrapper { display:flex; flex-direction:column; line-height:1.3; }
+        .user-name { font-weight:600; color:#fff; font-size:0.85rem; }
+        .user-role { font-size:0.6rem; color:rgba(255,255,255,0.4); font-weight:500; letter-spacing:0.3px; }
+        .sidebar-overlay { position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.6); backdrop-filter:blur(4px); z-index:1045; opacity:0; visibility:hidden; transition:all 0.3s ease; }
+        .sidebar-overlay.show { opacity:1; visibility:visible; }
+        .main-content { margin-right:280px; flex:1; min-height:100vh; display:flex; flex-direction:column; transition:margin-right 0.4s cubic-bezier(0.25,0.8,0.25,1); width:calc(100% - 280px); }
+        .page-content { padding:1.5rem; flex:1; }
+        @media (max-width:992px) { .sidebar { transform:translateX(100%); } .sidebar.show { transform:translateX(0); } .main-content { margin-right:0; width:100%; } .navbar-top { padding:0 16px; } .page-content { padding:1rem; } }
+        @media (max-width:576px) { .user-name-wrapper { display:none; } }
+
+        /* ===== أنماط الطباعة ===== */
+        .print-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: #1a1a2e;
+            border-radius: 1.2rem;
+            border: 1px solid rgba(255,255,255,0.06);
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+        }
+        .print-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid rgba(255,255,255,0.06);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .print-header .institution-info h4 {
+            color: #a78bfa;
+            font-weight: 800;
+            margin: 0;
+        }
+        .print-header .institution-info p {
+            color: #9ca3af;
+            font-size: 0.8rem;
+            margin: 0;
+        }
+        .print-header .print-meta {
+            text-align: left;
+            color: #9ca3af;
+            font-size: 0.8rem;
+        }
+        .print-title {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 1.5rem;
+        }
+        .print-title span { color: #a78bfa; }
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+        .info-section {
+            background: rgba(255,255,255,0.02);
+            border-radius: 0.8rem;
+            padding: 1rem;
+            border: 1px solid rgba(255,255,255,0.04);
+        }
+        .info-section .section-title {
+            font-weight: 700;
+            color: #a78bfa;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            padding-bottom: 0.5rem;
+            margin-bottom: 0.8rem;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .info-section .section-title i {
+            font-size: 0.9rem;
+        }
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.3rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+            font-size: 0.9rem;
+        }
+        .info-item:last-child {
+            border-bottom: none;
+        }
+        .info-item .label {
+            color: #9ca3af;
+            font-weight: 500;
+        }
+        .info-item .value {
+            color: #e5e7eb;
+            font-weight: 600;
+            text-align: left;
+        }
+        .info-item .value .badge-status {
+            display: inline-block;
+            padding: 0.15rem 0.6rem;
+            border-radius: 9999px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        .status-active { background:rgba(52,211,153,0.15); color:#34d399; }
+        .status-inactive { background:rgba(248,113,113,0.15); color:#f87171; }
+        .status-ended { background:rgba(248,113,113,0.15); color:#f87171; }
+        .status-graduate { background:rgba(96,165,250,0.15); color:#60a5fa; }
+        .status-dismissed { background:rgba(248,113,113,0.15); color:#f87171; }
+        .status-dropout { background:rgba(251,191,36,0.15); color:#fbbf24; }
+        .status-unknown { background:rgba(156,163,175,0.15); color:#9ca3af; }
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.8rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+        .print-actions {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255,255,255,0.06);
+        }
+        .btn-gold {
+            background: linear-gradient(135deg, #a78bfa, #7c3aed);
+            color: #fff;
+            box-shadow: 0 4px 16px rgba(167,139,250,0.2);
+            border: none;
+            padding: 0.4rem 1.2rem;
+            border-radius: 0.6rem;
+            font-weight: 500;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .btn-gold:hover { transform:translateY(-2px); box-shadow:0 8px 32px rgba(167,139,250,0.35); color:#fff; }
+        .btn-outline-secondary {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.06);
+            color: #9ca3af;
+            padding: 0.4rem 1.2rem;
+            border-radius: 0.6rem;
+            font-weight: 500;
+            font-size: 0.85rem;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            text-decoration: none;
+        }
+        .btn-outline-secondary:hover {
+            border-color: #a78bfa;
+            color: #fff;
+            background: rgba(167,139,250,0.05);
+        }
+        .error-container {
+            text-align: center;
+            padding: 3rem 0;
+        }
+        .error-container i {
+            font-size: 3rem;
+            color: #f87171;
+            display: block;
+            margin-bottom: 1rem;
+        }
+        .error-container h5 {
+            color: #f87171;
+        }
+
+        /* ===== أنماط الطباعة (عند الطباعة الفعلية) ===== */
+        @media print {
+            /* إخفاء القائمة الجانبية والشريط العلوي والأزرار */
+            .sidebar, .navbar-top, .sidebar-overlay, .print-actions, .no-print {
+                display: none !important;
+            }
+            .main-content {
+                margin: 0 !important;
+                width: 100% !important;
+                padding: 0 !important;
+            }
+            .page-content {
+                padding: 0.5rem !important;
+            }
+            .print-container {
+                box-shadow: none !important;
+                border: 1px solid #333 !important;
+                border-radius: 0 !important;
+                padding: 1.5rem !important;
+                background: #fff !important;
+                color: #000 !important;
+            }
+            .print-header .institution-info h4 { color: #7c3aed !important; }
+            .print-header .institution-info p { color: #666 !important; }
+            .print-header .print-meta { color: #666 !important; }
+            .print-title { color: #000 !important; }
+            .print-title span { color: #7c3aed !important; }
+            .info-section {
+                background: #f8f9fa !important;
+                border: 1px solid #ddd !important;
+            }
+            .info-section .section-title { color: #7c3aed !important; border-bottom-color: #ddd !important; }
+            .info-item { border-bottom-color: #eee !important; }
+            .info-item .label { color: #666 !important; }
+            .info-item .value { color: #000 !important; }
+            .status-badge {
+                color: #fff !important;
+            }
+            .status-active { background: #34d399 !important; color: #fff !important; }
+            .status-inactive { background: #f87171 !important; color: #fff !important; }
+            .status-ended { background: #f87171 !important; color: #fff !important; }
+            .status-graduate { background: #60a5fa !important; color: #fff !important; }
+            .status-dismissed { background: #f87171 !important; color: #fff !important; }
+            .status-dropout { background: #fbbf24 !important; color: #000 !important; }
+            .status-unknown { background: #9ca3af !important; color: #fff !important; }
+            .info-item .value .badge-status {
+                color: #fff !important;
+            }
+            body {
+                background: #fff !important;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            .print-container {
+                padding: 1rem;
+            }
+            .print-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+            .print-header .print-meta {
+                text-align: right;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- القائمة الجانبية -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon"><i class="fas fa-hand-holding-heart"></i></div>
+            <div class="brand-text">
+                <h3>نظام <span>الشوكاني</span></h3>
+                <span class="brand-sub">إدارة الأيتام</span>
+            </div>
+        </div>
+        <div class="nav-group-title">الرئيسية</div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a href="/dashboard" class="nav-link"><i class="fas fa-th-large"></i><span>لوحة التحكم</span></a></li>
+            <li class="nav-item"><a href="/orphans" class="nav-link"><i class="fas fa-child"></i><span>الأيتام</span></a></li>
+            <li class="nav-item"><a href="/families" class="nav-link"><i class="fas fa-users"></i><span>الأسر</span></a></li>
+            <li class="nav-item"><a href="/sponsorships" class="nav-link"><i class="fas fa-hand-holding-usd"></i><span>الكفالات</span></a></li>
+            <li class="nav-item"><a href="/sponsors" class="nav-link"><i class="fas fa-building"></i><span>الجهات الداعمة</span></a></li>
+        </ul>
+        <div class="nav-group-title">الخدمات</div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a href="/aid" class="nav-link"><i class="fas fa-gift"></i><span>المساعدات</span></a></li>
+            <li class="nav-item"><a href="/clothing" class="nav-link"><i class="fas fa-tshirt"></i><span>الكسوة</span></a></li>
+            <li class="nav-item"><a href="/documents" class="nav-link"><i class="fas fa-file-alt"></i><span>الوثائق</span></a></li>
+        </ul>
+        <div class="nav-group-title">التقارير والإدارة</div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a href="/reports" class="nav-link"><i class="fas fa-chart-bar"></i><span>التقارير</span></a></li>
+            <li class="nav-item"><a href="/logs" class="nav-link"><i class="fas fa-history"></i><span>سجل العمليات</span></a></li>
+            <li class="nav-item"><a href="/notifications" class="nav-link"><i class="fas fa-bell"></i><span>التنبيهات</span></a></li>
+            <li class="nav-item"><a href="/backups" class="nav-link"><i class="fas fa-database"></i><span>النسخ الاحتياطي</span></a></li>
+            <li class="nav-item"><a href="/users" class="nav-link"><i class="fas fa-user-cog"></i><span>المستخدمين</span></a></li>
+            <li class="nav-item"><a href="/settings" class="nav-link"><i class="fas fa-cog"></i><span>الإعدادات</span></a></li>
+        </ul>
+        <div class="nav-group-title">أخرى</div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a href="/import-excel" class="nav-link"><i class="fas fa-file-import"></i><span>استيراد Excel</span></a></li>
+            <li class="nav-item"><a href="#" class="nav-link logout-link" id="logoutLink"><i class="fas fa-sign-out-alt"></i><span>تسجيل الخروج</span></a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <span>© 2026 الشوكاني</span>
+            <span>الإصدار 2.1.0</span>
+        </div>
+    </nav>
+
+    <!-- المحتوى الرئيسي -->
+    <div class="main-content">
+        <nav class="navbar-top">
+            <div class="navbar-left">
+                <button class="toggle-sidebar" id="toggleSidebarBtn"><i class="fas fa-bars"></i></button>
+                <div class="navbar-breadcrumb"><i class="fas fa-home"></i> / <span>طباعة بيانات يتيم</span></div>
+            </div>
+            <div class="navbar-right">
+                <button class="nav-icon-btn" id="notifBell"><i class="fas fa-bell"></i><span class="notif-badge" id="notifBadge">0</span></button>
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">م</div>
+                    <div class="user-name-wrapper">
+                        <span class="user-name" id="userName">مدير النظام</span>
+                        <span class="user-role" id="userRole">مدير</span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="page-content">
+            <div id="printContainer" class="print-container">
+                <!-- رأس الطباعة -->
+                <div class="print-header">
+                    <div class="institution-info">
+                        <h4>مؤسسة <span>الشوكاني</span> الخيرية</h4>
+                        <p>رعاية الأيتام وتقديم الدعم الاجتماعي والتعليمي</p>
+                    </div>
+                    <div class="print-meta">
+                        <div>تاريخ الطباعة: <span id="printDate"></span></div>
+                        <div class="mt-1">رقم الطباعة: <span id="printNumber">ش-2026-001</span></div>
+                    </div>
+                </div>
+
+                <!-- عنوان الصفحة -->
+                <div class="print-title">
+                    <i class="fas fa-user-circle text-primary"></i> بيانات <span>اليتيم</span>
+                    <span style="display:block;font-size:0.8rem;color:#9ca3af;font-weight:400;" id="orphanCodeDisplay"></span>
+                </div>
+
+                <!-- محتوى البطاقة (يتم تعبئته بواسطة JavaScript) -->
+                <div id="printContent">
+                    <div class="text-center py-4 text-muted">
+                        <i class="fas fa-spinner fa-spin fa-2x"></i>
+                        <p class="mt-2">جاري تحميل البيانات...</p>
+                    </div>
+                </div>
+
+                <!-- أزرار الإجراءات -->
+                <div class="print-actions no-print">
+                    <button class="btn btn-gold" onclick="window.print()"><i class="fas fa-print"></i> طباعة</button>
+                    <a href="/orphans" class="btn btn-outline-secondary"><i class="fas fa-arrow-right"></i> العودة للقائمة</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/app.js"></script>
+    <script src="/js/orphan-print.js"></script>
+    <script>
+        // دوال عامة
+        document.getElementById('toggleSidebarBtn')?.addEventListener('click', function() {
+            document.getElementById('sidebar').classList.toggle('show');
+            document.getElementById('sidebarOverlay').classList.toggle('show');
+        });
+        document.getElementById('sidebarOverlay')?.addEventListener('click', function() {
+            document.getElementById('sidebar').classList.remove('show');
+            this.classList.remove('show');
+        });
+        document.getElementById('logoutLink')?.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (confirm('هل أنت متأكد من تسجيل الخروج؟')) {
+                fetch('/api/logout', { method:'POST', credentials:'include' }).then(() => window.location.href='/');
+            }
+        });
+        fetch('/api/notifications/unread-count', { credentials:'include' })
+            .then(r => r.json())
+            .then(data => {
+                const badge = document.getElementById('notifBadge');
+                if (data.count > 0) { badge.textContent = data.count > 99 ? '99+' : data.count; badge.classList.add('show'); }
+            }).catch(()=>{});
+    </script>
+</body>
+</html>

@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الكسوة - نظام الشوكاني</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { background:#0f0f1a; color:#e5e7eb; font-family:'Cairo',sans-serif; direction:rtl; }
+        .sidebar { position:fixed; top:0; right:0; width:280px; height:100vh; background:linear-gradient(180deg,#0f0f1a,#1a1a2e); padding:0; overflow-y:auto; z-index:1050; border-left:1px solid rgba(255,255,255,0.05); box-shadow:-4px 0 30px rgba(0,0,0,0.5); transition:transform 0.3s cubic-bezier(0.4,0,0.2,1); display:flex; flex-direction:column; }
+        .sidebar::-webkit-scrollbar { width:4px; }
+        .sidebar::-webkit-scrollbar-thumb { background:rgba(167,139,250,0.3); border-radius:4px; }
+        .sidebar-brand { display:flex; align-items:center; gap:12px; padding:24px 20px 20px; border-bottom:1px solid rgba(255,255,255,0.06); margin-bottom:8px; flex-shrink:0; }
+        .sidebar-brand .brand-icon { width:44px; height:44px; background:linear-gradient(135deg,#a78bfa,#7c3aed); border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:1.3rem; color:#fff; box-shadow:0 4px 12px rgba(167,139,250,0.3); flex-shrink:0; }
+        .sidebar-brand .brand-text h3 { font-size:1.2rem; font-weight:800; color:#fff; margin:0; }
+        .sidebar-brand .brand-text h3 span { color:#a78bfa; }
+        .sidebar-brand .brand-text .brand-sub { font-size:0.6rem; color:rgba(255,255,255,0.4); font-weight:500; letter-spacing:0.5px; text-transform:uppercase; display:block; margin-top:-2px; }
+        .sidebar .nav { flex:1; padding:0 12px 12px; }
+        .sidebar .nav-item { margin-bottom:1px; }
+        .sidebar .nav-link { display:flex; align-items:center; gap:12px; padding:10px 14px; border-radius:10px; color:rgba(255,255,255,0.55); font-weight:500; font-size:0.88rem; transition:all 0.2s ease; border-right:3px solid transparent; text-decoration:none; }
+        .sidebar .nav-link i { width:22px; font-size:1rem; text-align:center; flex-shrink:0; color:rgba(255,255,255,0.35); }
+        .sidebar .nav-link:hover { background:rgba(167,139,250,0.06); color:#fff; border-right-color:rgba(167,139,250,0.4); }
+        .sidebar .nav-link:hover i { color:#a78bfa; }
+        .sidebar .nav-link.active { background:rgba(167,139,250,0.1); color:#fff; border-right-color:#a78bfa; }
+        .sidebar .nav-link.active i { color:#a78bfa; }
+        .sidebar .nav-link.logout-link { color:rgba(248,113,113,0.7); }
+        .sidebar .nav-link.logout-link:hover { background:rgba(248,113,113,0.08); color:#f87171; border-right-color:#f87171; }
+        .sidebar .nav-link.logout-link:hover i { color:#f87171; }
+        .sidebar .nav-group-title { padding:16px 14px 6px; font-size:0.6rem; text-transform:uppercase; color:rgba(255,255,255,0.2); font-weight:700; letter-spacing:1.2px; }
+        .sidebar-footer { padding:16px 20px; border-top:1px solid rgba(255,255,255,0.05); display:flex; justify-content:space-between; font-size:0.6rem; color:rgba(255,255,255,0.2); flex-shrink:0; margin-top:auto; }
+        .navbar-top { position:sticky; top:0; z-index:1040; background:rgba(26,26,46,0.92); backdrop-filter:blur(16px); border-bottom:1px solid rgba(255,255,255,0.05); padding:0 24px; height:64px; display:flex; align-items:center; justify-content:space-between; width:100%; max-width:100vw; margin:0; box-sizing:border-box; }
+        .navbar-left { display:flex; align-items:center; gap:16px; }
+        .toggle-sidebar { width:38px; height:38px; border-radius:10px; border:1px solid rgba(255,255,255,0.08); background:rgba(255,255,255,0.03); color:rgba(255,255,255,0.7); font-size:1rem; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.2s ease; }
+        .toggle-sidebar:hover { background:rgba(167,139,250,0.12); border-color:rgba(167,139,250,0.3); color:#a78bfa; }
+        .navbar-breadcrumb { display:flex; align-items:center; gap:8px; color:rgba(255,255,255,0.5); font-size:0.85rem; font-weight:500; }
+        .navbar-breadcrumb span { color:rgba(255,255,255,0.85); font-weight:600; }
+        .navbar-right { display:flex; align-items:center; gap:16px; }
+        .nav-icon-btn { position:relative; width:38px; height:38px; border-radius:10px; border:1px solid rgba(255,255,255,0.06); background:transparent; color:rgba(255,255,255,0.6); font-size:1.1rem; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.2s ease; }
+        .nav-icon-btn:hover { background:rgba(255,255,255,0.05); color:#fff; }
+        .nav-icon-btn .notif-badge { position:absolute; top:-4px; right:-4px; background:#f87171; color:#fff; font-size:0.55rem; font-weight:700; width:18px; height:18px; border-radius:50%; display:none; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(248,113,113,0.4); }
+        .nav-icon-btn .notif-badge.show { display:flex; }
+        .user-info { display:flex; align-items:center; gap:10px; cursor:default; padding:4px 8px 4px 4px; border-radius:10px; }
+        .user-info:hover { background:rgba(255,255,255,0.03); }
+        .user-avatar { width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg,#a78bfa,#7c3aed); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.9rem; box-shadow:0 4px 12px rgba(167,139,250,0.2); flex-shrink:0; }
+        .user-name-wrapper { display:flex; flex-direction:column; line-height:1.3; }
+        .user-name { font-weight:600; color:#fff; font-size:0.85rem; }
+        .user-role { font-size:0.6rem; color:rgba(255,255,255,0.4); font-weight:500; letter-spacing:0.3px; }
+        .sidebar-overlay { position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.6); backdrop-filter:blur(4px); z-index:1045; opacity:0; visibility:hidden; transition:all 0.3s ease; }
+        .sidebar-overlay.show { opacity:1; visibility:visible; }
+        .main-content { margin-right:280px; flex:1; min-height:100vh; display:flex; flex-direction:column; transition:margin-right 0.4s cubic-bezier(0.25,0.8,0.25,1); width:calc(100% - 280px); }
+        .page-content { padding:1.5rem; flex:1; }
+        @media (max-width:992px) { .sidebar { transform:translateX(100%); } .sidebar.show { transform:translateX(0); } .main-content { margin-right:0; width:100%; } .navbar-top { padding:0 16px; } .page-content { padding:1rem; } }
+        @media (max-width:576px) { .user-name-wrapper { display:none; } }
+
+        .quick-stats { display:flex; gap:1.5rem; flex-wrap:wrap; margin-top:1.2rem; padding:0.6rem 1.2rem; background:#1a1a2e; border-radius:1.2rem; border:1px solid rgba(255,255,255,0.06); }
+        .quick-stats .stat-item { display:flex; align-items:center; gap:0.4rem; }
+        .quick-stats .stat-item .number { font-weight:700; font-size:1rem; color:#fff; }
+        .quick-stats .stat-item .label { font-size:0.65rem; color:#9ca3af; }
+        .filter-row { display:flex; gap:0.6rem; flex-wrap:wrap; background:#1a1a2e; padding:0.7rem 1.2rem; border-radius:1.2rem; border:1px solid rgba(255,255,255,0.06); margin-bottom:1.2rem; align-items:center; }
+        .filter-row .form-control, .filter-row .form-select { min-width:120px; height:38px; flex:0 1 auto; background:#12122a; border:1.5px solid rgba(255,255,255,0.06); color:#e5e7eb; border-radius:0.6rem; padding:0.4rem 0.8rem; font-size:0.85rem; }
+        .filter-row .form-control:focus, .filter-row .form-select:focus { border-color:#a78bfa; box-shadow:0 0 0 0.2rem rgba(167,139,250,0.15); }
+        .filter-row .form-control.flex-grow-1 { flex:1 1 200px; }
+        .table-wrapper { background:#1a1a2e; border-radius:1.2rem; border:1px solid rgba(255,255,255,0.06); overflow:hidden; }
+        .table { margin-bottom:0; color:#e5e7eb; font-size:0.85rem; width:100%; border-collapse:collapse; }
+        .table thead th { background:rgba(255,255,255,0.02); color:#9ca3af; border-bottom:1px solid rgba(255,255,255,0.06); font-weight:600; font-size:0.65rem; text-transform:uppercase; letter-spacing:0.5px; padding:0.6rem 0.8rem; text-align:right; white-space:nowrap; }
+        .table tbody td { padding:0.5rem 0.8rem; vertical-align:middle; border-bottom:1px solid rgba(255,255,255,0.04); font-size:0.8rem; }
+        .table tbody tr:hover { background:rgba(255,255,255,0.02); }
+        .badge-status { display:inline-block; padding:0.2rem 0.6rem; border-radius:9999px; font-size:0.65rem; font-weight:600; white-space:nowrap; }
+        .badge-active { background:rgba(52,211,153,0.15); color:#34d399; }
+        .badge-inactive { background:rgba(248,113,113,0.15); color:#f87171; }
+        .btn-gold { background:linear-gradient(135deg,#a78bfa,#7c3aed); color:#fff; box-shadow:0 4px 16px rgba(167,139,250,0.2); border:none; padding:0.4rem 1.2rem; border-radius:0.6rem; font-weight:500; font-size:0.85rem; transition:all 0.3s ease; }
+        .btn-gold:hover { transform:translateY(-2px); box-shadow:0 8px 32px rgba(167,139,250,0.35); color:#fff; }
+        .btn-outline-secondary { background:transparent; border:1px solid rgba(255,255,255,0.06); color:#9ca3af; padding:0.4rem 1.2rem; border-radius:0.6rem; font-weight:500; font-size:0.85rem; transition:all 0.2s ease; }
+        .btn-outline-secondary:hover { border-color:#a78bfa; color:#fff; background:rgba(167,139,250,0.05); }
+        .btn-group .btn { padding:0.15rem 0.4rem; font-size:0.7rem; border-radius:0.6rem; min-width:28px; min-height:28px; display:inline-flex; align-items:center; justify-content:center; }
+        .btn-group .btn-outline-primary { color:#a78bfa; border:1px solid rgba(167,139,250,0.2); background:transparent; }
+        .btn-group .btn-outline-primary:hover { background:rgba(167,139,250,0.1); border-color:#a78bfa; }
+        .btn-group .btn-outline-warning { color:#fbbf24; border:1px solid rgba(251,191,36,0.2); background:transparent; }
+        .btn-group .btn-outline-warning:hover { background:rgba(251,191,36,0.1); border-color:#fbbf24; }
+        .btn-group .btn-outline-danger { color:#f87171; border:1px solid rgba(248,113,113,0.2); background:transparent; }
+        .btn-group .btn-outline-danger:hover { background:rgba(248,113,113,0.1); border-color:#f87171; }
+        .modal-content { background:#1a1a2e; color:#e5e7eb; border:1px solid rgba(255,255,255,0.06); border-radius:1.2rem; }
+        .modal-header { border-bottom:1px solid rgba(255,255,255,0.06); padding:1rem 1.5rem; }
+        .modal-footer { border-top:1px solid rgba(255,255,255,0.06); padding:1rem 1.5rem; }
+        .modal-title { color:#fff; font-weight:700; }
+        .info-item { padding:0.3rem 0; border-bottom:1px solid rgba(255,255,255,0.03); font-size:0.9rem; }
+        .info-item strong { color:#a78bfa; }
+        .section-title { font-weight:700; color:#a78bfa; border-bottom:2px solid rgba(255,255,255,0.06); padding-bottom:0.5rem; margin:1rem 0 0.5rem 0; font-size:1rem; }
+        .form-control, .form-select { background:#12122a; border:1.5px solid rgba(255,255,255,0.06); color:#e5e7eb; border-radius:0.6rem; padding:0.5rem 0.8rem; font-size:0.9rem; }
+        .form-control:focus, .form-select:focus { border-color:#a78bfa; box-shadow:0 0 0 0.2rem rgba(167,139,250,0.15); }
+        .form-label { font-weight:600; color:#e5e7eb; font-size:0.85rem; margin-bottom:0.3rem; }
+        .form-check-input { background-color:#12122a; border-color:rgba(255,255,255,0.15); }
+        .form-check-input:checked { background-color:#a78bfa; border-color:#a78bfa; }
+        .table-responsive { overflow-x:auto; }
+        .clothing-sizes { font-size:0.7rem; color:#9ca3af; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- القائمة الجانبية -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon"><i class="fas fa-hand-holding-heart"></i></div>
+            <div class="brand-text">
+                <h3>نظام <span>الشوكاني</span></h3>
+                <span class="brand-sub">إدارة الأيتام</span>
+            </div>
+        </div>
+        <div class="nav-group-title">الرئيسية</div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a href="/dashboard" class="nav-link"><i class="fas fa-th-large"></i><span>لوحة التحكم</span></a></li>
+            <li class="nav-item"><a href="/orphans" class="nav-link"><i class="fas fa-child"></i><span>الأيتام</span></a></li>
+            <li class="nav-item"><a href="/families" class="nav-link"><i class="fas fa-users"></i><span>الأسر</span></a></li>
+            <li class="nav-item"><a href="/sponsorships" class="nav-link"><i class="fas fa-hand-holding-usd"></i><span>الكفالات</span></a></li>
+            <li class="nav-item"><a href="/sponsors" class="nav-link"><i class="fas fa-building"></i><span>الجهات الداعمة</span></a></li>
+        </ul>
+        <div class="nav-group-title">الخدمات</div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a href="/aid" class="nav-link"><i class="fas fa-gift"></i><span>المساعدات</span></a></li>
+            <li class="nav-item"><a href="/clothing" class="nav-link active"><i class="fas fa-tshirt"></i><span>الكسوة</span></a></li>
+            <li class="nav-item"><a href="/documents" class="nav-link"><i class="fas fa-file-alt"></i><span>الوثائق</span></a></li>
+        </ul>
+        <div class="nav-group-title">التقارير والإدارة</div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a href="/reports" class="nav-link"><i class="fas fa-chart-bar"></i><span>التقارير</span></a></li>
+            <li class="nav-item"><a href="/logs" class="nav-link"><i class="fas fa-history"></i><span>سجل العمليات</span></a></li>
+            <li class="nav-item"><a href="/notifications" class="nav-link"><i class="fas fa-bell"></i><span>التنبيهات</span></a></li>
+            <li class="nav-item"><a href="/backups" class="nav-link"><i class="fas fa-database"></i><span>النسخ الاحتياطي</span></a></li>
+            <li class="nav-item"><a href="/users" class="nav-link"><i class="fas fa-user-cog"></i><span>المستخدمين</span></a></li>
+            <li class="nav-item"><a href="/settings" class="nav-link"><i class="fas fa-cog"></i><span>الإعدادات</span></a></li>
+        </ul>
+        <div class="nav-group-title">أخرى</div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a href="/import-excel" class="nav-link"><i class="fas fa-file-import"></i><span>استيراد Excel</span></a></li>
+            <li class="nav-item"><a href="#" class="nav-link logout-link" id="logoutLink"><i class="fas fa-sign-out-alt"></i><span>تسجيل الخروج</span></a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <span>© 2026 الشوكاني</span>
+            <span>الإصدار 2.1.0</span>
+        </div>
+    </nav>
+
+    <!-- المحتوى الرئيسي -->
+    <div class="main-content">
+        <nav class="navbar-top">
+            <div class="navbar-left">
+                <button class="toggle-sidebar" id="toggleSidebarBtn"><i class="fas fa-bars"></i></button>
+                <div class="navbar-breadcrumb"><i class="fas fa-home"></i> / <span>الكسوة</span></div>
+            </div>
+            <div class="navbar-right">
+                <button class="nav-icon-btn" id="notifBell"><i class="fas fa-bell"></i><span class="notif-badge" id="notifBadge">0</span></button>
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">م</div>
+                    <div class="user-name-wrapper">
+                        <span class="user-name" id="userName">مدير النظام</span>
+                        <span class="user-role" id="userRole">مدير</span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="page-content">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                <h5 class="mb-0"><i class="fas fa-tshirt text-primary"></i> الكسوة</h5>
+                <div class="action-buttons d-flex gap-2">
+                    <button class="btn btn-gold btn-sm" id="addClothingBtn"><i class="fas fa-plus"></i> تسجيل كسوة</button>
+                    <button class="btn btn-outline-secondary btn-sm" id="exportClothingBtn"><i class="fas fa-file-export"></i> تصدير</button>
+                    <button class="btn btn-outline-secondary btn-sm" id="printClothingBtn"><i class="fas fa-print"></i> طباعة</button>
+                    <button class="btn btn-outline-secondary btn-sm" id="refreshClothingBtn"><i class="fas fa-sync"></i> تحديث</button>
+                    <button class="btn btn-outline-secondary btn-sm" id="addClothingTypeBtn"><i class="fas fa-tag"></i> نوع جديد</button>
+                </div>
+            </div>
+
+            <div class="quick-stats">
+                <div class="stat-item"><span class="number" id="statTotal">0</span> <span class="label">الإجمالي</span></div>
+                <div class="stat-item"><span class="number" id="statWinter">0</span> <span class="label">شتوي</span></div>
+                <div class="stat-item"><span class="number" id="statSummer">0</span> <span class="label">صيفي</span></div>
+                <div class="stat-item"><span class="number" id="statShoes">0</span> <span class="label">أحذية</span></div>
+                <div class="stat-item"><span class="number" id="statClothes">0</span> <span class="label">ملابس</span></div>
+            </div>
+
+            <div class="filter-row">
+                <input type="text" class="form-control flex-grow-1" id="searchClothing" placeholder="بحث باسم اليتيم أو نوع الملابس...">
+                <select class="form-select" id="filterSeason">
+                    <option value="">جميع المواسم</option>
+                    <option value="شتوي">شتوي</option>
+                    <option value="صيفي">صيفي</option>
+                </select>
+                <input type="date" class="form-control" id="filterDateFrom" placeholder="من">
+                <input type="date" class="form-control" id="filterDateTo" placeholder="إلى">
+                <button class="btn btn-outline-secondary btn-sm" id="clearFiltersBtn"><i class="fas fa-times"></i> مسح</button>
+            </div>
+
+            <div class="table-wrapper">
+                <div class="table-responsive">
+                    <table class="table" id="clothingTable">
+                        <thead>
+                            <tr>
+                                <th>اليتيم</th>
+                                <th>تاريخ التوزيع</th>
+                                <th>الموسم</th>
+                                <th>نوع الملابس</th>
+                                <th>المقاسات</th>
+                                <th>الكمية</th>
+                                <th>السعر الإجمالي</th>
+                                <th style="min-width:120px;">الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="clothingTableBody">
+                            <tr><td colspan="8" class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin"></i> جاري التحميل...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال إضافة/تعديل كسوة -->
+    <div class="modal fade" id="clothingModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="clothingFormTitle">تسجيل كسوة جديدة</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="clothingForm">
+                        <input type="hidden" id="clothingId">
+                        <div class="mb-3">
+                            <label class="form-label">اليتيم <span class="text-danger">*</span></label>
+                            <select class="form-select" id="clothingOrphanId"><option value="">اختر يتيم</option></select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">تاريخ التوزيع <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" id="distributionDate" required>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <label class="form-label">الموسم</label>
+                                <select class="form-select" id="season">
+                                    <option value="شتوي">شتوي</option>
+                                    <option value="صيفي">صيفي</option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">نوع الملابس <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="clothingType" required>
+                            </div>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-4">
+                                <label class="form-label">مقاس الحذاء</label>
+                                <input type="text" class="form-control" id="shoeSize">
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label">مقاس البوت</label>
+                                <input type="text" class="form-control" id="bootSize">
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label">مقاس الثوب</label>
+                                <input type="text" class="form-control" id="robeSize">
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label">مقاس البنطال</label>
+                                <input type="text" class="form-control" id="pantsSize">
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label">مقاس الجاكيت</label>
+                                <input type="text" class="form-control" id="jacketSize">
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label">مقاس آخر</label>
+                                <input type="text" class="form-control" id="otherSize">
+                            </div>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-4">
+                                <label class="form-label">الكمية</label>
+                                <input type="number" class="form-control" id="clothingQuantity" value="1" min="1">
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label">سعر الوحدة</label>
+                                <input type="number" class="form-control" id="unitPrice" step="0.01" value="0">
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label">السعر الإجمالي</label>
+                                <input type="text" class="form-control" id="totalPrice" readonly>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">ملاحظات</label>
+                            <textarea class="form-control" id="clothingNotes" rows="2"></textarea>
+                        </div>
+                        <hr>
+                        <div id="sizeHistoryContainer">
+                            <h6 class="text-muted"><i class="fas fa-history"></i> سجل المقاسات السابقة</h6>
+                            <div id="sizeHistoryEmpty" class="text-muted small">لم يتم اختيار يتيم أو لا توجد بيانات</div>
+                            <div id="sizeHistoryTableWrapper" class="d-none">
+                                <div class="table-responsive">
+                                    <table class="table table-sm table-bordered">
+                                        <thead>
+                                            <tr>
+                                                <th>التاريخ</th>
+                                                <th>حذاء</th>
+                                                <th>بوت</th>
+                                                <th>ثوب</th>
+                                                <th>بنطال</th>
+                                                <th>جاكيت</th>
+                                                <th>أخرى</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="sizeHistoryBody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button class="btn btn-gold" id="clothingSubmitBtn"><i class="fas fa-save"></i> حفظ الكسوة</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال تفاصيل الكسوة -->
+    <div class="modal fade" id="clothingDetailModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">تفاصيل الكسوة</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="clothingDetailBody">
+                    <div class="text-center py-4"><i class="fas fa-spinner fa-spin fa-2x"></i><p class="mt-2">جاري التحميل...</p></div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">إغلاق</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+    <script>
+        // ========== دوال مساعدة ==========
+        const apiGet = async function(url) {
+            const res = await fetch(url, { method:'GET', credentials:'include', headers:{'Content-Type':'application/json'} });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.json();
+        };
+        const apiPost = async function(url, data) {
+            const res = await fetch(url, { method:'POST', credentials:'include', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.json();
+        };
+        const apiPut = async function(url, data) {
+            const res = await fetch(url, { method:'PUT', credentials:'include', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.json();
+        };
+        const apiDelete = async function(url) {
+            const res = await fetch(url, { method:'DELETE', credentials:'include', headers:{'Content-Type':'application/json'} });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.json();
+        };
+        const formatNumber = function(num) {
+            if (num===undefined || num===null || isNaN(num)) return '0';
+            return Number(num).toLocaleString('ar-EG');
+        };
+        const formatCurrency = function(amount) {
+            if (!amount && amount!==0) return '0 ريال';
+            return `${Number(amount).toLocaleString('ar-EG')} ريال`;
+        };
+        const formatDate = function(dateStr) {
+            if (!dateStr) return '—';
+            try { const d=new Date(dateStr); if(isNaN(d.getTime())) return dateStr; return d.toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'}); } catch(e){ return dateStr; }
+        };
+        const showToast = function(message, type='info') {
+            const colors={success:'#34d399',error:'#f87171',warning:'#fbbf24',info:'#60a5fa'};
+            const color=colors[type]||colors.info;
+            let container=document.getElementById('toastContainer');
+            if(!container){ container=document.createElement('div'); container.id='toastContainer'; container.style.cssText='position:fixed;bottom:20px;left:20px;z-index:9999;max-width:400px;width:100%;display:flex;flex-direction:column;gap:8px;pointer-events:none;'; document.body.appendChild(container); }
+            const toast=document.createElement('div');
+            toast.style.cssText=`background:rgba(26,26,46,0.95);color:#e5e7eb;padding:12px 16px;border-radius:8px;border-right:4px solid ${color};box-shadow:0 8px 32px rgba(0,0,0,0.5);display:flex;align-items:center;gap:12px;font-size:0.9rem;animation:slideInUp 0.3s ease forwards;direction:rtl;pointer-events:auto;backdrop-filter:blur(8px);`;
+            toast.innerHTML=`<i class="fas ${type==='success'?'fa-check-circle':type==='error'?'fa-exclamation-circle':'fa-info-circle'}" style="color:${color};"></i><span style="flex:1;">${message}</span><button class="toast-close" style="background:none;border:none;color:#9ca3af;cursor:pointer;font-size:1.2rem;padding:0 4px;">&times;</button>`;
+            container.appendChild(toast);
+            toast.querySelector('.toast-close').addEventListener('click',function(){ toast.remove(); });
+            setTimeout(()=>{ if(toast.parentNode) toast.remove(); },4000);
+            if(!document.getElementById('toastAnimations')){ const s=document.createElement('style'); s.id='toastAnimations'; s.textContent='@keyframes slideInUp { from { transform: translateY(100px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }'; document.head.appendChild(s); }
+        };
+        const showConfirm = function(message) {
+            return new Promise((resolve) => {
+                if (confirm(message)) resolve(true);
+                else resolve(false);
+            });
+        };
+
+        // دالة populateSelect مساعدة
+        function populateSelect(selectId, data, valueKey, textKey, placeholder) {
+            const select = document.getElementById(selectId);
+            if (!select) return;
+            select.innerHTML = '';
+            if (placeholder) {
+                const opt = document.createElement('option');
+                opt.value = '';
+                opt.textContent = placeholder;
+                select.appendChild(opt);
+            }
+            if (!data || data.length === 0) {
+                const opt = document.createElement('option');
+                opt.value = '';
+                opt.textContent = 'لا توجد بيانات';
+                opt.disabled = true;
+                select.appendChild(opt);
+                return;
+            }
+            data.forEach(item => {
+                const opt = document.createElement('option');
+                opt.value = item[valueKey] !== undefined ? item[valueKey] : item.id;
+                opt.textContent = item[textKey] || item.name || 'غير محدد';
+                select.appendChild(opt);
+            });
+        }
+
+        // تعبئة قائمة الأيتام
+        async function populateOrphansDropdown(selectId, placeholder) {
+            try {
+                const orphans = await apiGet('/api/orphans');
+                populateSelect(selectId, orphans, 'id', 'full_name', placeholder);
+            } catch(e) { console.error(e); }
+        }
+
+        // ========== clothing.js مدمج ==========
+        (function() {
+            let dataTable = null;
+            const TABLE_ID = 'clothingTable';
+            const TABLE_BODY = 'clothingTableBody';
+
+            function getSizesDisplay(clothing) {
+                const sizes = [];
+                if (clothing.shoe_size) sizes.push('حذاء: ' + clothing.shoe_size);
+                if (clothing.boot_size) sizes.push('بوت: ' + clothing.boot_size);
+                if (clothing.robe_size) sizes.push('ثوب: ' + clothing.robe_size);
+                if (clothing.pants_size) sizes.push('بنطال: ' + clothing.pants_size);
+                if (clothing.jacket_size) sizes.push('جاكيت: ' + clothing.jacket_size);
+                if (clothing.other_size) sizes.push('أخرى: ' + clothing.other_size);
+                return sizes.length > 0 ? sizes.join(' • ') : '—';
+            }
+
+            async function loadClothing() {
+                const tbody = document.getElementById(TABLE_BODY);
+                if (!tbody) return;
+                try {
+                    const search = document.getElementById('searchClothing')?.value || '';
+                    const season = document.getElementById('filterSeason')?.value || '';
+                    const dateFrom = document.getElementById('filterDateFrom')?.value || '';
+                    const dateTo = document.getElementById('filterDateTo')?.value || '';
+                    const params = new URLSearchParams();
+                    if (search) params.append('search', search);
+                    if (season) params.append('season', season);
+                    if (dateFrom) params.append('date_from', dateFrom);
+                    if (dateTo) params.append('date_to', dateTo);
+                    const url = `/api/clothing?${params.toString()}`;
+                    const clothingRecords = await apiGet(url);
+                    if (dataTable) { dataTable.destroy(); dataTable = null; }
+                    if (!clothingRecords || clothingRecords.length === 0) {
+                        tbody.innerHTML = `<tr><td colspan="8" class="text-center text-muted py-4"><i class="fas fa-inbox fa-2x d-block mb-2 opacity-25"></i>لا توجد سجلات كسوة لعرضها</td></tr>`;
+                        updateStats([]);
+                        return;
+                    }
+                    let html = '';
+                    for (const c of clothingRecords) {
+                        html += `<tr>
+                            <td>${c.orphan_name || '—'}</td>
+                            <td>${formatDate(c.distribution_date)}</td>
+                            <td>${c.season || '—'}</td>
+                            <td>${c.clothing_type || '—'}</td>
+                            <td class="clothing-sizes">${getSizesDisplay(c)}</td>
+                            <td>${c.quantity || 1}</td>
+                            <td>${formatCurrency(c.total_price || 0)}</td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-outline-primary view-btn" data-id="${c.id}"><i class="fas fa-eye"></i></button>
+                                    <button class="btn btn-outline-warning edit-btn" data-id="${c.id}"><i class="fas fa-edit"></i></button>
+                                    <button class="btn btn-outline-danger delete-btn" data-id="${c.id}"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </td>
+                        </tr>`;
+                    }
+                    tbody.innerHTML = html;
+                    if (typeof $ !== 'undefined' && $.fn.DataTable) {
+                        dataTable = $(`#${TABLE_ID}`).DataTable({
+                            language: { url: '//cdn.datatables.net/plug-ins/1.13.8/i18n/ar.json' },
+                            pageLength: 25, order: [[1,'desc']],
+                            columnDefs: [{ orderable: false, targets: [4,7] }],
+                            drawCallback: function() { bindTableEvents(); }
+                        });
+                    } else { bindTableEvents(); }
+                    updateStats(clothingRecords);
+                } catch(e) {
+                    console.error(e);
+                    tbody.innerHTML = `<tr><td colspan="8" class="text-center text-danger py-4"><i class="fas fa-exclamation-circle fa-2x d-block mb-2"></i>حدث خطأ في تحميل البيانات<br><button class="btn btn-sm btn-outline-secondary mt-2" onclick="location.reload()"><i class="fas fa-sync"></i> إعادة المحاولة</button></td></tr>`;
+                }
+            }
+
+            function updateStats(clothingRecords) {
+                const total = clothingRecords?.length || 0;
+                let winter=0, summer=0, shoes=0, clothes=0;
+                if (clothingRecords && clothingRecords.length > 0) {
+                    for (const c of clothingRecords) {
+                        if (c.season === 'شتوي') winter++;
+                        else if (c.season === 'صيفي') summer++;
+                        if (c.clothing_type === 'حذاء' || c.clothing_type === 'بوت') shoes++;
+                        else clothes++;
+                    }
+                }
+                document.getElementById('statTotal').textContent = formatNumber(total);
+                document.getElementById('statWinter').textContent = formatNumber(winter);
+                document.getElementById('statSummer').textContent = formatNumber(summer);
+                document.getElementById('statShoes').textContent = formatNumber(shoes);
+                document.getElementById('statClothes').textContent = formatNumber(clothes);
+            }
+
+            function bindTableEvents() {
+                document.querySelectorAll('.view-btn').forEach(b => { b.removeEventListener('click', handleView); b.addEventListener('click', handleView); });
+                document.querySelectorAll('.edit-btn').forEach(b => { b.removeEventListener('click', handleEdit); b.addEventListener('click', handleEdit); });
+                document.querySelectorAll('.delete-btn').forEach(b => { b.removeEventListener('click', handleDelete); b.addEventListener('click', handleDelete); });
+            }
+            function handleView(e) { const id=this.dataset.id; showClothingDetails(id); }
+            function handleEdit(e) { const id=this.dataset.id; openEditClothingModal(id); }
+            async function handleDelete(e) { const id=this.dataset.id; if(await showConfirm('⚠️ هل أنت متأكد من حذف سجل الكسوة هذا نهائياً؟')){ try{ const r=await apiDelete(`/api/clothing/${id}`); if(r.success){ showToast('تم الحذف','success'); loadClothing(); } }catch(e){ showToast('حدث خطأ','error'); } } }
+
+            async function showClothingDetails(id) {
+                const modalBody = document.getElementById('clothingDetailBody');
+                if (!modalBody) return;
+                const modal = new bootstrap.Modal(document.getElementById('clothingDetailModal'));
+                modal.show();
+                modalBody.innerHTML = `<div class="text-center py-4"><i class="fas fa-spinner fa-spin fa-2x"></i><p class="mt-2">جاري التحميل...</p></div>`;
+                try {
+                    const clothingRecords = await apiGet('/api/clothing');
+                    let clothing = null;
+                    for (const c of clothingRecords) { if (c.id == id) { clothing=c; break; } }
+                    if (!clothing) { modalBody.innerHTML = `<div class="text-center text-danger py-4"><i class="fas fa-exclamation-circle fa-2x"></i><p>سجل الكسوة غير موجود</p></div>`; return; }
+                    modalBody.innerHTML = `<div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="section-title">معلومات الكسوة</div>
+                            <div class="info-item"><strong>اليتيم:</strong> ${clothing.orphan_name || '—'}</div>
+                            <div class="info-item"><strong>تاريخ التوزيع:</strong> ${formatDate(clothing.distribution_date)}</div>
+                            <div class="info-item"><strong>الموسم:</strong> ${clothing.season || '—'}</div>
+                            <div class="info-item"><strong>نوع الملابس:</strong> ${clothing.clothing_type || '—'}</div>
+                            <div class="info-item"><strong>الكمية:</strong> ${clothing.quantity || 1}</div>
+                            <div class="info-item"><strong>سعر الوحدة:</strong> ${formatCurrency(clothing.unit_price || 0)}</div>
+                            <div class="info-item"><strong>السعر الإجمالي:</strong> ${formatCurrency(clothing.total_price || 0)}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="section-title">المقاسات</div>
+                            <div class="info-item"><strong>مقاس الحذاء:</strong> ${clothing.shoe_size || '—'}</div>
+                            <div class="info-item"><strong>مقاس البوت:</strong> ${clothing.boot_size || '—'}</div>
+                            <div class="info-item"><strong>مقاس الثوب:</strong> ${clothing.robe_size || '—'}</div>
+                            <div class="info-item"><strong>مقاس البنطال:</strong> ${clothing.pants_size || '—'}</div>
+                            <div class="info-item"><strong>مقاس الجاكيت:</strong> ${clothing.jacket_size || '—'}</div>
+                            <div class="info-item"><strong>مقاس آخر:</strong> ${clothing.other_size || '—'}</div>
+                            <div class="info-item mt-2"><strong>ملاحظات:</strong></div>
+                            <div class="p-2 bg-dark rounded">${clothing.notes || 'لا توجد ملاحظات'}</div>
+                        </div>
+                    </div>`;
+                } catch(e) {
+                    modalBody.innerHTML = `<div class="text-center text-danger py-4"><i class="fas fa-exclamation-circle fa-2x"></i><p>حدث خطأ</p></div>`;
+                }
+            }
+
+            // عرض سجل المقاسات السابقة
+            async function loadSizeHistory(orphanId) {
+                const container = document.getElementById('sizeHistoryContainer');
+                if (!container) return;
+                if (!orphanId || orphanId === '') {
+                    document.getElementById('sizeHistoryEmpty').classList.remove('d-none');
+                    document.getElementById('sizeHistoryTableWrapper').classList.add('d-none');
+                    return;
+                }
+                try {
+                    const clothingRecords = await apiGet('/api/clothing?orphan_id=' + orphanId);
+                    if (!clothingRecords || clothingRecords.length === 0) {
+                        document.getElementById('sizeHistoryEmpty').classList.remove('d-none');
+                        document.getElementById('sizeHistoryTableWrapper').classList.add('d-none');
+                        return;
+                    }
+                    document.getElementById('sizeHistoryEmpty').classList.add('d-none');
+                    document.getElementById('sizeHistoryTableWrapper').classList.remove('d-none');
+                    const tbody = document.getElementById('sizeHistoryBody');
+                    let html = '';
+                    for (const c of clothingRecords) {
+                        html += `<tr>
+                            <td>${formatDate(c.distribution_date)}</td>
+                            <td>${c.shoe_size || '—'}</td>
+                            <td>${c.boot_size || '—'}</td>
+                            <td>${c.robe_size || '—'}</td>
+                            <td>${c.pants_size || '—'}</td>
+                            <td>${c.jacket_size || '—'}</td>
+                            <td>${c.other_size || '—'}</td>
+                        </tr>`;
+                    }
+                    tbody.innerHTML = html;
+                } catch(e) { console.error('خطأ في جلب سجل المقاسات', e); }
+            }
+
+            // إعادة تعيين نموذج الكسوة
+            function resetClothingForm() {
+                document.getElementById('clothingForm').reset();
+                document.getElementById('clothingId').value = '';
+                document.getElementById('totalPrice').value = 0;
+                document.getElementById('clothingQuantity').value = 1;
+                document.getElementById('unitPrice').value = 0;
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('distributionDate').value = today;
+                document.getElementById('clothingFormTitle').textContent = 'تسجيل كسوة جديدة';
+                document.getElementById('clothingSubmitBtn').innerHTML = '<i class="fas fa-save"></i> حفظ الكسوة';
+                document.getElementById('sizeHistoryEmpty').classList.remove('d-none');
+                document.getElementById('sizeHistoryTableWrapper').classList.add('d-none');
+            }
+
+            // فتح مودال الإضافة
+            async function openAddClothingModal() {
+                await populateOrphansDropdown('clothingOrphanId', 'اختر يتيم');
+                resetClothingForm();
+                const modal = new bootstrap.Modal(document.getElementById('clothingModal'));
+                modal.show();
+            }
+
+            // فتح مودال التعديل
+            async function openEditClothingModal(id) {
+                try {
+                    const clothingRecords = await apiGet('/api/clothing');
+                    let clothing = null;
+                    for (const c of clothingRecords) { if (c.id == id) { clothing=c; break; } }
+                    if (!clothing) { showToast('سجل الكسوة غير موجود','error'); return; }
+                    await populateOrphansDropdown('clothingOrphanId', 'اختر يتيم');
+                    document.getElementById('clothingId').value = clothing.id;
+                    document.getElementById('clothingOrphanId').value = clothing.orphan_id || '';
+                    document.getElementById('distributionDate').value = clothing.distribution_date || '';
+                    document.getElementById('season').value = clothing.season || 'شتوي';
+                    document.getElementById('clothingType').value = clothing.clothing_type || '';
+                    document.getElementById('shoeSize').value = clothing.shoe_size || '';
+                    document.getElementById('bootSize').value = clothing.boot_size || '';
+                    document.getElementById('robeSize').value = clothing.robe_size || '';
+                    document.getElementById('pantsSize').value = clothing.pants_size || '';
+                    document.getElementById('jacketSize').value = clothing.jacket_size || '';
+                    document.getElementById('otherSize').value = clothing.other_size || '';
+                    document.getElementById('clothingQuantity').value = clothing.quantity || 1;
+                    document.getElementById('unitPrice').value = clothing.unit_price || 0;
+                    document.getElementById('totalPrice').value = clothing.total_price || 0;
+                    document.getElementById('clothingNotes').value = clothing.notes || '';
+                    document.getElementById('clothingFormTitle').textContent = 'تعديل كسوة';
+                    document.getElementById('clothingSubmitBtn').innerHTML = '<i class="fas fa-save"></i> تحديث الكسوة';
+                    if (clothing.orphan_id) await loadSizeHistory(clothing.orphan_id);
+                    const modal = new bootstrap.Modal(document.getElementById('clothingModal'));
+                    modal.show();
+                } catch(e) {
+                    showToast('حدث خطأ في تحميل البيانات','error');
+                }
+            }
+
+            // حساب السعر الإجمالي تلقائياً
+            function setupPriceCalculation() {
+                const quantityInput = document.getElementById('clothingQuantity');
+                const unitPriceInput = document.getElementById('unitPrice');
+                const totalPriceInput = document.getElementById('totalPrice');
+                function calculateTotal() {
+                    const qty = parseFloat(quantityInput?.value) || 0;
+                    const price = parseFloat(unitPriceInput?.value) || 0;
+                    totalPriceInput.value = (qty * price).toFixed(2);
+                }
+                if (quantityInput) { quantityInput.addEventListener('input', calculateTotal); }
+                if (unitPriceInput) { unitPriceInput.addEventListener('input', calculateTotal); }
+            }
+
+            // ربط تغيير اليتيم لعرض سجل المقاسات
+            function setupOrphanChangeListener() {
+                const orphanSelect = document.getElementById('clothingOrphanId');
+                if (orphanSelect) {
+                    orphanSelect.addEventListener('change', function() {
+                        const orphanId = this.value;
+                        if (orphanId && orphanId !== '') {
+                            loadSizeHistory(orphanId);
+                        } else {
+                            document.getElementById('sizeHistoryEmpty').classList.remove('d-none');
+                            document.getElementById('sizeHistoryTableWrapper').classList.add('d-none');
+                        }
+                    });
+                }
+            }
+
+            // معالج إرسال النموذج
+            async function handleClothingSubmit(e) {
+                e.preventDefault();
+                const submitBtn = document.getElementById('clothingSubmitBtn');
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الحفظ...';
+                try {
+                    const form = document.getElementById('clothingForm');
+                    const formData = new FormData(form);
+                    const data = Object.fromEntries(formData);
+                    const quantity = parseFloat(data.quantity) || 1;
+                    const unitPrice = parseFloat(data.unitPrice) || 0;
+                    const totalPrice = quantity * unitPrice;
+                    if (!data.orphanId || !data.distributionDate || !data.clothingType) {
+                        showToast('يرجى ملء جميع الحقول المطلوبة','error');
+                        submitBtn.disabled = false; submitBtn.innerHTML = '<i class="fas fa-save"></i> حفظ الكسوة';
+                        return;
+                    }
+                    const payload = {
+                        orphan_id: data.orphanId,
+                        distribution_date: data.distributionDate,
+                        season: data.season || 'شتوي',
+                        clothing_type: data.clothingType.trim(),
+                        shoe_size: data.shoeSize || '',
+                        boot_size: data.bootSize || '',
+                        robe_size: data.robeSize || '',
+                        pants_size: data.pantsSize || '',
+                        jacket_size: data.jacketSize || '',
+                        other_size: data.otherSize || '',
+                        quantity: quantity,
+                        unit_price: unitPrice,
+                        total_price: totalPrice,
+                        notes: data.notes || ''
+                    };
+                    const recordId = document.getElementById('clothingId').value;
+                    let response;
+                    if (recordId) {
+                        response = await apiPut(`/api/clothing/${recordId}`, payload);
+                        if (response.success) showToast('تم التحديث بنجاح','success');
+                    } else {
+                        response = await apiPost('/api/clothing', payload);
+                        if (response.success) showToast('تم الإضافة بنجاح','success');
+                    }
+                    if (response && response.success) {
+                        const modal = bootstrap.Modal.getInstance(document.getElementById('clothingModal'));
+                        if (modal) modal.hide();
+                        loadClothing();
+                    }
+                } catch(e) {
+                    showToast(e.message || 'حدث خطأ','error');
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-save"></i> حفظ الكسوة';
+                }
+            }
+
+            function setupFilters() {
+                ['searchClothing','filterSeason','filterDateFrom','filterDateTo'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if(el) { el.addEventListener('change', loadClothing); el.addEventListener('keyup', function(e){ if(e.key==='Enter') loadClothing(); }); }
+                });
+                document.getElementById('clearFiltersBtn')?.addEventListener('click', function(){
+                    document.getElementById('searchClothing').value='';
+                    document.getElementById('filterSeason').value='';
+                    document.getElementById('filterDateFrom').value='';
+                    document.getElementById('filterDateTo').value='';
+                    loadClothing();
+                });
+            }
+
+            function setupActions() {
+                document.getElementById('addClothingBtn')?.addEventListener('click', openAddClothingModal);
+                document.getElementById('refreshClothingBtn')?.addEventListener('click', function(){ loadClothing(); showToast('تم التحديث','success'); });
+                document.getElementById('exportClothingBtn')?.addEventListener('click', function(){ showToast('جاري التصدير...','info'); });
+                document.getElementById('printClothingBtn')?.addEventListener('click', function(){ window.print(); });
+                document.getElementById('addClothingTypeBtn')?.addEventListener('click', function(){ showToast('سيتم إضافة نوع جديد في الإصدار القادم','info'); });
+                document.getElementById('clothingForm')?.addEventListener('submit', handleClothingSubmit);
+                setupPriceCalculation();
+                setupOrphanChangeListener();
+            }
+
+            function init() {
+                if (!document.getElementById(TABLE_ID)) return;
+                loadClothing();
+                setupFilters();
+                setupActions();
+            }
+            document.addEventListener('DOMContentLoaded', init);
+            window.clothing = { loadClothing, showClothingDetails, openAddClothingModal, openEditClothingModal, loadSizeHistory };
+        })();
+
+        // ========== دوال عامة ==========
+        document.getElementById('toggleSidebarBtn')?.addEventListener('click', function() {
+            document.getElementById('sidebar').classList.toggle('show');
+            document.getElementById('sidebarOverlay').classList.toggle('show');
+        });
+        document.getElementById('sidebarOverlay')?.addEventListener('click', function() {
+            document.getElementById('sidebar').classList.remove('show');
+            this.classList.remove('show');
+        });
+        document.getElementById('logoutLink')?.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (confirm('هل أنت متأكد من تسجيل الخروج؟')) {
+                fetch('/api/logout', { method:'POST', credentials:'include' }).then(() => window.location.href='/');
+            }
+        });
+        fetch('/api/notifications/unread-count', { credentials:'include' })
+            .then(r => r.json())
+            .then(data => {
+                const badge = document.getElementById('notifBadge');
+                if (data.count > 0) { badge.textContent = data.count > 99 ? '99+' : data.count; badge.classList.add('show'); }
+            }).catch(()=>{});
+    </script>
+</body>
+</html>

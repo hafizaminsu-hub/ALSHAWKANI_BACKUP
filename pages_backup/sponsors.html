@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>الجهات الداعمة - نظام الشوكاني</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/navbar.css">
+    <style>
+        .stat-card {
+            background: var(--bg-card);
+            border-radius: 1.2rem;
+            padding: 1.2rem 1.5rem;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s;
+            text-align: center;
+        }
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+        }
+        .stat-card .stat-number {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #fff;
+        }
+        .stat-card .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+        .stat-card .stat-icon {
+            font-size: 2rem;
+            opacity: 0.15;
+            margin-bottom: 0.3rem;
+        }
+        .stat-card.accent-gold .stat-number {
+            color: #C89B3C;
+        }
+        .stat-card.accent-gold .stat-icon {
+            color: #C89B3C;
+        }
+        .stat-card.accent-emerald .stat-number {
+            color: #34d399;
+        }
+        .stat-card.accent-emerald .stat-icon {
+            color: #34d399;
+        }
+        .stat-card.accent-rose .stat-number {
+            color: #f87171;
+        }
+        .stat-card.accent-rose .stat-icon {
+            color: #f87171;
+        }
+        .stat-card.accent-info .stat-number {
+            color: #60a5fa;
+        }
+        .stat-card.accent-info .stat-icon {
+            color: #60a5fa;
+        }
+        .quick-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="wrapper">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <div class="main-content" id="mainContent">
+        <nav class="navbar-top">
+            <button class="toggle-sidebar" id="toggleSidebar"><i class="fas fa-bars"></i></button>
+            <div class="header-actions">
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">م</div>
+                    <div class="user-name-wrapper">
+                        <span class="user-name" id="userName">مدير النظام</span>
+                        <span class="user-role" id="userRole">صلاحيات كاملة</span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+        <div class="page-content">
+            <div class="page-header">
+                <h4><i class="fas fa-hand-holding-heart"></i> الجهات الداعمة</h4>
+                <div class="action-buttons">
+                    <button class="btn btn-gold" id="addSponsorBtn"><i class="fas fa-plus"></i> إضافة</button>
+                    <button class="btn btn-outline-secondary" id="refreshSponsorsBtn"><i class="fas fa-sync"></i></button>
+                </div>
+            </div>
+
+            <div class="filter-row">
+                <input type="text" class="form-control flex-grow-1" id="searchSponsors" placeholder="🔍 بحث...">
+                <select class="form-select" id="filterType" style="min-width:140px;">
+                    <option value="">جميع الأنواع</option>
+                    <option value="فرد">فرد</option>
+                    <option value="شركة">شركة</option>
+                    <option value="مؤسسة">مؤسسة</option>
+                    <option value="جمعية">جمعية</option>
+                </select>
+                <select class="form-select" id="filterActive" style="min-width:120px;">
+                    <option value="">جميع الحالات</option>
+                    <option value="1">نشط</option>
+                    <option value="0">غير نشط</option>
+                </select>
+                <button class="btn btn-outline-secondary" id="clearFiltersBtn"><i class="fas fa-times"></i> مسح</button>
+            </div>
+
+            <div class="table-wrapper">
+                <div class="table-responsive">
+                    <table class="table table-hover" id="sponsorsTable">
+                        <thead><tr><th>الاسم</th><th>النوع</th><th>المسؤول</th><th>الهاتف</th><th>البريد</th><th>الحالة</th><th>الإجراءات</th></tr></thead>
+                        <tbody id="sponsorsTableBody"><tr><td colspan="7" class="text-center text-muted py-4">جاري التحميل...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="quick-stats" id="quickStats">
+                <div class="stat-card accent-gold"><div class="stat-icon"><i class="fas fa-users"></i></div><div class="stat-number" id="statTotal">0</div><div class="stat-label">الإجمالي</div></div>
+                <div class="stat-card accent-emerald"><div class="stat-icon"><i class="fas fa-check-circle"></i></div><div class="stat-number" id="statActive">0</div><div class="stat-label">نشط</div></div>
+                <div class="stat-card accent-rose"><div class="stat-icon"><i class="fas fa-times-circle"></i></div><div class="stat-number" id="statInactive">0</div><div class="stat-label">غير نشط</div></div>
+                <div class="stat-card accent-info"><div class="stat-icon"><i class="fas fa-building"></i></div><div class="stat-number" id="statOrgs">0</div><div class="stat-label">مؤسسات/شركات</div></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- مودال إضافة/تعديل -->
+<div class="modal fade" id="sponsorModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered"><div class="modal-content">
+        <div class="modal-header"><h5 class="modal-title" id="sponsorFormTitle">إضافة جهة داعمة</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+        <form id="sponsorForm" novalidate>
+            <div class="modal-body">
+                <input type="hidden" id="sponsorId">
+                <div class="row g-3">
+                    <div class="col-md-6"><label class="form-label">الاسم *</label><input type="text" class="form-control" id="sponsorName" required></div>
+                    <div class="col-md-6"><label class="form-label">النوع *</label><select class="form-select" id="sponsorType" required><option value="فرد">فرد</option><option value="شركة">شركة</option><option value="مؤسسة">مؤسسة</option><option value="جمعية">جمعية</option></select></div>
+                    <div class="col-md-6"><label class="form-label">الشخص المسؤول</label><input type="text" class="form-control" id="contactPerson"></div>
+                    <div class="col-md-6"><label class="form-label">الهاتف</label><input type="tel" class="form-control" id="sponsorPhone"></div>
+                    <div class="col-md-6"><label class="form-label">البريد الإلكتروني</label><input type="email" class="form-control" id="sponsorEmail"></div>
+                    <div class="col-md-6"><label class="form-label">العنوان</label><input type="text" class="form-control" id="sponsorAddress"></div>
+                    <div class="col-12"><label class="form-label">ملاحظات</label><textarea class="form-control" id="sponsorNotes" rows="2"></textarea></div>
+                    <div class="col-12"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="sponsorActive" checked><label class="form-check-label" for="sponsorActive">نشط</label></div></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                <button type="submit" class="btn btn-gold" id="sponsorSubmitBtn">حفظ</button>
+            </div>
+        </form>
+    </div></div>
+</div>
+
+<!-- مودال التفاصيل -->
+<div class="modal fade" id="sponsorDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered"><div class="modal-content">
+        <div class="modal-header"><h5 class="modal-title">تفاصيل الجهة الداعمة</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body" id="sponsorDetailBody">جاري التحميل...</div>
+    </div></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+<script src="/js/app.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // ===== جلب البيانات =====
+        async function loadSponsors() {
+            var tbody = document.getElementById('sponsorsTableBody');
+            try {
+                var search = document.getElementById('searchSponsors')?.value || '';
+                var type = document.getElementById('filterType')?.value || '';
+                var active = document.getElementById('filterActive')?.value || '';
+                var params = new URLSearchParams();
+                if (search) params.append('search', search);
+                if (type) params.append('type', type);
+                if (active !== '') params.append('is_active', active);
+                var sponsors = await apiGet('/api/sponsors?' + params.toString());
+                if (!sponsors || sponsors.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">لا توجد جهات داعمة</td></tr>';
+                    updateStats([]);
+                    return;
+                }
+                var html = '';
+                for (var i = 0; i < sponsors.length; i++) {
+                    var s = sponsors[i];
+                    html += '<tr>' +
+                        '<td><span class="fw-bold">' + (s.name || '—') + '</span></td>' +
+                        '<td><span class="badge bg-secondary bg-opacity-25">' + (s.type || '—') + '</span></td>' +
+                        '<td>' + (s.contact_person || '—') + '</td>' +
+                        '<td>' + (s.phone || '—') + '</td>' +
+                        '<td>' + (s.email || '—') + '</td>' +
+                        '<td>' + (s.is_active ? '<span class="badge-status badge-active">نشط</span>' : '<span class="badge-status badge-inactive">غير نشط</span>') + '</td>' +
+                        '<td><div class="btn-group btn-group-sm">' +
+                        '<button class="btn btn-outline-primary view-btn" data-id="' + s.id + '"><i class="fas fa-eye"></i></button>' +
+                        '<button class="btn btn-outline-warning edit-btn" data-id="' + s.id + '"><i class="fas fa-edit"></i></button>' +
+                        '<button class="btn btn-outline-danger delete-btn" data-id="' + s.id + '"><i class="fas fa-trash"></i></button>' +
+                        '</div></td></tr>';
+                }
+                tbody.innerHTML = html;
+                updateStats(sponsors);
+                // ربط الأحداث بعد إعادة الرسم
+                document.querySelectorAll('.view-btn').forEach(function(b) {
+                    b.addEventListener('click', function() { showSponsorDetail(this.dataset.id); });
+                });
+                document.querySelectorAll('.edit-btn').forEach(function(b) {
+                    b.addEventListener('click', function() { openEditSponsor(this.dataset.id); });
+                });
+                document.querySelectorAll('.delete-btn').forEach(function(b) {
+                    b.addEventListener('click', function() { deleteSponsor(this.dataset.id); });
+                });
+            } catch(e) {
+                console.error('❌ خطأ في التحميل:', e);
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center text-danger py-4">حدث خطأ في تحميل البيانات</td></tr>';
+            }
+        }
+
+        function updateStats(sponsors) {
+            var total = sponsors?.length || 0;
+            var active = sponsors?.filter(function(s) { return s.is_active === 1; }).length || 0;
+            var inactive = total - active;
+            var orgs = sponsors?.filter(function(s) { return s.type === 'مؤسسة' || s.type === 'شركة' || s.type === 'جمعية'; }).length || 0;
+            document.getElementById('statTotal').textContent = total;
+            document.getElementById('statActive').textContent = active;
+            document.getElementById('statInactive').textContent = inactive;
+            document.getElementById('statOrgs').textContent = orgs;
+        }
+
+        // ===== عرض التفاصيل =====
+        async function showSponsorDetail(id) {
+            var modal = new bootstrap.Modal(document.getElementById('sponsorDetailModal'));
+            var body = document.getElementById('sponsorDetailBody');
+            modal.show();
+            body.innerHTML = '<div class="text-center py-4"><i class="fas fa-spinner fa-spin"></i> جاري التحميل...</div>';
+            try {
+                var sponsors = await apiGet('/api/sponsors');
+                var s = null;
+                for (var i = 0; i < sponsors.length; i++) {
+                    if (sponsors[i].id == id) { s = sponsors[i]; break; }
+                }
+                if (!s) { body.innerHTML = '<div class="text-center text-danger">غير موجود</div>'; return; }
+                body.innerHTML = '<div class="row g-3">' +
+                    '<div class="col-md-6">' +
+                    '<div><strong>الاسم:</strong> ' + (s.name || '—') + '</div>' +
+                    '<div><strong>النوع:</strong> ' + (s.type || '—') + '</div>' +
+                    '<div><strong>المسؤول:</strong> ' + (s.contact_person || '—') + '</div>' +
+                    '<div><strong>الهاتف:</strong> ' + (s.phone || '—') + '</div>' +
+                    '</div>' +
+                    '<div class="col-md-6">' +
+                    '<div><strong>البريد:</strong> ' + (s.email || '—') + '</div>' +
+                    '<div><strong>العنوان:</strong> ' + (s.address || '—') + '</div>' +
+                    '<div><strong>الحالة:</strong> ' + (s.is_active ? 'نشط' : 'غير نشط') + '</div>' +
+                    '<div><strong>تاريخ الإنشاء:</strong> ' + formatDateTime(s.created_at) + '</div>' +
+                    '</div>' +
+                    '<div class="col-12"><strong>ملاحظات:</strong> ' + (s.notes || 'لا توجد') + '</div>' +
+                    '</div>';
+            } catch(e) {
+                body.innerHTML = '<div class="text-center text-danger">حدث خطأ</div>';
+            }
+        }
+
+        // ===== إضافة / تعديل =====
+        function openAddSponsor() {
+            document.getElementById('sponsorForm').reset();
+            document.getElementById('sponsorId').value = '';
+            document.getElementById('sponsorFormTitle').textContent = 'إضافة جهة داعمة';
+            document.getElementById('sponsorSubmitBtn').innerHTML = '<i class="fas fa-save"></i> حفظ';
+            new bootstrap.Modal(document.getElementById('sponsorModal')).show();
+        }
+
+        async function openEditSponsor(id) {
+            try {
+                var sponsors = await apiGet('/api/sponsors');
+                var s = null;
+                for (var i = 0; i < sponsors.length; i++) {
+                    if (sponsors[i].id == id) { s = sponsors[i]; break; }
+                }
+                if (!s) { showToast('غير موجود', 'error'); return; }
+                document.getElementById('sponsorId').value = s.id;
+                document.getElementById('sponsorName').value = s.name || '';
+                document.getElementById('sponsorType').value = s.type || 'فرد';
+                document.getElementById('contactPerson').value = s.contact_person || '';
+                document.getElementById('sponsorPhone').value = s.phone || '';
+                document.getElementById('sponsorEmail').value = s.email || '';
+                document.getElementById('sponsorAddress').value = s.address || '';
+                document.getElementById('sponsorNotes').value = s.notes || '';
+                document.getElementById('sponsorActive').checked = s.is_active === 1;
+                document.getElementById('sponsorFormTitle').textContent = 'تعديل جهة داعمة';
+                document.getElementById('sponsorSubmitBtn').innerHTML = '<i class="fas fa-save"></i> تحديث';
+                new bootstrap.Modal(document.getElementById('sponsorModal')).show();
+            } catch(e) {
+                showToast('خطأ في التحميل', 'error');
+            }
+        }
+
+        async function handleSponsorSubmit(e) {
+            e.preventDefault();
+            var btn = document.getElementById('sponsorSubmitBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري...';
+            try {
+                var id = document.getElementById('sponsorId').value;
+                var data = {
+                    name: document.getElementById('sponsorName').value.trim(),
+                    type: document.getElementById('sponsorType').value,
+                    contact_person: document.getElementById('contactPerson').value.trim(),
+                    phone: document.getElementById('sponsorPhone').value.trim(),
+                    email: document.getElementById('sponsorEmail').value.trim(),
+                    address: document.getElementById('sponsorAddress').value.trim(),
+                    notes: document.getElementById('sponsorNotes').value.trim(),
+                    is_active: document.getElementById('sponsorActive').checked ? 1 : 0
+                };
+                var res;
+                if (id) res = await apiPut('/api/sponsors/' + id, data);
+                else res = await apiPost('/api/sponsors', data);
+                if (res.success) {
+                    showToast(id ? 'تم التحديث' : 'تم الإضافة', 'success');
+                    bootstrap.Modal.getInstance(document.getElementById('sponsorModal')).hide();
+                    loadSponsors();
+                }
+            } catch(e) {
+                showToast(e.message || 'خطأ', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-save"></i> حفظ';
+            }
+        }
+
+        async function deleteSponsor(id) {
+            if (!confirm('هل أنت متأكد من الحذف؟')) return;
+            try {
+                var res = await apiDelete('/api/sponsors/' + id);
+                if (res.success) { showToast('تم الحذف', 'success'); loadSponsors(); }
+            } catch(e) {
+                showToast('خطأ في الحذف', 'error');
+            }
+        }
+
+        // ===== الفلاتر =====
+        document.getElementById('searchSponsors').addEventListener('input', loadSponsors);
+        document.getElementById('filterType').addEventListener('change', loadSponsors);
+        document.getElementById('filterActive').addEventListener('change', loadSponsors);
+        document.getElementById('clearFiltersBtn').addEventListener('click', function() {
+            document.getElementById('searchSponsors').value = '';
+            document.getElementById('filterType').value = '';
+            document.getElementById('filterActive').value = '';
+            loadSponsors();
+        });
+        document.getElementById('addSponsorBtn').addEventListener('click', openAddSponsor);
+        document.getElementById('refreshSponsorsBtn').addEventListener('click', loadSponsors);
+        document.getElementById('sponsorForm').addEventListener('submit', handleSponsorSubmit);
+
+        // تحميل البيانات
+        loadSponsors();
+        console.log('✅ صفحة الجهات الداعمة جاهزة');
+    });
+</script>
+</body>
+</html>

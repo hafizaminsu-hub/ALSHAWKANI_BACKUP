@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>التقارير - نظام الشوكاني</title>
+    
+    <!-- Bootstrap 5 RTL -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- DataTables -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- jsPDF + AutoTable -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.1/jspdf.plugin.autotable.min.js"></script>
+    <!-- SheetJS (Excel) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- أنماط النظام -->
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/navbar.css">
+    <link rel="stylesheet" href="/css/tables.css">
+</head>
+<body>
+
+
+<div class="wrapper">
+    <!-- ===== خلفية التعتيم ===== -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- ===== المحتوى الرئيسي ===== -->
+    <div class="main-content" id="mainContent">
+        
+        <!-- ===== الشريط العلوي ===== -->
+        <nav class="navbar-top">
+            <button class="toggle-sidebar" id="toggleSidebar" aria-label="تبديل القائمة">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="header-actions">
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">م</div>
+                    <div class="user-name-wrapper">
+                        <span class="user-name" id="userName">مدير النظام</span>
+                        <span class="user-role" id="userRole">صلاحيات كاملة</span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- ===== محتوى الصفحة ===== -->
+        <div class="page-content">
+            
+            <!-- ===== عنوان الصفحة ===== -->
+            <div class="page-header">
+                <h4><i class="fas fa-chart-line"></i> التقارير الشاملة</h4>
+                <div class="action-buttons no-print">
+                    <button class="btn btn-gold" id="exportPdfBtn">
+                        <i class="fas fa-file-pdf"></i> PDF
+                    </button>
+                    <button class="btn btn-gold" id="exportExcelBtn">
+                        <i class="fas fa-file-excel"></i> Excel
+                    </button>
+                    <button class="btn btn-gold" id="printReportBtn">
+                        <i class="fas fa-print"></i> طباعة
+                    </button>
+                    <button class="btn btn-outline-secondary" id="refreshReportBtn">
+                        <i class="fas fa-sync"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ===== خيارات التقرير ===== -->
+            <div class="filter-row no-print">
+                <select class="form-select" id="reportType" style="min-width:180px;">
+                    <optgroup label="كشوف الأيتام">
+                        <option value="orphans-list">كشف الأيتام (عام)</option>
+                        <option value="orphans-by-grade">كشف حسب الصف</option>
+                        <option value="orphans-by-age">كشف حسب العمر</option>
+                        <option value="orphans-by-school">كشف حسب المدرسة</option>
+                        <option value="orphans-by-residence">كشف حسب القسم</option>
+                        <option value="orphans-internal">كشف بالقسم الداخلي</option>
+                        <option value="orphans-by-status">كشف حسب الحالة</option>
+                    </optgroup>
+                    <optgroup label="كشوف الحالات الخاصة">
+                        <option value="orphans-incomplete-files">كشف الملفات الناقصة</option>
+                        <option value="orphans-graduates">كشف الخريجين</option>
+                        <option value="orphans-dismissed">كشف المفصولين</option>
+                        <option value="orphans-dropouts">كشف المنسحبين</option>
+                    </optgroup>
+                    <optgroup label="كشوف المساعدات والكسوة">
+                        <option value="aid-report">كشف المساعدات</option>
+                        <option value="clothing-report">كشف الكسوة</option>
+                    </optgroup>
+                    <optgroup label="كشوف الكفالات">
+                        <option value="orphans-by-sponsor">كشف حسب الجهة الداعمة</option>
+                    </optgroup>
+                </select>
+                <select class="form-select" id="reportFilter" style="min-width:140px;">
+                    <option value="">جميع البيانات</option>
+                </select>
+                <input type="date" class="form-control" id="reportDateFrom" style="min-width:130px;" placeholder="من تاريخ">
+                <input type="date" class="form-control" id="reportDateTo" style="min-width:130px;" placeholder="إلى تاريخ">
+                <button class="btn btn-gold" id="generateReportBtn">
+                    <i class="fas fa-play"></i> عرض
+                </button>
+                <button class="btn btn-outline-secondary" id="clearReportBtn">
+                    <i class="fas fa-undo-alt"></i>
+                </button>
+            </div>
+
+            <!-- ===== اختيار الأعمدة ===== -->
+            <div class="columns-selector no-print" id="columnsSelector">
+                <div class="col-title">
+                    <i class="fas fa-columns"></i> اختيار الأعمدة:
+                    <button class="select-all-btn" id="selectAllColumns">تحديد الكل</button>
+                    <button class="select-all-btn" id="deselectAllColumns">إلغاء الكل</button>
+                </div>
+                <div class="col-tags" id="columnsTags">
+                    <!-- يتم تعبئتها بواسطة JavaScript -->
+                </div>
+            </div>
+
+            <!-- ===== الجدول ===== -->
+            <div class="table-wrapper">
+                <div class="table-responsive">
+                    <table class="table table-hover" id="reportTable">
+                        <thead id="reportTableHead">
+                            <tr>
+                                <th style="width:40px;">#</th>
+                                <th>الاسم</th>
+                                <th>البيانات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reportTableBody">
+                            <tr>
+                                <td colspan="10" class="text-center text-muted py-5">
+                                    <i class="fas fa-file-alt fa-2x mb-2 d-block" style="opacity:0.3;"></i>
+                                    اختر نوع التقرير واضغط <strong>"عرض"</strong>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ===== إحصائيات سريعة ===== -->
+            <div class="quick-stats" id="quickStats">
+                <div class="stat-item">
+                    <span class="number" id="statTotal">0</span>
+                    <span class="label">إجمالي</span>
+                </div>
+                <div class="stat-item">
+                    <span class="number" id="statActive">0</span>
+                    <span class="label">نشط</span>
+                </div>
+                <div class="stat-item">
+                    <span class="number" id="statOther">0</span>
+                    <span class="label">أخرى</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================
+     مودال عرض التفاصيل
+     ============================================================ -->
+<div class="modal fade" id="detailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-info-circle me-2 text-primary"></i> تفاصيل السجل
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="detailModalBody">
+                <div class="text-center py-3 text-muted">جاري التحميل...</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================
+     JavaScript
+     ============================================================ -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+
+<!-- ملفات النظام -->
+<script src="/js/app.js"></script>
+<script src="/js/reports.js"></script>
+
+</body>
+</html>

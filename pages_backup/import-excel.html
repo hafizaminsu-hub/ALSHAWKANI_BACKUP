@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>استيراد إكسل - نظام الشوكاني</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/navbar.css">
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+
+<div class="wrapper">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <div class="main-content" id="mainContent">
+        <nav class="navbar-top">
+            <button class="toggle-sidebar" id="toggleSidebar"><i class="fas fa-bars"></i></button>
+            <div class="header-actions">
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">م</div>
+                    <div class="user-name-wrapper">
+                        <span class="user-name" id="userName">مدير النظام</span>
+                        <span class="user-role" id="userRole">صلاحيات كاملة</span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+        <div class="page-content">
+            <div class="page-header">
+                <h4><i class="fas fa-file-excel"></i> استيراد بيانات من إكسل</h4>
+                <div class="action-buttons no-print">
+                    <button class="btn btn-outline-secondary" id="refreshImportBtn"><i class="fas fa-sync"></i></button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <div id="importStatus"></div>
+
+                    <form id="importForm" enctype="multipart/form-data">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">نوع البيانات <span class="text-danger">*</span></label>
+                                <select class="form-select" id="dataType" name="type" required>
+                                    <option value="">اختر نوع البيانات</option>
+                                    <option value="orphans">أيتام</option>
+                                    <option value="families">أسر</option>
+                                    <option value="sponsorships">كفالات</option>
+                                    <option value="aid">مساعدات</option>
+                                    <option value="clothing">كسوة</option>
+                                    <option value="sponsors">جهات داعمة</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">ملف الإكسل <span class="text-danger">*</span></label>
+                                <input type="file" class="form-control" id="excelFile" name="file" accept=".xlsx,.xls" required>
+                                <small class="text-muted">يدعم .xlsx و .xls</small>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-gold"><i class="fas fa-upload"></i> استيراد</button>
+                                <button type="button" class="btn btn-outline-secondary" id="previewBtn"><i class="fas fa-eye"></i> معاينة</button>
+                                <button type="reset" class="btn btn-outline-secondary">إعادة تعيين</button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <hr>
+
+                    <!-- معاينة البيانات -->
+                    <div id="previewContainer" style="display:none;">
+                        <h6><i class="fas fa-table me-2"></i> معاينة البيانات</h6>
+                        <div class="table-responsive" style="max-height:300px; overflow-y:auto;">
+                            <table class="table table-sm table-bordered" id="previewTable">
+                                <thead id="previewHead"></thead>
+                                <tbody id="previewBody"></tbody>
+                            </table>
+                        </div>
+                        <p class="text-muted small">عدد الصفوف: <span id="previewRowCount">0</span></p>
+                    </div>
+
+                    <hr>
+
+                    <!-- نماذج جاهزة للتحميل -->
+                    <h6><i class="fas fa-download me-2 text-primary"></i> تحميل نماذج جاهزة (جميع الحقول)</h6>
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-auto">
+                            <button class="btn btn-outline-success btn-sm" onclick="downloadTemplate('orphans')">
+                                <i class="fas fa-file-excel"></i> الأيتام
+                            </button>
+                        </div>
+                        <div class="col-md-auto">
+                            <button class="btn btn-outline-success btn-sm" onclick="downloadTemplate('families')">
+                                <i class="fas fa-file-excel"></i> الأسر
+                            </button>
+                        </div>
+                        <div class="col-md-auto">
+                            <button class="btn btn-outline-success btn-sm" onclick="downloadTemplate('sponsorships')">
+                                <i class="fas fa-file-excel"></i> الكفالات
+                            </button>
+                        </div>
+                        <div class="col-md-auto">
+                            <button class="btn btn-outline-success btn-sm" onclick="downloadTemplate('aid')">
+                                <i class="fas fa-file-excel"></i> المساعدات
+                            </button>
+                        </div>
+                        <div class="col-md-auto">
+                            <button class="btn btn-outline-success btn-sm" onclick="downloadTemplate('clothing')">
+                                <i class="fas fa-file-excel"></i> الكسوة
+                            </button>
+                        </div>
+                        <div class="col-md-auto">
+                            <button class="btn btn-outline-success btn-sm" onclick="downloadTemplate('sponsors')">
+                                <i class="fas fa-file-excel"></i> الجهات الداعمة
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- عرض هيكل الأعمدة لكل نوع -->
+                    <div id="columnsStructure" class="small">
+                        <button class="btn btn-sm btn-outline-info" type="button" data-bs-toggle="collapse" data-bs-target="#columnsInfo">
+                            <i class="fas fa-list"></i> عرض هيكل الأعمدة المطلوبة
+                        </button>
+                        <div class="collapse mt-2" id="columnsInfo">
+                            <div class="card card-body bg-dark text-light p-2" style="font-size:0.75rem; max-height:300px; overflow-y:auto; direction:ltr; text-align:left;">
+                                <div id="columnsDetail"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <!-- تعليمات -->
+                    <div class="alert alert-info small">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>تعليمات:</strong>
+                        <ul class="mb-0">
+                            <li>اختر نوع البيانات المناسب.</li>
+                            <li>ارفع ملف Excel يحتوي على أعمدة تطابق النموذج (يمكنك تحميل نموذج جاهز).</li>
+                            <li>التواريخ بصيغة <code>YYYY-MM-DD</code> (مثال: 2025-01-01).</li>
+                            <li>المعرفات (ID) مثل <code>الأسرة</code>، <code>اليتيم</code> يجب أن تكون موجودة مسبقاً في النظام.</li>
+                            <li>الحقول الاختيارية يمكن تركها فارغة.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/app.js"></script>
+<script>
+// ===== عرض هيكل الأعمدة =====
+var columnsStructures = {
+    orphans: [
+        'كود اليتيم (اختياري)', 'الاسم الكامل *', 'الجنس *', 'تاريخ الميلاد *', 'مكان الميلاد',
+        'الجنسية', 'رقم الهوية', 'الحالة الصحية', 'نوع الإعاقة', 'فصيلة الدم',
+        'نوع الإقامة', 'حالة الملف', 'مؤرشف (0/1)', 'الأسرة (ID) *', 'حالة الأب',
+        'تاريخ وفاة الأب', 'سبب وفاة الأب', 'حالة الأم', 'اسم الأم', 'هاتف الأم',
+        'المدرسة (ID)', 'المستوى التعليمي', 'الصف الدراسي', 'السنة الدراسية',
+        'حالة اليتيم', 'تاريخ التسجيل', 'تاريخ الانتهاء', 'سبب الانتهاء', 'ملاحظات'
+    ],
+    families: [
+        'رقم الأسرة (اختياري)', 'اسم الأسرة *', 'عدد الأفراد', 'العنوان', 'القرية (ID)',
+        'ولي الأمر *', 'هاتف ولي الأمر *', 'هاتف بديل', 'رقم الهوية', 'الحالة الوظيفية',
+        'جهة العمل', 'المؤهل العلمي', 'اسم الأم', 'هاتف الأم', 'حالة الأم',
+        'جهة عمل الأم', 'مؤهل الأم', 'نوع السكن', 'حالة السكن', 'مصدر المياه',
+        'مصدر الكهرباء', 'وسائل النقل', 'الدخل الشهري', 'مصدر الدخل', 'دخل إضافي',
+        'مساعدات حكومية', 'مساعدات جمعيات', 'ملاحظات'
+    ],
+    sponsorships: [
+        'كود الكفالة (اختياري)', 'اليتيم (ID) *', 'الجهة الداعمة (ID) *', 'تاريخ البداية *',
+        'تاريخ النهاية', 'المبلغ الشهري *', 'العملة', 'طريقة الدفع', 'نوع الكفالة',
+        'الحالة', 'ملاحظات'
+    ],
+    aid: [
+        'اليتيم (ID) *', 'نوع المساعدة (ID) *', 'التاريخ *', 'المبلغ', 'الكمية',
+        'الوحدة', 'طريقة التوزيع', 'اسم المستلم', 'الوصف', 'ملاحظات'
+    ],
+    clothing: [
+        'اليتيم (ID) *', 'تاريخ التوزيع *', 'الموسم', 'نوع الملابس *', 'مقاس الحذاء',
+        'مقاس البوت', 'مقاس الثوب', 'مقاس البنطال', 'مقاس الجاكيت', 'مقاس آخر',
+        'الكمية', 'سعر الوحدة', 'السعر الإجمالي', 'ملاحظات'
+    ],
+    sponsors: [
+        'الاسم *', 'النوع', 'الشخص المسؤول', 'الهاتف', 'البريد الإلكتروني',
+        'العنوان', 'نشط (0/1)', 'ملاحظات'
+    ]
+};
+
+document.getElementById('dataType').addEventListener('change', function() {
+    var type = this.value;
+    var detailDiv = document.getElementById('columnsDetail');
+    if (type && columnsStructures[type]) {
+        var html = '<strong>' + this.options[this.selectedIndex].text + '</strong><br>';
+        var cols = columnsStructures[type];
+        for (var i = 0; i < cols.length; i++) {
+            html += '• ' + cols[i] + '<br>';
+        }
+        detailDiv.innerHTML = html;
+    } else {
+        detailDiv.innerHTML = 'اختر نوع البيانات لعرض الأعمدة المطلوبة.';
+    }
+});
+// تشغيل عند التحميل
+document.getElementById('dataType').dispatchEvent(new Event('change'));
+
+// ===== معاينة الملف =====
+document.getElementById('previewBtn').addEventListener('click', function() {
+    var fileInput = document.getElementById('excelFile');
+    if (!fileInput.files || fileInput.files.length === 0) {
+        alert('يرجى اختيار ملف أولاً.');
+        return;
+    }
+    previewFile(fileInput.files[0]);
+});
+
+function previewFile(file) {
+    var reader = new FileReader();
+    reader.onload = function(e) {
+        try {
+            var data = new Uint8Array(e.target.result);
+            var workbook = XLSX.read(data, { type: 'array' });
+            var sheet = workbook.Sheets[workbook.SheetNames[0]];
+            var json = XLSX.utils.sheet_to_json(sheet);
+
+            var container = document.getElementById('previewContainer');
+            container.style.display = 'block';
+
+            var thead = document.getElementById('previewHead');
+            var tbody = document.getElementById('previewBody');
+            var rowCount = document.getElementById('previewRowCount');
+
+            if (!json || json.length === 0) {
+                thead.innerHTML = '';
+                tbody.innerHTML = '<tr><td class="text-muted">لا توجد بيانات للمعاينة</td></tr>';
+                rowCount.textContent = '0';
+                return;
+            }
+
+            var headers = Object.keys(json[0]);
+            var headerHtml = '<tr>';
+            for (var i = 0; i < headers.length; i++) {
+                headerHtml += '<th>' + headers[i] + '</th>';
+            }
+            headerHtml += '</tr>';
+            thead.innerHTML = headerHtml;
+
+            var rows = json.slice(0, 20);
+            var bodyHtml = '';
+            for (var r = 0; r < rows.length; r++) {
+                var row = rows[r];
+                bodyHtml += '<tr>';
+                for (var h = 0; h < headers.length; h++) {
+                    var val = row[headers[h]] !== undefined ? row[headers[h]] : '';
+                    bodyHtml += '<td>' + val + '</td>';
+                }
+                bodyHtml += '</tr>';
+            }
+            tbody.innerHTML = bodyHtml;
+
+            rowCount.textContent = json.length;
+        } catch (err) {
+            alert('خطأ في قراءة الملف: ' + err.message);
+        }
+    };
+    reader.readAsArrayBuffer(file);
+}
+
+// ===== تحميل نماذج جاهزة =====
+function downloadTemplate(type) {
+    var headers = [];
+    var sampleRows = [];
+
+    switch (type) {
+        case 'orphans':
+            headers = ['كود اليتيم','الاسم الكامل','الجنس','تاريخ الميلاد','مكان الميلاد','الجنسية','رقم الهوية','الحالة الصحية','نوع الإعاقة','فصيلة الدم','نوع الإقامة','حالة الملف','مؤرشف','الأسرة','حالة الأب','تاريخ وفاة الأب','سبب وفاة الأب','حالة الأم','اسم الأم','هاتف الأم','المدرسة','المستوى التعليمي','الصف الدراسي','السنة الدراسية','حالة اليتيم','تاريخ التسجيل','تاريخ الانتهاء','سبب الانتهاء','ملاحظات'];
+            sampleRows = [
+                ['YTM-001','محمد العبسي','ذكر','2015-03-15','صنعاء','يمني','123456789','سليم','','O+','خارجي','ناقص','0','1','متوفي','2020-05-10','حادث','حية','فاطمة','777654321','1','ابتدائي','الرابع','2025-2026','نشط','2025-01-01','','','يتيم الأب'],
+                ['YTM-002','سارة العبسي','أنثى','2017-08-22','صنعاء','يمنية','987654321','سليم','','A+','خارجي','ناقص','0','1','متوفي','','','حية','فاطمة','777654321','1','ابتدائي','الثاني','2025-2026','نشط','2025-01-01','','',''],
+            ];
+            break;
+        case 'families':
+            headers = ['رقم الأسرة','اسم الأسرة','عدد الأفراد','العنوان','القرية','ولي الأمر','هاتف ولي الأمر','هاتف بديل','رقم الهوية','الحالة الوظيفية','جهة العمل','المؤهل العلمي','اسم الأم','هاتف الأم','حالة الأم','جهة عمل الأم','مؤهل الأم','نوع السكن','حالة السكن','مصدر المياه','مصدر الكهرباء','وسائل النقل','الدخل الشهري','مصدر الدخل','دخل إضافي','مساعدات حكومية','مساعدات جمعيات','ملاحظات'];
+            sampleRows = [
+                ['FAM-001','آل العبسي','5','صنعاء - حي القاع','1','أحمد العبسي','777123456','','123456789','موظف','حكومي','جامعي','فاطمة العبسي','777654321','حية','','','ملك','جيد','عام','عام','خاص','250000','راتب','0','0','0',''],
+                ['FAM-002','آل ناصر','4','صنعاء - الثورة','2','خالد ناصر','777654321','','987654321','عاطل','','ثانوي','','','','','','إيجار','متوسط','عام','عام','عام','180000','','0','0','0',''],
+            ];
+            break;
+        case 'sponsorships':
+            headers = ['كود الكفالة','اليتيم','الجهة الداعمة','تاريخ البداية','تاريخ النهاية','المبلغ الشهري','العملة','طريقة الدفع','نوع الكفالة','الحالة','ملاحظات'];
+            sampleRows = [
+                ['KFL-001','1','1','2025-01-01','2026-12-31','50000','YER','تحويل بنكي','شهرية','نشطة',''],
+                ['KFL-002','2','2','2025-03-01','','30000','YER','نقدي','شهرية','نشطة',''],
+            ];
+            break;
+        case 'aid':
+            headers = ['اليتيم','نوع المساعدة','التاريخ','المبلغ','الكمية','الوحدة','طريقة التوزيع','اسم المستلم','الوصف','ملاحظات'];
+            sampleRows = [
+                ['1','1','2025-01-15','0','2','سلة','يدوي','فاطمة','سلة غذائية',''],
+                ['1','4','2025-01-20','25000','1','','يدوي','محمد','ملابس شتوية',''],
+            ];
+            break;
+        case 'clothing':
+            headers = ['اليتيم','تاريخ التوزيع','الموسم','نوع الملابس','مقاس الحذاء','مقاس البوت','مقاس الثوب','مقاس البنطال','مقاس الجاكيت','مقاس آخر','الكمية','سعر الوحدة','السعر الإجمالي','ملاحظات'];
+            sampleRows = [
+                ['1','2025-01-20','شتوي','معطف','38','','M','32','M','','1','15000','15000',''],
+                ['1','2025-01-20','شتوي','حذاء','38','','','','','','1','10000','10000',''],
+            ];
+            break;
+        case 'sponsors':
+            headers = ['الاسم','النوع','الشخص المسؤول','الهاتف','البريد الإلكتروني','العنوان','نشط','ملاحظات'];
+            sampleRows = [
+                ['مؤسسة الشوكاني الخيرية','مؤسسة','أحمد الشوكاني','777111222','info@alshawkani.org','صنعاء','1',''],
+                ['شركة الاتصالات اليمنية','شركة','خالد صالح','777555666','cs@telecom.ye','صنعاء','1',''],
+            ];
+            break;
+        default:
+            alert('نوع غير معروف');
+            return;
+    }
+
+    var data = [headers];
+    for (var i = 0; i < sampleRows.length; i++) {
+        data.push(sampleRows[i]);
+    }
+    var wb = XLSX.utils.book_new();
+    var ws = XLSX.utils.aoa_to_sheet(data);
+    XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+    var fileName = 'نموذج_استيراد_' + type + '.xlsx';
+    XLSX.writeFile(wb, fileName);
+}
+
+// ===== إرسال النموذج =====
+document.getElementById('importForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    var status = document.getElementById('importStatus');
+    status.innerHTML = '<div class="alert alert-info"><i class="fas fa-spinner fa-spin"></i> جاري الاستيراد...</div>';
+
+    var formData = new FormData(this);
+    try {
+        var response = await fetch('/api/import-excel', {
+            method: 'POST',
+            credentials: 'include',
+            body: formData
+        });
+        var result = await response.json();
+        if (result.success) {
+            var msg = '✅ ' + result.message + '<br>عدد السجلات المستوردة: ' + result.imported;
+            if (result.errors && result.errors.length) {
+                msg += '<br>⚠️ عدد الأخطاء: ' + result.errors.length;
+                msg += '<br><small class="text-muted">تفاصيل الأخطاء: ' + JSON.stringify(result.errors.slice(0, 5)) + (result.errors.length > 5 ? '...' : '') + '</small>';
+            }
+            status.innerHTML = '<div class="alert alert-success">' + msg + '</div>';
+        } else {
+            status.innerHTML = '<div class="alert alert-danger">❌ ' + (result.error || 'فشل الاستيراد') + '</div>';
+        }
+    } catch (err) {
+        status.innerHTML = '<div class="alert alert-danger">❌ حدث خطأ في الاتصال بالخادم: ' + err.message + '</div>';
+    }
+});
+
+// زر التحديث
+document.getElementById('refreshImportBtn').addEventListener('click', function() {
+    location.reload();
+});
+
+console.log('✅ صفحة استيراد الإكسل جاهزة');
+</script>
+</body>
+</html>

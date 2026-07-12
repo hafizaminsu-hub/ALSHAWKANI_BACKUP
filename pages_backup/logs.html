@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>سجل العمليات - نظام الشوكاني</title>
+    
+    <!-- Bootstrap 5 RTL -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- DataTables -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css">
+    <!-- أنماط النظام -->
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/navbar.css">
+    <link rel="stylesheet" href="/css/tables.css">
+</head>
+<body>
+
+
+<div class="wrapper">
+    <!-- ===== خلفية التعتيم ===== -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- ===== المحتوى الرئيسي ===== -->
+    <div class="main-content" id="mainContent">
+        
+        <!-- ===== الشريط العلوي ===== -->
+        <nav class="navbar-top">
+            <button class="toggle-sidebar" id="toggleSidebar" aria-label="تبديل القائمة">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="header-actions">
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">م</div>
+                    <div class="user-name-wrapper">
+                        <span class="user-name" id="userName">مدير النظام</span>
+                        <span class="user-role" id="userRole">صلاحيات كاملة</span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- ===== محتوى الصفحة ===== -->
+        <div class="page-content">
+            
+            <!-- ===== عنوان الصفحة ===== -->
+            <div class="page-header">
+                <h4><i class="fas fa-history"></i> سجل العمليات</h4>
+                <div class="action-buttons no-print">
+                    <button class="btn btn-outline-secondary" id="exportLogsBtn">
+                        <i class="fas fa-file-export"></i> تصدير
+                    </button>
+                    <button class="btn btn-outline-secondary" id="printLogsBtn">
+                        <i class="fas fa-print"></i> طباعة
+                    </button>
+                    <button class="btn btn-outline-secondary" id="refreshLogsBtn">
+                        <i class="fas fa-sync"></i>
+                    </button>
+                    <button class="btn btn-outline-secondary" id="clearFiltersBtn">
+                        <i class="fas fa-times"></i> مسح الفلتر
+                    </button>
+                </div>
+            </div>
+
+            <!-- ===== فلتر البحث ===== -->
+            <div class="filter-row no-print">
+                <input type="text" class="form-control flex-grow-1" id="searchLogs" placeholder="🔍 بحث (الجدول، الإجراء، IP)...">
+                <select class="form-select" id="filterAction" style="min-width:130px;">
+                    <option value="">جميع الإجراءات</option>
+                    <option value="إضافة">إضافة</option>
+                    <option value="تعديل">تعديل</option>
+                    <option value="حذف">حذف</option>
+                    <option value="تسجيل دخول">تسجيل دخول</option>
+                    <option value="طباعة">طباعة</option>
+                    <option value="تصدير">تصدير</option>
+                    <option value="أرشفة">أرشفة</option>
+                    <option value="استعادة">استعادة</option>
+                </select>
+                <select class="form-select" id="filterTable" style="min-width:140px;">
+                    <option value="">جميع الجداول</option>
+                </select>
+                <select class="form-select" id="filterUser" style="min-width:140px;">
+                    <option value="">جميع المستخدمين</option>
+                </select>
+                <input type="date" class="form-control" id="filterDateFrom" style="min-width:130px;" placeholder="من تاريخ">
+                <input type="date" class="form-control" id="filterDateTo" style="min-width:130px;" placeholder="إلى تاريخ">
+            </div>
+
+            <!-- ===== الجدول ===== -->
+            <div class="table-wrapper">
+                <div class="table-responsive">
+                    <table class="table table-hover" id="logsTable">
+                        <thead>
+                            <tr>
+                                <th>التاريخ</th>
+                                <th>المستخدم</th>
+                                <th>نوع الإجراء</th>
+                                <th>الجدول</th>
+                                <th>معرف السجل</th>
+                                <th>عنوان IP</th>
+                                <th style="min-width:100px;">الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logsTableBody">
+                            <!-- يتم تعبئتها بواسطة JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ===== إحصائيات سريعة ===== -->
+            <div class="quick-stats" id="quickStats">
+                <div class="stat-item">
+                    <span class="number" id="statTotal">0</span>
+                    <span class="label">إجمالي العمليات</span>
+                </div>
+                <div class="stat-item">
+                    <span class="number" id="statAdd">0</span>
+                    <span class="label">إضافة</span>
+                </div>
+                <div class="stat-item">
+                    <span class="number" id="statEdit">0</span>
+                    <span class="label">تعديل</span>
+                </div>
+                <div class="stat-item">
+                    <span class="number" id="statDelete">0</span>
+                    <span class="label">حذف</span>
+                </div>
+                <div class="stat-item">
+                    <span class="number" id="statLogin">0</span>
+                    <span class="label">تسجيل دخول</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================
+     مودال عرض تفاصيل السجل
+     ============================================================ -->
+<div class="modal fade" id="logDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-info-circle me-2 text-primary"></i> تفاصيل السجل
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="logDetailBody">
+                <div class="text-center py-3 text-muted">جاري التحميل...</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================
+     JavaScript
+     ============================================================ -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+
+<!-- ملفات النظام -->
+<script src="/js/app.js"></script>
+<script src="/js/logs.js"></script>
+
+</body>
+</html>

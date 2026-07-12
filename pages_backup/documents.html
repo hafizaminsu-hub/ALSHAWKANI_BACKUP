@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>إدارة الوثائق - نظام الشوكاني</title>
+    
+    <!-- Bootstrap 5 RTL -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- DataTables -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css">
+    <!-- أنماط النظام -->
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/navbar.css">
+    <link rel="stylesheet" href="/css/forms.css">
+</head>
+<body>
+
+
+<div class="wrapper">
+    <!-- ===== خلفية التعتيم ===== -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- ===== المحتوى الرئيسي ===== -->
+    <div class="main-content" id="mainContent">
+        
+        <!-- ===== الشريط العلوي ===== -->
+        <nav class="navbar-top">
+            <button class="toggle-sidebar" id="toggleSidebar" aria-label="تبديل القائمة">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="header-actions">
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">م</div>
+                    <div class="user-name-wrapper">
+                        <span class="user-name" id="userName">مدير النظام</span>
+                        <span class="user-role" id="userRole">صلاحيات كاملة</span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- ===== محتوى الصفحة ===== -->
+        <div class="page-content">
+            
+            <!-- ===== عنوان الصفحة ===== -->
+            <div class="page-header">
+                <h4><i class="fas fa-file-archive"></i> إدارة الوثائق</h4>
+                <div class="action-buttons">
+                    <button class="btn btn-outline-secondary" id="refreshDocumentsBtn">
+                        <i class="fas fa-sync"></i> تحديث
+                    </button>
+                </div>
+            </div>
+
+            <!-- ===== فلتر البحث ===== -->
+            <div class="filter-row">
+                <input type="text" class="form-control flex-grow-1" id="searchDocuments" placeholder="🔍 بحث (اسم اليتيم، نوع الوثيقة)...">
+                <select class="form-select" id="filterStatus">
+                    <option value="">حالة الملف</option>
+                    <option value="مكتمل">مكتمل</option>
+                    <option value="ناقص">ناقص</option>
+                </select>
+                <button class="btn btn-outline-secondary" id="clearFiltersBtn">
+                    <i class="fas fa-times"></i> مسح
+                </button>
+            </div>
+
+            <!-- ===== الجدول ===== -->
+            <div class="table-wrapper">
+                <div class="table-responsive">
+                    <table class="table table-hover" id="documentsTable">
+                        <thead>
+                            <tr>
+                                <th>اليتيم</th>
+                                <th>حالة الملف</th>
+                                <th>الوثائق المتوفرة</th>
+                                <th>الوثائق المفقودة</th>
+                                <th>عدد الوثائق</th>
+                                <th style="min-width:160px;">الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="documentsTableBody">
+                            <!-- يتم تعبئتها بواسطة JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ===== إحصائيات سريعة ===== -->
+            <div class="quick-stats" id="quickStats">
+                <div class="stat-item">
+                    <span class="number" id="statTotal">0</span>
+                    <span class="label">إجمالي الأيتام</span>
+                </div>
+                <div class="stat-item">
+                    <span class="number" id="statComplete">0</span>
+                    <span class="label">ملفات مكتملة</span>
+                </div>
+                <div class="stat-item">
+                    <span class="number" id="statIncomplete">0</span>
+                    <span class="label">ملفات ناقصة</span>
+                </div>
+                <div class="stat-item">
+                    <span class="number" id="statTotalDocs">0</span>
+                    <span class="label">إجمالي الوثائق</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================
+     مودال إدارة وثائق يتيم
+     ============================================================ -->
+<div class="modal fade" id="documentsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="documentsModalTitle">
+                    <i class="fas fa-file-archive me-2 text-primary"></i> إدارة وثائق اليتيم
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" style="max-height:70vh; overflow-y:auto;">
+                <input type="hidden" id="docOrphanId">
+                <input type="hidden" id="docOrphanName">
+
+                <!-- معلومات اليتيم -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <div class="p-2 bg-dark rounded">
+                            <span class="text-muted">اليتيم:</span>
+                            <span class="fw-bold" id="docOrphanFullName">—</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-2 bg-dark rounded">
+                            <span class="text-muted">حالة الملف:</span>
+                            <span id="docOrphanFileStatus" class="badge-status badge-active">مكتمل</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- قائمة الوثائق -->
+                <div class="form-section-title">
+                    <i class="fas fa-list"></i> قائمة الوثائق
+                </div>
+                <div id="documentsList">
+                    <!-- سيتم تعبئتها بواسطة JavaScript -->
+                </div>
+
+                <!-- إضافة وثيقة جديدة -->
+                <div class="form-section-title mt-3">
+                    <i class="fas fa-upload"></i> إضافة وثيقة جديدة
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-5">
+                        <label class="form-label">نوع الوثيقة</label>
+                        <select class="form-select" id="newDocType">
+                            <option value="شهادة الوفاة">شهادة الوفاة</option>
+                            <option value="شهادة الميلاد">شهادة الميلاد</option>
+                            <option value="صور شخصية">صور شخصية</option>
+                            <option value="بطاقة ولي الأمر">بطاقة ولي الأمر</option>
+                            <option value="حصر الوراثة">حصر الوراثة</option>
+                            <option value="شهادة دراسية">شهادة دراسية</option>
+                            <option value="ضمانة تجارية">ضمانة تجارية</option>
+                            <option value="تقرير طبي">تقرير طبي</option>
+                            <option value="عقد كفالة">عقد كفالة</option>
+                            <option value="أخرى">أخرى</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">الحالة</label>
+                        <select class="form-select" id="newDocStatus">
+                            <option value="موجودة">موجودة</option>
+                            <option value="غير موجودة">غير موجودة</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <button class="btn btn-gold w-100" id="addDocBtn">
+                            <i class="fas fa-plus"></i> إضافة
+                        </button>
+                    </div>
+                    <div class="col-md-12">
+                        <label class="form-label">ملاحظات الوثيقة</label>
+                        <input type="text" class="form-control" id="newDocNotes" placeholder="أي ملاحظات عن هذه الوثيقة">
+                    </div>
+                    <div class="col-md-12">
+                        <label class="form-label">رفع ملف (اختياري)</label>
+                        <input type="file" class="form-control" id="newDocFile" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إغلاق</button>
+                <button type="button" class="btn btn-gold" id="saveDocumentsBtn">حفظ التغييرات</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================
+     JavaScript
+     ============================================================ -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+
+<!-- ملفات النظام -->
+<script src="/js/app.js"></script>
+<script src="/js/documents.js"></script>
+
+</body>
+</html>

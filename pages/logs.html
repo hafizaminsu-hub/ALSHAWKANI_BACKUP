@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سجل العمليات - نظام الشوكاني</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { background:#0f0f1a; color:#e5e7eb; font-family:'Cairo',sans-serif; direction:rtl; }
+        .sidebar { position:fixed; top:0; right:0; width:280px; height:100vh; background:linear-gradient(180deg,#0f0f1a,#1a1a2e); padding:0; overflow-y:auto; z-index:1050; border-left:1px solid rgba(255,255,255,0.05); box-shadow:-4px 0 30px rgba(0,0,0,0.5); transition:transform 0.3s cubic-bezier(0.4,0,0.2,1); display:flex; flex-direction:column; }
+        .sidebar::-webkit-scrollbar { width:4px; }
+        .sidebar::-webkit-scrollbar-thumb { background:rgba(167,139,250,0.3); border-radius:4px; }
+        .sidebar-brand { display:flex; align-items:center; gap:12px; padding:24px 20px 20px; border-bottom:1px solid rgba(255,255,255,0.06); margin-bottom:8px; flex-shrink:0; }
+        .sidebar-brand .brand-icon { width:44px; height:44px; background:linear-gradient(135deg,#a78bfa,#7c3aed); border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:1.3rem; color:#fff; box-shadow:0 4px 12px rgba(167,139,250,0.3); flex-shrink:0; }
+        .sidebar-brand .brand-text h3 { font-size:1.2rem; font-weight:800; color:#fff; margin:0; }
+        .sidebar-brand .brand-text h3 span { color:#a78bfa; }
+        .sidebar-brand .brand-text .brand-sub { font-size:0.6rem; color:rgba(255,255,255,0.4); font-weight:500; letter-spacing:0.5px; text-transform:uppercase; display:block; margin-top:-2px; }
+        .sidebar .nav { flex:1; padding:0 12px 12px; }
+        .sidebar .nav-item { margin-bottom:1px; }
+        .sidebar .nav-link { display:flex; align-items:center; gap:12px; padding:10px 14px; border-radius:10px; color:rgba(255,255,255,0.55); font-weight:500; font-size:0.88rem; transition:all 0.2s ease; border-right:3px solid transparent; text-decoration:none; }
+        .sidebar .nav-link i { width:22px; font-size:1rem; text-align:center; flex-shrink:0; color:rgba(255,255,255,0.35); }
+        .sidebar .nav-link:hover { background:rgba(167,139,250,0.06); color:#fff; border-right-color:rgba(167,139,250,0.4); }
+        .sidebar .nav-link:hover i { color:#a78bfa; }
+        .sidebar .nav-link.active { background:rgba(167,139,250,0.1); color:#fff; border-right-color:#a78bfa; }
+        .sidebar .nav-link.active i { color:#a78bfa; }
+        .sidebar .nav-link.logout-link { color:rgba(248,113,113,0.7); }
+        .sidebar .nav-link.logout-link:hover { background:rgba(248,113,113,0.08); color:#f87171; border-right-color:#f87171; }
+        .sidebar .nav-link.logout-link:hover i { color:#f87171; }
+        .sidebar .nav-group-title { padding:16px 14px 6px; font-size:0.6rem; text-transform:uppercase; color:rgba(255,255,255,0.2); font-weight:700; letter-spacing:1.2px; }
+        .sidebar-footer { padding:16px 20px; border-top:1px solid rgba(255,255,255,0.05); display:flex; justify-content:space-between; font-size:0.6rem; color:rgba(255,255,255,0.2); flex-shrink:0; margin-top:auto; }
+        .navbar-top { position:sticky; top:0; z-index:1040; background:rgba(26,26,46,0.92); backdrop-filter:blur(16px); border-bottom:1px solid rgba(255,255,255,0.05); padding:0 24px; height:64px; display:flex; align-items:center; justify-content:space-between; width:100%; max-width:100vw; margin:0; box-sizing:border-box; }
+        .navbar-left { display:flex; align-items:center; gap:16px; }
+        .toggle-sidebar { width:38px; height:38px; border-radius:10px; border:1px solid rgba(255,255,255,0.08); background:rgba(255,255,255,0.03); color:rgba(255,255,255,0.7); font-size:1rem; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.2s ease; }
+        .toggle-sidebar:hover { background:rgba(167,139,250,0.12); border-color:rgba(167,139,250,0.3); color:#a78bfa; }
+        .navbar-breadcrumb { display:flex; align-items:center; gap:8px; color:rgba(255,255,255,0.5); font-size:0.85rem; font-weight:500; }
+        .navbar-breadcrumb span { color:rgba(255,255,255,0.85); font-weight:600; }
+        .navbar-right { display:flex; align-items:center; gap:16px; }
+        .nav-icon-btn { position:relative; width:38px; height:38px; border-radius:10px; border:1px solid rgba(255,255,255,0.06); background:transparent; color:rgba(255,255,255,0.6); font-size:1.1rem; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.2s ease; }
+        .nav-icon-btn:hover { background:rgba(255,255,255,0.05); color:#fff; }
+        .nav-icon-btn .notif-badge { position:absolute; top:-4px; right:-4px; background:#f87171; color:#fff; font-size:0.55rem; font-weight:700; width:18px; height:18px; border-radius:50%; display:none; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(248,113,113,0.4); }
+        .nav-icon-btn .notif-badge.show { display:flex; }
+        .user-info { display:flex; align-items:center; gap:10px; cursor:default; padding:4px 8px 4px 4px; border-radius:10px; }
+        .user-info:hover { background:rgba(255,255,255,0.03); }
+        .user-avatar { width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg,#a78bfa,#7c3aed); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.9rem; box-shadow:0 4px 12px rgba(167,139,250,0.2); flex-shrink:0; }
+        .user-name-wrapper { display:flex; flex-direction:column; line-height:1.3; }
+        .user-name { font-weight:600; color:#fff; font-size:0.85rem; }
+        .user-role { font-size:0.6rem; color:rgba(255,255,255,0.4); font-weight:500; letter-spacing:0.3px; }
+        .sidebar-overlay { position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.6); backdrop-filter:blur(4px); z-index:1045; opacity:0; visibility:hidden; transition:all 0.3s ease; }
+        .sidebar-overlay.show { opacity:1; visibility:visible; }
+        .main-content { margin-right:280px; flex:1; min-height:100vh; display:flex; flex-direction:column; transition:margin-right 0.4s cubic-bezier(0.25,0.8,0.25,1); width:calc(100% - 280px); }
+        .page-content { padding:1.5rem; flex:1; }
+        @media (max-width:992px) { .sidebar { transform:translateX(100%); } .sidebar.show { transform:translateX(0); } .main-content { margin-right:0; width:100%; } .navbar-top { padding:0 16px; } .page-content { padding:1rem; } }
+        @media (max-width:576px) { .user-name-wrapper { display:none; } }
+
+        .quick-stats { display:flex; gap:1.5rem; flex-wrap:wrap; margin-top:1.2rem; padding:0.6rem 1.2rem; background:#1a1a2e; border-radius:1.2rem; border:1px solid rgba(255,255,255,0.06); }
+        .quick-stats .stat-item { display:flex; align-items:center; gap:0.4rem; }
+        .quick-stats .stat-item .number { font-weight:700; font-size:1rem; color:#fff; }
+        .quick-stats .stat-item .label { font-size:0.65rem; color:#9ca3af; }
+        .filter-row { display:flex; gap:0.6rem; flex-wrap:wrap; background:#1a1a2e; padding:0.7rem 1.2rem; border-radius:1.2rem; border:1px solid rgba(255,255,255,0.06); margin-bottom:1.2rem; align-items:center; }
+        .filter-row .form-control, .filter-row .form-select { min-width:120px; height:38px; flex:0 1 auto; background:#12122a; border:1.5px solid rgba(255,255,255,0.06); color:#e5e7eb; border-radius:0.6rem; padding:0.4rem 0.8rem; font-size:0.85rem; }
+        .filter-row .form-control:focus, .filter-row .form-select:focus { border-color:#a78bfa; box-shadow:0 0 0 0.2rem rgba(167,139,250,0.15); }
+        .filter-row .form-control.flex-grow-1 { flex:1 1 200px; }
+        .table-wrapper { background:#1a1a2e; border-radius:1.2rem; border:1px solid rgba(255,255,255,0.06); overflow:hidden; }
+        .table { margin-bottom:0; color:#e5e7eb; font-size:0.85rem; width:100%; border-collapse:collapse; }
+        .table thead th { background:rgba(255,255,255,0.02); color:#9ca3af; border-bottom:1px solid rgba(255,255,255,0.06); font-weight:600; font-size:0.65rem; text-transform:uppercase; letter-spacing:0.5px; padding:0.6rem 0.8rem; text-align:right; white-space:nowrap; }
+        .table tbody td { padding:0.5rem 0.8rem; vertical-align:middle; border-bottom:1px solid rgba(255,255,255,0.04); font-size:0.8rem; }
+        .table tbody tr:hover { background:rgba(255,255,255,0.02); }
+        .badge-status { display:inline-block; padding:0.2rem 0.6rem; border-radius:9999px; font-size:0.65rem; font-weight:600; white-space:nowrap; }
+        .badge-add { background:rgba(52,211,153,0.15); color:#34d399; }
+        .badge-edit { background:rgba(96,165,250,0.15); color:#60a5fa; }
+        .badge-delete { background:rgba(248,113,113,0.15); color:#f87171; }
+        .badge-login { background:rgba(167,139,250,0.15); color:#a78bfa; }
+        .badge-print { background:rgba(251,191,36,0.15); color:#fbbf24; }
+        .badge-export { background:rgba(52,211,153,0.15); color:#34d399; }
+        .badge-archive { background:rgba(156,163,175,0.15); color:#9ca3af; }
+        .badge-restore { background:rgba(96,165,250,0.15); color:#60a5fa; }
+        .btn-outline-secondary { background:transparent; border:1px solid rgba(255,255,255,0.06); color:#9ca3af; padding:0.4rem 1.2rem; border-radius:0.6rem; font-weight:500; font-size:0.85rem; transition:all 0.2s ease; }
+        .btn-outline-secondary:hover { border-color:#a78bfa; color:#fff; background:rgba(167,139,250,0.05); }
+        .btn-group .btn { padding:0.15rem 0.4rem; font-size:0.7rem; border-radius:0.6rem; min-width:28px; min-height:28px; display:inline-flex; align-items:center; justify-content:center; }
+        .btn-group .btn-outline-primary { color:#a78bfa; border:1px solid rgba(167,139,250,0.2); background:transparent; }
+        .btn-group .btn-outline-primary:hover { background:rgba(167,139,250,0.1); border-color:#a78bfa; }
+        .modal-content { background:#1a1a2e; color:#e5e7eb; border:1px solid rgba(255,255,255,0.06); border-radius:1.2rem; }
+        .modal-header { border-bottom:1px solid rgba(255,255,255,0.06); padding:1rem 1.5rem; }
+        .modal-footer { border-top:1px solid rgba(255,255,255,0.06); padding:1rem 1.5rem; }
+        .modal-title { color:#fff; font-weight:700; }
+        .info-item { padding:0.3rem 0; border-bottom:1px solid rgba(255,255,255,0.03); font-size:0.9rem; }
+        .info-item strong { color:#a78bfa; }
+        .section-title { font-weight:700; color:#a78bfa; border-bottom:2px solid rgba(255,255,255,0.06); padding-bottom:0.5rem; margin:1rem 0 0.5rem 0; font-size:1rem; }
+        .log-detail-json { background:#0f0f1a; border-radius:0.6rem; padding:0.8rem; overflow-x:auto; margin-top:0.5rem; }
+        .log-detail-json pre { margin:0; font-size:0.7rem; color:#e5e7eb; white-space:pre-wrap; word-break:break-all; font-family:'Courier New',monospace; background:transparent; border:none; padding:0; }
+        .btn-sm { padding:0.15rem 0.4rem; font-size:0.7rem; border-radius:0.6rem; min-width:28px; min-height:28px; display:inline-flex; align-items:center; justify-content:center; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- القائمة الجانبية -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon"><i class="fas fa-hand-holding-heart"></i></div>
+            <div class="brand-text">
+                <h3>نظام <span>الشوكاني</span></h3>
+                <span class="brand-sub">إدارة الأيتام</span>
+            </div>
+        </div>
+        <div class="nav-group-title">الرئيسية</div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a href="/dashboard" class="nav-link"><i class="fas fa-th-large"></i><span>لوحة التحكم</span></a></li>
+            <li class="nav-item"><a href="/orphans" class="nav-link"><i class="fas fa-child"></i><span>الأيتام</span></a></li>
+            <li class="nav-item"><a href="/families" class="nav-link"><i class="fas fa-users"></i><span>الأسر</span></a></li>
+            <li class="nav-item"><a href="/sponsorships" class="nav-link"><i class="fas fa-hand-holding-usd"></i><span>الكفالات</span></a></li>
+            <li class="nav-item"><a href="/sponsors" class="nav-link"><i class="fas fa-building"></i><span>الجهات الداعمة</span></a></li>
+        </ul>
+        <div class="nav-group-title">الخدمات</div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a href="/aid" class="nav-link"><i class="fas fa-gift"></i><span>المساعدات</span></a></li>
+            <li class="nav-item"><a href="/clothing" class="nav-link"><i class="fas fa-tshirt"></i><span>الكسوة</span></a></li>
+            <li class="nav-item"><a href="/documents" class="nav-link"><i class="fas fa-file-alt"></i><span>الوثائق</span></a></li>
+        </ul>
+        <div class="nav-group-title">التقارير والإدارة</div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a href="/reports" class="nav-link"><i class="fas fa-chart-bar"></i><span>التقارير</span></a></li>
+            <li class="nav-item"><a href="/logs" class="nav-link active"><i class="fas fa-history"></i><span>سجل العمليات</span></a></li>
+            <li class="nav-item"><a href="/notifications" class="nav-link"><i class="fas fa-bell"></i><span>التنبيهات</span></a></li>
+            <li class="nav-item"><a href="/backups" class="nav-link"><i class="fas fa-database"></i><span>النسخ الاحتياطي</span></a></li>
+            <li class="nav-item"><a href="/users" class="nav-link"><i class="fas fa-user-cog"></i><span>المستخدمين</span></a></li>
+            <li class="nav-item"><a href="/settings" class="nav-link"><i class="fas fa-cog"></i><span>الإعدادات</span></a></li>
+        </ul>
+        <div class="nav-group-title">أخرى</div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a href="/import-excel" class="nav-link"><i class="fas fa-file-import"></i><span>استيراد Excel</span></a></li>
+            <li class="nav-item"><a href="#" class="nav-link logout-link" id="logoutLink"><i class="fas fa-sign-out-alt"></i><span>تسجيل الخروج</span></a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <span>© 2026 الشوكاني</span>
+            <span>الإصدار 2.1.0</span>
+        </div>
+    </nav>
+
+    <!-- المحتوى الرئيسي -->
+    <div class="main-content">
+        <nav class="navbar-top">
+            <div class="navbar-left">
+                <button class="toggle-sidebar" id="toggleSidebarBtn"><i class="fas fa-bars"></i></button>
+                <div class="navbar-breadcrumb"><i class="fas fa-home"></i> / <span>سجل العمليات</span></div>
+            </div>
+            <div class="navbar-right">
+                <button class="nav-icon-btn" id="notifBell"><i class="fas fa-bell"></i><span class="notif-badge" id="notifBadge">0</span></button>
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">م</div>
+                    <div class="user-name-wrapper">
+                        <span class="user-name" id="userName">مدير النظام</span>
+                        <span class="user-role" id="userRole">مدير</span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="page-content">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                <h5 class="mb-0"><i class="fas fa-history text-primary"></i> سجل العمليات</h5>
+                <div class="action-buttons d-flex gap-2">
+                    <button class="btn btn-outline-secondary btn-sm" id="exportLogsBtn"><i class="fas fa-file-export"></i> تصدير</button>
+                    <button class="btn btn-outline-secondary btn-sm" id="printLogsBtn"><i class="fas fa-print"></i> طباعة</button>
+                    <button class="btn btn-outline-secondary btn-sm" id="refreshLogsBtn"><i class="fas fa-sync"></i> تحديث</button>
+                </div>
+            </div>
+
+            <div class="quick-stats">
+                <div class="stat-item"><span class="number" id="statTotal">0</span> <span class="label">الإجمالي</span></div>
+                <div class="stat-item"><span class="number" id="statAdd">0</span> <span class="label">إضافة</span></div>
+                <div class="stat-item"><span class="number" id="statEdit">0</span> <span class="label">تعديل</span></div>
+                <div class="stat-item"><span class="number" id="statDelete">0</span> <span class="label">حذف</span></div>
+                <div class="stat-item"><span class="number" id="statLogin">0</span> <span class="label">تسجيل دخول</span></div>
+            </div>
+
+            <div class="filter-row">
+                <input type="text" class="form-control flex-grow-1" id="searchLogs" placeholder="بحث بالجدول، السجل، المستخدم...">
+                <select class="form-select" id="filterAction">
+                    <option value="">جميع الإجراءات</option>
+                    <option value="إضافة">إضافة</option>
+                    <option value="تعديل">تعديل</option>
+                    <option value="حذف">حذف</option>
+                    <option value="حذف نهائي">حذف نهائي</option>
+                    <option value="تسجيل دخول">تسجيل دخول</option>
+                    <option value="تسجيل خروج">تسجيل خروج</option>
+                    <option value="طباعة">طباعة</option>
+                    <option value="تصدير">تصدير</option>
+                    <option value="أرشفة">أرشفة</option>
+                    <option value="استعادة">استعادة</option>
+                </select>
+                <select class="form-select" id="filterTable"><option value="">جميع الجداول</option></select>
+                <select class="form-select" id="filterUser"><option value="">جميع المستخدمين</option></select>
+                <input type="date" class="form-control" id="filterDateFrom" placeholder="من">
+                <input type="date" class="form-control" id="filterDateTo" placeholder="إلى">
+                <button class="btn btn-outline-secondary btn-sm" id="clearFiltersBtn"><i class="fas fa-times"></i> مسح</button>
+            </div>
+
+            <div class="table-wrapper">
+                <div class="table-responsive">
+                    <table class="table" id="logsTable">
+                        <thead>
+                            <tr>
+                                <th>التاريخ</th>
+                                <th>المستخدم</th>
+                                <th>الإجراء</th>
+                                <th>الجدول</th>
+                                <th>معرف السجل</th>
+                                <th>IP</th>
+                                <th style="min-width:50px;">تفاصيل</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logsTableBody">
+                            <tr><td colspan="7" class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin"></i> جاري التحميل...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال تفاصيل السجل -->
+    <div class="modal fade" id="logDetailModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-info-circle text-primary"></i> تفاصيل السجل</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="logDetailBody">
+                    <div class="text-center py-4"><i class="fas fa-spinner fa-spin fa-2x"></i><p class="mt-2">جاري التحميل...</p></div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">إغلاق</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+    <script>
+        // ========== دوال مساعدة ==========
+        const apiGet = async function(url) {
+            const res = await fetch(url, { method:'GET', credentials:'include', headers:{'Content-Type':'application/json'} });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.json();
+        };
+        const formatNumber = function(num) {
+            if (num===undefined || num===null || isNaN(num)) return '0';
+            return Number(num).toLocaleString('ar-EG');
+        };
+        const formatDateTime = function(dateStr) {
+            if (!dateStr) return '—';
+            try { const d=new Date(dateStr); if(isNaN(d.getTime())) return dateStr; return d.toLocaleString('ar-EG',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}); } catch(e){ return dateStr; }
+        };
+        const showToast = function(message, type='info') {
+            const colors={success:'#34d399',error:'#f87171',warning:'#fbbf24',info:'#60a5fa'};
+            const color=colors[type]||colors.info;
+            let container=document.getElementById('toastContainer');
+            if(!container){ container=document.createElement('div'); container.id='toastContainer'; container.style.cssText='position:fixed;bottom:20px;left:20px;z-index:9999;max-width:400px;width:100%;display:flex;flex-direction:column;gap:8px;pointer-events:none;'; document.body.appendChild(container); }
+            const toast=document.createElement('div');
+            toast.style.cssText=`background:rgba(26,26,46,0.95);color:#e5e7eb;padding:12px 16px;border-radius:8px;border-right:4px solid ${color};box-shadow:0 8px 32px rgba(0,0,0,0.5);display:flex;align-items:center;gap:12px;font-size:0.9rem;animation:slideInUp 0.3s ease forwards;direction:rtl;pointer-events:auto;backdrop-filter:blur(8px);`;
+            toast.innerHTML=`<i class="fas ${type==='success'?'fa-check-circle':type==='error'?'fa-exclamation-circle':'fa-info-circle'}" style="color:${color};"></i><span style="flex:1;">${message}</span><button class="toast-close" style="background:none;border:none;color:#9ca3af;cursor:pointer;font-size:1.2rem;padding:0 4px;">&times;</button>`;
+            container.appendChild(toast);
+            toast.querySelector('.toast-close').addEventListener('click',function(){ toast.remove(); });
+            setTimeout(()=>{ if(toast.parentNode) toast.remove(); },4000);
+            if(!document.getElementById('toastAnimations')){ const s=document.createElement('style'); s.id='toastAnimations'; s.textContent='@keyframes slideInUp { from { transform: translateY(100px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }'; document.head.appendChild(s); }
+        };
+
+        // ========== دوال تنسيق خاصة بالسجلات ==========
+        function getActionBadge(action) {
+            const map = {
+                'إضافة':'badge-add',
+                'تعديل':'badge-edit',
+                'حذف':'badge-delete',
+                'حذف نهائي':'badge-delete',
+                'تسجيل دخول':'badge-login',
+                'تسجيل خروج':'badge-login',
+                'طباعة':'badge-print',
+                'تصدير':'badge-export',
+                'أرشفة':'badge-archive',
+                'استعادة':'badge-restore'
+            };
+            const cls = map[action] || 'badge-export';
+            return `<span class="badge-status ${cls}">${action || 'غير محدد'}</span>`;
+        }
+
+        function formatJSON(jsonString) {
+            if (!jsonString) return '—';
+            try {
+                const parsed = typeof jsonString === 'string' ? JSON.parse(jsonString) : jsonString;
+                return JSON.stringify(parsed, null, 2);
+            } catch(e) { return jsonString; }
+        }
+
+        // ========== logs.js مدمج ==========
+        (function() {
+            let dataTable = null;
+            const TABLE_ID = 'logsTable';
+            const TABLE_BODY = 'logsTableBody';
+            let allLogs = [];
+
+            async function loadLogs() {
+                const tbody = document.getElementById(TABLE_BODY);
+                if (!tbody) return;
+                try {
+                    const search = document.getElementById('searchLogs')?.value || '';
+                    const action = document.getElementById('filterAction')?.value || '';
+                    const table = document.getElementById('filterTable')?.value || '';
+                    const userId = document.getElementById('filterUser')?.value || '';
+                    const dateFrom = document.getElementById('filterDateFrom')?.value || '';
+                    const dateTo = document.getElementById('filterDateTo')?.value || '';
+                    const params = new URLSearchParams();
+                    if (search) params.append('search', search);
+                    if (action) params.append('action', action);
+                    if (table) params.append('table', table);
+                    if (userId) params.append('user_id', userId);
+                    if (dateFrom) params.append('date_from', dateFrom);
+                    if (dateTo) params.append('date_to', dateTo);
+                    const url = `/api/activities?${params.toString()}`;
+                    const logs = await apiGet(url);
+                    allLogs = logs || [];
+                    if (dataTable) { dataTable.destroy(); dataTable = null; }
+                    if (!logs || logs.length === 0) {
+                        tbody.innerHTML = `<tr><td colspan="7" class="text-center text-muted py-4"><i class="fas fa-inbox fa-2x d-block mb-2 opacity-25"></i>لا توجد سجلات لعرضها</td></tr>`;
+                        updateStats([]);
+                        return;
+                    }
+                    let html = '';
+                    for (const log of logs) {
+                        html += `<tr>
+                            <td>${formatDateTime(log.created_at)}</td>
+                            <td>${log.user_name || log.user_id || 'مجهول'}</td>
+                            <td>${getActionBadge(log.action)}</td>
+                            <td>${log.table_name || '—'}</td>
+                            <td>${log.record_id || '—'}</td>
+                            <td><span class="text-muted small">${log.ip_address || '—'}</span></td>
+                            <td><button class="btn btn-sm btn-outline-primary view-log-btn" data-id="${log.id}"><i class="fas fa-eye"></i></button></td>
+                        </tr>`;
+                    }
+                    tbody.innerHTML = html;
+                    if (typeof $ !== 'undefined' && $.fn.DataTable) {
+                        dataTable = $(`#${TABLE_ID}`).DataTable({
+                            language: { url: '//cdn.datatables.net/plug-ins/1.13.8/i18n/ar.json' },
+                            pageLength: 25, order: [[0,'desc']],
+                            columnDefs: [{ orderable: false, targets: [6] }],
+                            drawCallback: function() { bindTableEvents(); }
+                        });
+                    } else { bindTableEvents(); }
+                    updateStats(logs);
+                } catch(e) {
+                    console.error(e);
+                    tbody.innerHTML = `<tr><td colspan="7" class="text-center text-danger py-4"><i class="fas fa-exclamation-circle fa-2x d-block mb-2"></i>حدث خطأ في تحميل البيانات<br><button class="btn btn-sm btn-outline-secondary mt-2" onclick="location.reload()"><i class="fas fa-sync"></i> إعادة المحاولة</button></td></tr>`;
+                }
+            }
+
+            function updateStats(logs) {
+                const total = logs?.length || 0;
+                let add=0, edit=0, del=0, login=0;
+                if (logs && logs.length > 0) {
+                    for (const log of logs) {
+                        if (log.action === 'إضافة') add++;
+                        else if (log.action === 'تعديل') edit++;
+                        else if (log.action === 'حذف' || log.action === 'حذف نهائي') del++;
+                        else if (log.action === 'تسجيل دخول') login++;
+                    }
+                }
+                document.getElementById('statTotal').textContent = formatNumber(total);
+                document.getElementById('statAdd').textContent = formatNumber(add);
+                document.getElementById('statEdit').textContent = formatNumber(edit);
+                document.getElementById('statDelete').textContent = formatNumber(del);
+                document.getElementById('statLogin').textContent = formatNumber(login);
+            }
+
+            function bindTableEvents() {
+                document.querySelectorAll('.view-log-btn').forEach(b => { b.removeEventListener('click', handleView); b.addEventListener('click', handleView); });
+            }
+            function handleView(e) { const id=this.dataset.id; showLogDetails(id); }
+
+            async function showLogDetails(id) {
+                const modalBody = document.getElementById('logDetailBody');
+                if (!modalBody) return;
+                const modal = new bootstrap.Modal(document.getElementById('logDetailModal'));
+                modal.show();
+                modalBody.innerHTML = `<div class="text-center py-4"><i class="fas fa-spinner fa-spin fa-2x"></i><p class="mt-2">جاري التحميل...</p></div>`;
+                try {
+                    let log = null;
+                    for (const l of allLogs) { if (l.id == id) { log=l; break; } }
+                    if (!log) { modalBody.innerHTML = `<div class="text-center text-danger py-4"><i class="fas fa-exclamation-circle fa-2x"></i><p>السجل غير موجود</p></div>`; return; }
+                    const oldValueHtml = log.old_value ? `<pre style="color:#f87171;margin-bottom:10px;">${formatJSON(log.old_value)}</pre>` : '—';
+                    const newValueHtml = log.new_value ? `<pre style="color:#34d399;margin-bottom:10px;">${formatJSON(log.new_value)}</pre>` : '—';
+                    modalBody.innerHTML = `<div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="section-title">معلومات السجل</div>
+                            <div class="info-item"><strong>التاريخ:</strong> ${formatDateTime(log.created_at)}</div>
+                            <div class="info-item"><strong>المستخدم:</strong> ${log.user_name || log.user_id || 'مجهول'}</div>
+                            <div class="info-item"><strong>نوع الإجراء:</strong> ${getActionBadge(log.action)}</div>
+                            <div class="info-item"><strong>الجدول:</strong> ${log.table_name || '—'}</div>
+                            <div class="info-item"><strong>معرف السجل:</strong> ${log.record_id || '—'}</div>
+                            <div class="info-item"><strong>عنوان IP:</strong> ${log.ip_address || '—'}</div>
+                            <div class="info-item"><strong>نظام التشغيل:</strong> ${log.user_agent || '—'}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="section-title">التفاصيل</div>
+                            ${(log.old_value || log.new_value) ? `
+                                <div class="log-detail-json">
+                                    <strong style="color:#f87171;">البيانات القديمة:</strong>
+                                    ${oldValueHtml}
+                                    <strong style="color:#34d399;">البيانات الجديدة:</strong>
+                                    ${newValueHtml}
+                                </div>
+                            ` : `
+                                <div class="text-muted text-center py-3"><i class="fas fa-info-circle"></i> لا توجد تفاصيل إضافية لهذا السجل</div>
+                            `}
+                        </div>
+                    </div>`;
+                } catch(e) {
+                    modalBody.innerHTML = `<div class="text-center text-danger py-4"><i class="fas fa-exclamation-circle fa-2x"></i><p>حدث خطأ</p></div>`;
+                }
+            }
+
+            async function populateTableFilter() {
+                const select = document.getElementById('filterTable');
+                if (!select) return;
+                const tables = [
+                    { value: '', label: 'جميع الجداول' },
+                    { value: 'orphans', label: 'الأيتام' },
+                    { value: 'families', label: 'الأسر' },
+                    { value: 'sponsorships', label: 'الكفالات' },
+                    { value: 'aid', label: 'المساعدات' },
+                    { value: 'clothing', label: 'الكسوة' },
+                    { value: 'documents', label: 'الوثائق' },
+                    { value: 'users', label: 'المستخدمين' },
+                    { value: 'settings', label: 'الإعدادات' },
+                    { value: 'backups', label: 'النسخ الاحتياطي' },
+                    { value: 'notifications', label: 'التنبيهات' }
+                ];
+                const currentValue = select.value;
+                select.innerHTML = '';
+                tables.forEach(t => {
+                    const opt = document.createElement('option');
+                    opt.value = t.value;
+                    opt.textContent = t.label;
+                    if (t.value === currentValue) opt.selected = true;
+                    select.appendChild(opt);
+                });
+            }
+
+            async function populateUserFilter() {
+                const select = document.getElementById('filterUser');
+                if (!select) return;
+                try {
+                    const users = await apiGet('/api/users');
+                    const currentValue = select.value;
+                    select.innerHTML = '';
+                    const allOpt = document.createElement('option');
+                    allOpt.value = '';
+                    allOpt.textContent = 'جميع المستخدمين';
+                    select.appendChild(allOpt);
+                    if (users && Array.isArray(users)) {
+                        users.forEach(u => {
+                            const opt = document.createElement('option');
+                            opt.value = u.id;
+                            opt.textContent = u.full_name || u.username || 'مستخدم';
+                            if (opt.value == currentValue) opt.selected = true;
+                            select.appendChild(opt);
+                        });
+                    }
+                } catch(e) { console.warn('تعذر تحميل المستخدمين', e); }
+            }
+
+            function setupFilters() {
+                ['searchLogs','filterAction','filterTable','filterUser','filterDateFrom','filterDateTo'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if(el) { el.addEventListener('change', loadLogs); el.addEventListener('keyup', function(e){ if(e.key==='Enter') loadLogs(); }); }
+                });
+                document.getElementById('clearFiltersBtn')?.addEventListener('click', function(){
+                    document.getElementById('searchLogs').value='';
+                    document.getElementById('filterAction').value='';
+                    document.getElementById('filterTable').value='';
+                    document.getElementById('filterUser').value='';
+                    document.getElementById('filterDateFrom').value='';
+                    document.getElementById('filterDateTo').value='';
+                    loadLogs();
+                });
+                populateTableFilter();
+                populateUserFilter();
+            }
+
+            function setupActions() {
+                document.getElementById('refreshLogsBtn')?.addEventListener('click', function(){ loadLogs(); showToast('تم التحديث','success'); });
+                document.getElementById('exportLogsBtn')?.addEventListener('click', function(){ showToast('جاري التصدير...','info'); });
+                document.getElementById('printLogsBtn')?.addEventListener('click', function(){ window.print(); });
+            }
+
+            function init() {
+                if (!document.getElementById(TABLE_ID)) return;
+                loadLogs();
+                setupFilters();
+                setupActions();
+            }
+            document.addEventListener('DOMContentLoaded', init);
+            window.logs = { loadLogs, showLogDetails, formatJSON, getActionBadge };
+        })();
+
+        // ========== دوال عامة ==========
+        document.getElementById('toggleSidebarBtn')?.addEventListener('click', function() {
+            document.getElementById('sidebar').classList.toggle('show');
+            document.getElementById('sidebarOverlay').classList.toggle('show');
+        });
+        document.getElementById('sidebarOverlay')?.addEventListener('click', function() {
+            document.getElementById('sidebar').classList.remove('show');
+            this.classList.remove('show');
+        });
+        document.getElementById('logoutLink')?.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (confirm('هل أنت متأكد من تسجيل الخروج؟')) {
+                fetch('/api/logout', { method:'POST', credentials:'include' }).then(() => window.location.href='/');
+            }
+        });
+        fetch('/api/notifications/unread-count', { credentials:'include' })
+            .then(r => r.json())
+            .then(data => {
+                const badge = document.getElementById('notifBadge');
+                if (data.count > 0) { badge.textContent = data.count > 99 ? '99+' : data.count; badge.classList.add('show'); }
+            }).catch(()=>{});
+    </script>
+</body>
+</html>

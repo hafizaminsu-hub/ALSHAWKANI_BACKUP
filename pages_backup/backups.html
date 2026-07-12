@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>النسخ الاحتياطي - نظام الشوكاني</title>
+    
+    <!-- Bootstrap 5 RTL -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- DataTables -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css">
+    <!-- أنماط النظام -->
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/navbar.css">
+    <link rel="stylesheet" href="/css/tables.css">
+    
+    <style>
+        /* شريط التقدم */
+        .progress-custom {
+            height: 6px;
+            background: var(--bg-input);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+        .progress-custom .progress-bar {
+            height: 100%;
+            border-radius: 10px;
+            background: var(--primary-gradient);
+            transition: width 0.6s ease;
+            width: 0%;
+        }
+
+        /* حالة الجدولة */
+        .schedule-status {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.6rem 1rem;
+            background: var(--bg-input);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            flex-wrap: wrap;
+        }
+        .schedule-status .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .schedule-status .status-dot.active {
+            background: var(--success);
+        }
+        .schedule-status .status-dot.inactive {
+            background: var(--text-muted);
+        }
+        .schedule-status .status-dot.pulse {
+            animation: pulse-dot 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+    </style>
+</head>
+<body>
+
+
+<div class="wrapper">
+    <!-- ===== خلفية التعتيم ===== -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- ===== المحتوى الرئيسي ===== -->
+    <div class="main-content" id="mainContent">
+        
+        <!-- ===== الشريط العلوي ===== -->
+        <nav class="navbar-top">
+            <button class="toggle-sidebar" id="toggleSidebar" aria-label="تبديل القائمة">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="header-actions">
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">م</div>
+                    <div class="user-name-wrapper">
+                        <span class="user-name" id="userName">مدير النظام</span>
+                        <span class="user-role" id="userRole">صلاحيات كاملة</span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- ===== محتوى الصفحة ===== -->
+        <div class="page-content">
+            
+            <!-- ===== عنوان الصفحة ===== -->
+            <div class="page-header">
+                <h4><i class="fas fa-database"></i> النسخ الاحتياطي</h4>
+                <div class="action-buttons no-print">
+                    <button class="btn btn-gold" id="createBackupBtn">
+                        <i class="fas fa-plus"></i> إنشاء نسخة
+                    </button>
+                    <button class="btn btn-outline-secondary" id="refreshBackupsBtn">
+                        <i class="fas fa-sync"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ===== حالة الجدولة وشريط التقدم ===== -->
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <div class="schedule-status">
+                        <span class="status-dot" id="scheduleDot"></span>
+                        <span>
+                            <strong>الجدولة التلقائية:</strong>
+                            <span id="scheduleStatus">غير مفعلة</span>
+                        </span>
+                        <span class="text-muted">|</span>
+                        <span class="text-muted">آخر نسخة: <span id="lastBackupTime">—</span></span>
+                        <button class="btn btn-sm btn-gold ms-auto" id="scheduleToggleBtn">
+                            <i class="fas fa-clock"></i> تفعيل
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="d-flex justify-content-between small text-muted">
+                        <span>حالة النسخ الاحتياطي</span>
+                        <span id="backupProgressText">في انتظار...</span>
+                    </div>
+                    <div class="progress-custom">
+                        <div class="progress-bar" id="backupProgress" style="width:0%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== فلتر البحث ===== -->
+            <div class="filter-row no-print">
+                <input type="text" class="form-control flex-grow-1" id="searchBackups" placeholder="🔍 بحث في النسخ الاحتياطية...">
+                <select class="form-select" id="filterBackupType" style="min-width:120px;">
+                    <option value="">جميع الأنواع</option>
+                    <option value="يدوي">يدوي</option>
+                    <option value="آلي">آلي</option>
+                </select>
+                <input type="date" class="form-control" id="filterDateFrom" style="min-width:130px;" placeholder="من تاريخ">
+                <input type="date" class="form-control" id="filterDateTo" style="min-width:130px;" placeholder="إلى تاريخ">
+                <button class="btn btn-outline-secondary" id="clearFiltersBtn">
+                    <i class="fas fa-times"></i> مسح
+                </button>
+            </div>
+
+            <!-- ===== الجدول ===== -->
+            <div class="table-wrapper">
+                <div class="table-responsive">
+                    <table class="table table-hover" id="backupsTable">
+                        <thead>
+                            <tr>
+                                <th>اسم الملف</th>
+                                <th>النوع</th>
+                                <th>التاريخ</th>
+                                <th>الحجم</th>
+                                <th>الحالة</th>
+                                <th>المنشئ</th>
+                                <th style="min-width:200px;">الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="backupsTableBody">
+                            <!-- يتم تعبئتها بواسطة JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ===== إحصائيات سريعة ===== -->
+            <div class="quick-stats" id="quickStats">
+                <div class="stat-item">
+                    <span class="number" id="statTotal">0</span>
+                    <span class="label">إجمالي النسخ</span>
+                </div>
+                <div class="stat-item">
+                    <span class="number" id="statManual">0</span>
+                    <span class="label">يدوي</span>
+                </div>
+                <div class="stat-item">
+                    <span class="number" id="statAuto">0</span>
+                    <span class="label">آلي</span>
+                </div>
+                <div class="stat-item">
+                    <span class="number" id="statTotalSize">0</span>
+                    <span class="label">الحجم الكلي (MB)</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================
+     مودال إعداد الجدولة
+     ============================================================ -->
+<div class="modal fade" id="scheduleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-clock me-2 text-primary"></i> إعداد الجدولة التلقائية
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="scheduleForm" novalidate>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">الفاصل الزمني</label>
+                            <input type="number" class="form-control" id="scheduleInterval" value="24" min="1" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">الوحدة</label>
+                            <select class="form-select" id="scheduleUnit">
+                                <option value="hours">ساعات</option>
+                                <option value="days" selected>أيام</option>
+                                <option value="weeks">أسابيع</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <small class="text-muted">
+                                <i class="fas fa-info-circle"></i>
+                                سيتم إنشاء نسخة احتياطية تلقائياً كل الفترة المحددة.
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="submit" class="btn btn-gold">حفظ وبدء الجدولة</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================
+     مودال تأكيد الاستعادة
+     ============================================================ -->
+<div class="modal fade" id="restoreConfirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-exclamation-triangle me-2 text-warning"></i> تأكيد الاستعادة
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>هل أنت متأكد من استعادة هذه النسخة الاحتياطية؟</p>
+                <p class="text-danger small">
+                    <i class="fas fa-exclamation-circle"></i>
+                    سيتم استبدال جميع البيانات الحالية بالبيانات الموجودة في النسخة الاحتياطية.
+                    <strong>لا يمكن التراجع عن هذه العملية.</strong>
+                </p>
+                <input type="hidden" id="restoreBackupId">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                <button type="button" class="btn btn-danger" id="restoreConfirmBtn">
+                    <i class="fas fa-undo"></i> استعادة
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================
+     JavaScript
+     ============================================================ -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+
+<!-- ملفات النظام -->
+<script src="/js/app.js"></script>
+<script src="/js/backups.js"></script>
+
+</body>
+</html>

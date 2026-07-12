@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>استيراد Excel - نظام الشوكاني</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/navbar.css">
+    <link rel="stylesheet" href="/css/forms.css">
+    <link rel="stylesheet" href="/css/theme.css">
+    <style>
+        /* ===== الأنماط الأساسية ===== */
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { background:#0f0f1a; color:#e5e7eb; font-family:'Cairo',sans-serif; direction:rtl; }
+        /* ===== القائمة الجانبية ===== */
+        .sidebar { position:fixed; top:0; right:0; width:280px; height:100vh; background:linear-gradient(180deg,#0f0f1a,#1a1a2e); padding:0; overflow-y:auto; z-index:1050; border-left:1px solid rgba(255,255,255,0.05); box-shadow:-4px 0 30px rgba(0,0,0,0.5); transition:transform 0.3s cubic-bezier(0.4,0,0.2,1); display:flex; flex-direction:column; }
+        .sidebar::-webkit-scrollbar { width:4px; }
+        .sidebar::-webkit-scrollbar-thumb { background:rgba(167,139,250,0.3); border-radius:4px; }
+        .sidebar-brand { display:flex; align-items:center; gap:12px; padding:24px 20px 20px; border-bottom:1px solid rgba(255,255,255,0.06); margin-bottom:8px; flex-shrink:0; }
+        .sidebar-brand .brand-icon { width:44px; height:44px; background:linear-gradient(135deg,#a78bfa,#7c3aed); border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:1.3rem; color:#fff; box-shadow:0 4px 12px rgba(167,139,250,0.3); flex-shrink:0; }
+        .sidebar-brand .brand-text h3 { font-size:1.2rem; font-weight:800; color:#fff; margin:0; }
+        .sidebar-brand .brand-text h3 span { color:#a78bfa; }
+        .sidebar-brand .brand-text .brand-sub { font-size:0.6rem; color:rgba(255,255,255,0.4); font-weight:500; letter-spacing:0.5px; text-transform:uppercase; display:block; margin-top:-2px; }
+        .sidebar .nav { flex:1; padding:0 12px 12px; }
+        .sidebar .nav-item { margin-bottom:1px; }
+        .sidebar .nav-link { display:flex; align-items:center; gap:12px; padding:10px 14px; border-radius:10px; color:rgba(255,255,255,0.55); font-weight:500; font-size:0.88rem; transition:all 0.2s ease; border-right:3px solid transparent; text-decoration:none; }
+        .sidebar .nav-link i { width:22px; font-size:1rem; text-align:center; flex-shrink:0; color:rgba(255,255,255,0.35); }
+        .sidebar .nav-link:hover { background:rgba(167,139,250,0.06); color:#fff; border-right-color:rgba(167,139,250,0.4); }
+        .sidebar .nav-link:hover i { color:#a78bfa; }
+        .sidebar .nav-link.active { background:rgba(167,139,250,0.1); color:#fff; border-right-color:#a78bfa; }
+        .sidebar .nav-link.active i { color:#a78bfa; }
+        .sidebar .nav-link.logout-link { color:rgba(248,113,113,0.7); }
+        .sidebar .nav-link.logout-link:hover { background:rgba(248,113,113,0.08); color:#f87171; border-right-color:#f87171; }
+        .sidebar .nav-link.logout-link:hover i { color:#f87171; }
+        .sidebar .nav-group-title { padding:16px 14px 6px; font-size:0.6rem; text-transform:uppercase; color:rgba(255,255,255,0.2); font-weight:700; letter-spacing:1.2px; }
+        .sidebar-footer { padding:16px 20px; border-top:1px solid rgba(255,255,255,0.05); display:flex; justify-content:space-between; font-size:0.6rem; color:rgba(255,255,255,0.2); flex-shrink:0; margin-top:auto; }
+        /* ===== الشريط العلوي ===== */
+        .navbar-top { position:sticky; top:0; z-index:1040; background:rgba(26,26,46,0.92); backdrop-filter:blur(16px); border-bottom:1px solid rgba(255,255,255,0.05); padding:0 24px; height:64px; display:flex; align-items:center; justify-content:space-between; width:100%; max-width:100vw; margin:0; box-sizing:border-box; }
+        .navbar-left { display:flex; align-items:center; gap:16px; }
+        .toggle-sidebar { width:38px; height:38px; border-radius:10px; border:1px solid rgba(255,255,255,0.08); background:rgba(255,255,255,0.03); color:rgba(255,255,255,0.7); font-size:1rem; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.2s ease; }
+        .toggle-sidebar:hover { background:rgba(167,139,250,0.12); border-color:rgba(167,139,250,0.3); color:#a78bfa; }
+        .navbar-breadcrumb { display:flex; align-items:center; gap:8px; color:rgba(255,255,255,0.5); font-size:0.85rem; font-weight:500; }
+        .navbar-breadcrumb span { color:rgba(255,255,255,0.85); font-weight:600; }
+        .navbar-right { display:flex; align-items:center; gap:16px; }
+        .nav-icon-btn { position:relative; width:38px; height:38px; border-radius:10px; border:1px solid rgba(255,255,255,0.06); background:transparent; color:rgba(255,255,255,0.6); font-size:1.1rem; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.2s ease; }
+        .nav-icon-btn:hover { background:rgba(255,255,255,0.05); color:#fff; }
+        .nav-icon-btn .notif-badge { position:absolute; top:-4px; right:-4px; background:#f87171; color:#fff; font-size:0.55rem; font-weight:700; width:18px; height:18px; border-radius:50%; display:none; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(248,113,113,0.4); }
+        .nav-icon-btn .notif-badge.show { display:flex; }
+        .user-info { display:flex; align-items:center; gap:10px; cursor:default; padding:4px 8px 4px 4px; border-radius:10px; }
+        .user-info:hover { background:rgba(255,255,255,0.03); }
+        .user-avatar { width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg,#a78bfa,#7c3aed); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.9rem; box-shadow:0 4px 12px rgba(167,139,250,0.2); flex-shrink:0; }
+        .user-name-wrapper { display:flex; flex-direction:column; line-height:1.3; }
+        .user-name { font-weight:600; color:#fff; font-size:0.85rem; }
+        .user-role { font-size:0.6rem; color:rgba(255,255,255,0.4); font-weight:500; letter-spacing:0.3px; }
+        .sidebar-overlay { position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.6); backdrop-filter:blur(4px); z-index:1045; opacity:0; visibility:hidden; transition:all 0.3s ease; }
+        .sidebar-overlay.show { opacity:1; visibility:visible; }
+        .main-content { margin-right:280px; flex:1; min-height:100vh; display:flex; flex-direction:column; transition:margin-right 0.4s cubic-bezier(0.25,0.8,0.25,1); width:calc(100% - 280px); }
+        .page-content { padding:1.5rem; flex:1; }
+        @media (max-width:992px) { .sidebar { transform:translateX(100%); } .sidebar.show { transform:translateX(0); } .main-content { margin-right:0; width:100%; } .navbar-top { padding:0 16px; } .page-content { padding:1rem; } }
+        @media (max-width:576px) { .user-name-wrapper { display:none; } }
+
+        /* ===== أنماط خاصة بالاستيراد ===== */
+        .import-card {
+            background: #1a1a2e;
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 1.2rem;
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        .import-card .icon-circle {
+            width: 80px;
+            height: 80px;
+            background: rgba(167,139,250,0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 2.5rem;
+            color: #a78bfa;
+            border: 2px dashed rgba(167,139,250,0.2);
+        }
+        .drop-zone {
+            border: 2px dashed rgba(255,255,255,0.1);
+            border-radius: 1.2rem;
+            padding: 2.5rem 1.5rem;
+            text-align: center;
+            color: #9ca3af;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            min-height: 180px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .drop-zone:hover {
+            border-color: #a78bfa;
+            background: rgba(167,139,250,0.05);
+        }
+        .drop-zone.dragover {
+            border-color: #a78bfa;
+            background: rgba(167,139,250,0.1);
+        }
+        .drop-zone .drop-icon {
+            font-size: 3rem;
+            opacity: 0.4;
+        }
+        .drop-zone .drop-text {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+        .drop-zone .drop-subtext {
+            font-size: 0.8rem;
+            opacity: 0.6;
+        }
+        .drop-zone .file-name {
+            color: #a78bfa;
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+        .form-control, .form-select {
+            background: #12122a;
+            border: 1.5px solid rgba(255,255,255,0.06);
+            color: #e5e7eb;
+            border-radius: 0.6rem;
+            padding: 0.5rem 0.8rem;
+            font-size: 0.9rem;
+            width: 100%;
+            transition: all 0.3s ease;
+            height: 42px;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #a78bfa;
+            box-shadow: 0 0 0 0.25rem rgba(167,139,250,0.15);
+            outline: none;
+            background: #12122a;
+            color: #e5e7eb;
+        }
+        .form-label {
+            font-weight: 600;
+            color: #e5e7eb;
+            font-size: 0.85rem;
+            margin-bottom: 0.3rem;
+            display: block;
+        }
+        .btn-gold {
+            background: linear-gradient(135deg, #a78bfa, #7c3aed);
+            color: #fff;
+            box-shadow: 0 4px 16px rgba(167,139,250,0.2);
+            border: none;
+            padding: 0.5rem 1.5rem;
+            border-radius: 0.6rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .btn-gold:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px rgba(167,139,250,0.35);
+            color: #fff;
+        }
+        .btn-gold:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-outline-secondary {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.06);
+            color: #9ca3af;
+            padding: 0.5rem 1.5rem;
+            border-radius: 0.6rem;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .btn-outline-secondary:hover {
+            border-color: #a78bfa;
+            color: #fff;
+            background: rgba(167,139,250,0.05);
+        }
+        .import-result {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 0.8rem;
+            display: none;
+        }
+        .import-result.success {
+            display: block;
+            background: rgba(52,211,153,0.1);
+            border: 1px solid rgba(52,211,153,0.2);
+            color: #34d399;
+        }
+        .import-result.error {
+            display: block;
+            background: rgba(248,113,113,0.1);
+            border: 1px solid rgba(248,113,113,0.2);
+            color: #f87171;
+        }
+        .import-result.info {
+            display: block;
+            background: rgba(96,165,250,0.1);
+            border: 1px solid rgba(96,165,250,0.2);
+            color: #60a5fa;
+        }
+        .import-result .result-title {
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+        }
+        .import-result .result-details {
+            font-size: 0.85rem;
+            opacity: 0.8;
+        }
+        .import-result .result-errors {
+            font-size: 0.8rem;
+            color: #f87171;
+            margin-top: 0.5rem;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+        .progress {
+            background: #12122a;
+            border-radius: 0.6rem;
+            height: 8px;
+            margin-top: 1rem;
+            display: none;
+        }
+        .progress-bar {
+            background: linear-gradient(135deg, #a78bfa, #7c3aed);
+            transition: width 0.3s ease;
+        }
+        .template-link {
+            color: #a78bfa;
+            text-decoration: none;
+            font-size: 0.85rem;
+        }
+        .template-link:hover {
+            color: #c4b5fd;
+            text-decoration: underline;
+        }
+        .file-info {
+            display: none;
+            margin-top: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: rgba(255,255,255,0.03);
+            border-radius: 0.6rem;
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+        .file-info.show {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .file-info .file-details {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        .file-info .file-details i {
+            color: #a78bfa;
+            font-size: 1.2rem;
+        }
+        .file-info .file-details span {
+            font-size: 0.9rem;
+        }
+        .file-info .file-size {
+            color: #9ca3af;
+            font-size: 0.8rem;
+        }
+        .file-info .remove-file {
+            color: #f87171;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: none;
+            border: none;
+            font-size: 1.1rem;
+        }
+        .file-info .remove-file:hover {
+            color: #ef4444;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- القائمة الجانبية -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon"><i class="fas fa-hand-holding-heart"></i></div>
+            <div class="brand-text">
+                <h3>نظام <span>الشوكاني</span></h3>
+                <span class="brand-sub">إدارة الأيتام</span>
+            </div>
+        </div>
+        <div class="nav-group-title">الرئيسية</div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a href="/dashboard" class="nav-link"><i class="fas fa-th-large"></i><span>لوحة التحكم</span></a></li>
+            <li class="nav-item"><a href="/orphans" class="nav-link"><i class="fas fa-child"></i><span>الأيتام</span></a></li>
+            <li class="nav-item"><a href="/families" class="nav-link"><i class="fas fa-users"></i><span>الأسر</span></a></li>
+            <li class="nav-item"><a href="/sponsorships" class="nav-link"><i class="fas fa-hand-holding-usd"></i><span>الكفالات</span></a></li>
+            <li class="nav-item"><a href="/sponsors" class="nav-link"><i class="fas fa-building"></i><span>الجهات الداعمة</span></a></li>
+        </ul>
+        <div class="nav-group-title">الخدمات</div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a href="/aid" class="nav-link"><i class="fas fa-gift"></i><span>المساعدات</span></a></li>
+            <li class="nav-item"><a href="/clothing" class="nav-link"><i class="fas fa-tshirt"></i><span>الكسوة</span></a></li>
+            <li class="nav-item"><a href="/documents" class="nav-link"><i class="fas fa-file-alt"></i><span>الوثائق</span></a></li>
+        </ul>
+        <div class="nav-group-title">التقارير والإدارة</div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a href="/reports" class="nav-link"><i class="fas fa-chart-bar"></i><span>التقارير</span></a></li>
+            <li class="nav-item"><a href="/logs" class="nav-link"><i class="fas fa-history"></i><span>سجل العمليات</span></a></li>
+            <li class="nav-item"><a href="/notifications" class="nav-link"><i class="fas fa-bell"></i><span>التنبيهات</span></a></li>
+            <li class="nav-item"><a href="/backups" class="nav-link"><i class="fas fa-database"></i><span>النسخ الاحتياطي</span></a></li>
+            <li class="nav-item"><a href="/users" class="nav-link"><i class="fas fa-user-cog"></i><span>المستخدمين</span></a></li>
+            <li class="nav-item"><a href="/settings" class="nav-link"><i class="fas fa-cog"></i><span>الإعدادات</span></a></li>
+        </ul>
+        <div class="nav-group-title">أخرى</div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a href="/import-excel" class="nav-link active"><i class="fas fa-file-import"></i><span>استيراد Excel</span></a></li>
+            <li class="nav-item"><a href="#" class="nav-link logout-link" id="logoutLink"><i class="fas fa-sign-out-alt"></i><span>تسجيل الخروج</span></a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <span>© 2026 الشوكاني</span>
+            <span>الإصدار 2.1.0</span>
+        </div>
+    </nav>
+
+    <!-- المحتوى الرئيسي -->
+    <div class="main-content">
+        <nav class="navbar-top">
+            <div class="navbar-left">
+                <button class="toggle-sidebar" id="toggleSidebarBtn"><i class="fas fa-bars"></i></button>
+                <div class="navbar-breadcrumb"><i class="fas fa-home"></i> / <span>استيراد Excel</span></div>
+            </div>
+            <div class="navbar-right">
+                <button class="nav-icon-btn" id="notifBell"><i class="fas fa-bell"></i><span class="notif-badge" id="notifBadge">0</span></button>
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">م</div>
+                    <div class="user-name-wrapper">
+                        <span class="user-name" id="userName">مدير النظام</span>
+                        <span class="user-role" id="userRole">مدير</span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="page-content">
+            <div class="import-card">
+                <!-- الأيقونة -->
+                <div class="icon-circle">
+                    <i class="fas fa-file-import"></i>
+                </div>
+
+                <h5 class="text-center mb-3"><i class="fas fa-file-excel text-primary"></i> استيراد بيانات من Excel</h5>
+                <p class="text-center text-muted small">قم برفع ملف Excel لاستيراد البيانات إلى النظام. يدعم الملفات بصيغة <strong>.xlsx</strong> و <strong>.xls</strong></p>
+
+                <!-- نموذج الاستيراد -->
+                <form id="importForm" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label class="form-label">نوع البيانات <span class="text-danger">*</span></label>
+                        <select class="form-select" id="importType" required>
+                            <option value="">اختر نوع البيانات</option>
+                            <option value="orphans">الأيتام</option>
+                            <option value="families">الأسر</option>
+                        </select>
+                        <div class="form-text">اختر نوع البيانات التي تريد استيرادها</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">ملف Excel <span class="text-danger">*</span></label>
+                        <div class="drop-zone" id="dropZone">
+                            <i class="fas fa-cloud-upload-alt drop-icon"></i>
+                            <div class="drop-text">انقر أو اسحب الملف هنا</div>
+                            <div class="drop-subtext">يدعم .xlsx, .xls</div>
+                            <div class="file-name" id="fileName"></div>
+                            <input type="file" id="fileInput" accept=".xlsx,.xls" style="display:none;">
+                        </div>
+                        <div class="file-info" id="fileInfo">
+                            <div class="file-details">
+                                <i class="fas fa-file-excel"></i>
+                                <span id="fileDisplayName">غير محدد</span>
+                            </div>
+                            <div>
+                                <span class="file-size" id="fileDisplaySize"></span>
+                                <button type="button" class="remove-file" id="removeFileBtn" title="إزالة الملف"><i class="fas fa-times"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- شريط التقدم -->
+                    <div class="progress" id="progressBar">
+                        <div class="progress-bar" id="progressBarInner" style="width:0%"></div>
+                    </div>
+
+                    <!-- زر الاستيراد -->
+                    <div class="d-flex gap-2 justify-content-center mt-3">
+                        <button type="submit" class="btn btn-gold" id="importBtn"><i class="fas fa-upload"></i> استيراد</button>
+                        <button type="button" class="btn btn-outline-secondary" id="resetBtn"><i class="fas fa-undo"></i> إعادة تعيين</button>
+                    </div>
+                </form>
+
+                <!-- نتيجة الاستيراد -->
+                <div class="import-result" id="importResult">
+                    <div class="result-title" id="resultTitle"></div>
+                    <div class="result-details" id="resultDetails"></div>
+                    <div class="result-errors" id="resultErrors"></div>
+                </div>
+
+                <!-- روابط مساعدة -->
+                <div class="text-center mt-3">
+                    <a href="#" class="template-link" id="downloadTemplate"><i class="fas fa-download"></i> تحميل قالب Excel</a>
+                    <span class="text-muted mx-2">|</span>
+                    <a href="/orphans" class="template-link"><i class="fas fa-arrow-right"></i> العودة للقائمة</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // ===== دوال مساعدة =====
+        function showToast(message, type = 'info') {
+            const colors = { success: '#34d399', error: '#f87171', warning: '#fbbf24', info: '#60a5fa' };
+            const color = colors[type] || colors.info;
+            let container = document.getElementById('toastContainer');
+            if (!container) {
+                container = document.createElement('div');
+                container.id = 'toastContainer';
+                container.style.cssText = 'position:fixed;bottom:20px;left:20px;z-index:9999;max-width:400px;width:100%;display:flex;flex-direction:column;gap:8px;pointer-events:none;';
+                document.body.appendChild(container);
+            }
+            const toast = document.createElement('div');
+            toast.style.cssText = `background:rgba(26,26,46,0.95);color:#e5e7eb;padding:12px 16px;border-radius:8px;border-right:4px solid ${color};box-shadow:0 8px 32px rgba(0,0,0,0.5);display:flex;align-items:center;gap:12px;font-size:0.9rem;animation:slideInUp 0.3s ease forwards;direction:rtl;pointer-events:auto;backdrop-filter:blur(8px);`;
+            toast.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'}" style="color:${color};"></i><span style="flex:1;">${message}</span><button class="toast-close" style="background:none;border:none;color:#9ca3af;cursor:pointer;font-size:1.2rem;padding:0 4px;">&times;</button>`;
+            container.appendChild(toast);
+            toast.querySelector('.toast-close').addEventListener('click', function() { toast.remove(); });
+            setTimeout(() => { if (toast.parentNode) toast.remove(); }, 4000);
+            if (!document.getElementById('toastAnimations')) {
+                const s = document.createElement('style');
+                s.id = 'toastAnimations';
+                s.textContent = '@keyframes slideInUp { from { transform: translateY(100px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }';
+                document.head.appendChild(s);
+            }
+        }
+
+        // ===== عناصر الصفحة =====
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const fileName = document.getElementById('fileName');
+        const fileInfo = document.getElementById('fileInfo');
+        const fileDisplayName = document.getElementById('fileDisplayName');
+        const fileDisplaySize = document.getElementById('fileDisplaySize');
+        const removeFileBtn = document.getElementById('removeFileBtn');
+        const importType = document.getElementById('importType');
+        const importBtn = document.getElementById('importBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const importForm = document.getElementById('importForm');
+        const progressBar = document.getElementById('progressBar');
+        const progressBarInner = document.getElementById('progressBarInner');
+        const importResult = document.getElementById('importResult');
+        const resultTitle = document.getElementById('resultTitle');
+        const resultDetails = document.getElementById('resultDetails');
+        const resultErrors = document.getElementById('resultErrors');
+
+        let selectedFile = null;
+
+        // ===== رفع الملف =====
+        dropZone.addEventListener('click', function(e) {
+            if (e.target.closest('.remove-file')) return;
+            fileInput.click();
+        });
+
+        dropZone.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            this.classList.add('dragover');
+        });
+
+        dropZone.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            this.classList.remove('dragover');
+        });
+
+        dropZone.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.classList.remove('dragover');
+            if (e.dataTransfer.files.length > 0) {
+                handleFile(e.dataTransfer.files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', function(e) {
+            if (this.files.length > 0) {
+                handleFile(this.files[0]);
+            }
+        });
+
+        function handleFile(file) {
+            const validTypes = ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/vnd.ms-excel'];
+            const ext = file.name.split('.').pop().toLowerCase();
+            if (!['xlsx', 'xls'].includes(ext)) {
+                showToast('الملف غير مدعوم. يرجى رفع ملف Excel (.xlsx أو .xls)', 'error');
+                return;
+            }
+            selectedFile = file;
+            fileName.textContent = file.name;
+            fileDisplayName.textContent = file.name;
+            fileDisplaySize.textContent = (file.size / 1024).toFixed(1) + ' KB';
+            fileInfo.classList.add('show');
+            dropZone.style.display = 'none';
+            importResult.style.display = 'none';
+            progressBar.style.display = 'none';
+            progressBarInner.style.width = '0%';
+        }
+
+        removeFileBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            selectedFile = null;
+            fileInput.value = '';
+            fileName.textContent = '';
+            fileInfo.classList.remove('show');
+            dropZone.style.display = 'flex';
+            importResult.style.display = 'none';
+            progressBar.style.display = 'none';
+            progressBarInner.style.width = '0%';
+        });
+
+        // ===== إرسال النموذج =====
+        importForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const type = importType.value;
+            if (!type) {
+                showToast('يرجى اختيار نوع البيانات', 'error');
+                return;
+            }
+            if (!selectedFile) {
+                showToast('يرجى اختيار ملف Excel', 'error');
+                return;
+            }
+
+            // إعداد واجهة التحميل
+            importBtn.disabled = true;
+            importBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الاستيراد...';
+            progressBar.style.display = 'block';
+            progressBarInner.style.width = '10%';
+            importResult.style.display = 'none';
+
+            try {
+                const formData = new FormData();
+                formData.append('file', selectedFile);
+                formData.append('type', type);
+
+                progressBarInner.style.width = '40%';
+
+                const response = await fetch('/api/import-excel', {
+                    method: 'POST',
+                    credentials: 'include',
+                    body: formData
+                });
+
+                progressBarInner.style.width = '80%';
+
+                const data = await response.json();
+
+                progressBarInner.style.width = '100%';
+
+                // عرض النتيجة
+                importResult.style.display = 'block';
+                if (data.success && data.imported > 0) {
+                    importResult.className = 'import-result success';
+                    resultTitle.textContent = '✅ تم الاستيراد بنجاح!';
+                    resultDetails.textContent = `تم استيراد ${data.imported} سجل بنجاح${data.errors?.length ? `، مع ${data.errors.length} خطأ` : ''}`;
+                    if (data.errors && data.errors.length > 0) {
+                        resultErrors.innerHTML = data.errors.map(e => '<div>• ' + e + '</div>').join('');
+                    } else {
+                        resultErrors.innerHTML = '';
+                    }
+                    showToast(`تم استيراد ${data.imported} سجل بنجاح`, 'success');
+                    // إعادة تعيين بعد النجاح
+                    setTimeout(() => {
+                        resetForm();
+                    }, 3000);
+                } else if (data.success && data.imported === 0) {
+                    importResult.className = 'import-result info';
+                    resultTitle.textContent = 'ℹ️ لم يتم استيراد أي سجل';
+                    resultDetails.textContent = data.message || 'لا توجد بيانات صالحة للاستيراد';
+                    resultErrors.innerHTML = data.errors?.map(e => '<div>• ' + e + '</div>').join('') || '';
+                } else {
+                    importResult.className = 'import-result error';
+                    resultTitle.textContent = '❌ فشل الاستيراد';
+                    resultDetails.textContent = data.error || data.message || 'حدث خطأ أثناء الاستيراد';
+                    resultErrors.innerHTML = data.errors?.map(e => '<div>• ' + e + '</div>').join('') || '';
+                    showToast('حدث خطأ أثناء الاستيراد', 'error');
+                }
+            } catch (error) {
+                console.error('❌ خطأ في الاستيراد:', error);
+                importResult.style.display = 'block';
+                importResult.className = 'import-result error';
+                resultTitle.textContent = '❌ فشل الاستيراد';
+                resultDetails.textContent = error.message || 'حدث خطأ في الاتصال بالخادم';
+                resultErrors.innerHTML = '';
+                showToast('حدث خطأ في الاتصال بالخادم', 'error');
+            } finally {
+                importBtn.disabled = false;
+                importBtn.innerHTML = '<i class="fas fa-upload"></i> استيراد';
+                setTimeout(() => {
+                    progressBarInner.style.width = '0%';
+                    progressBar.style.display = 'none';
+                }, 2000);
+            }
+        });
+
+        // ===== إعادة تعيين =====
+        function resetForm() {
+            selectedFile = null;
+            fileInput.value = '';
+            fileName.textContent = '';
+            fileInfo.classList.remove('show');
+            dropZone.style.display = 'flex';
+            importType.value = '';
+            importResult.style.display = 'none';
+            progressBar.style.display = 'none';
+            progressBarInner.style.width = '0%';
+            importBtn.disabled = false;
+            importBtn.innerHTML = '<i class="fas fa-upload"></i> استيراد';
+        }
+
+        resetBtn.addEventListener('click', resetForm);
+
+        // ===== تحميل قالب Excel =====
+        document.getElementById('downloadTemplate')?.addEventListener('click', function(e) {
+            e.preventDefault();
+            const type = importType.value;
+            if (!type) {
+                showToast('يرجى اختيار نوع البيانات أولاً لتحميل القالب المناسب', 'warning');
+                return;
+            }
+            // إنشاء ملف Excel بسيط للقالب
+            const headers = type === 'orphans' ? 
+                ['الاسم الكامل', 'الجنس', 'تاريخ الميلاد', 'الأسرة'] :
+                ['اسم الأسرة', 'ولي الأمر', 'الهاتف'];
+            const ws_data = [headers];
+            const wb = {
+                SheetNames: ['Sheet1'],
+                Sheets: {
+                    'Sheet1': {
+                        '!ref': 'A1:' + String.fromCharCode(64 + headers.length) + '1',
+                        'A1': { v: headers[0] || '' },
+                        'B1': { v: headers[1] || '' },
+                        'C1': { v: headers[2] || '' },
+                        'D1': { v: headers[3] || '' }
+                    }
+                }
+            };
+            // إضافة بيانات نموذجية
+            if (type === 'orphans') {
+                wb.Sheets['Sheet1']['A2'] = { v: 'محمد أحمد العبسي' };
+                wb.Sheets['Sheet1']['B2'] = { v: 'ذكر' };
+                wb.Sheets['Sheet1']['C2'] = { v: '2015-03-15' };
+                wb.Sheets['Sheet1']['D2'] = { v: 'آل العبسي' };
+                wb.Sheets['Sheet1']['!ref'] = 'A1:D2';
+            } else {
+                wb.Sheets['Sheet1']['A2'] = { v: 'آل العبسي' };
+                wb.Sheets['Sheet1']['B2'] = { v: 'أحمد علي العبسي' };
+                wb.Sheets['Sheet1']['C2'] = { v: '777123456' };
+                wb.Sheets['Sheet1']['!ref'] = 'A1:C2';
+            }
+
+            // تحويل إلى ملف Excel (باستخدام XLSX library)
+            if (typeof XLSX !== 'undefined') {
+                const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+                const blob = new Blob([wbout], { type: 'application/octet-stream' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = `قالب_${type === 'orphans' ? 'أيتام' : 'أسر'}.xlsx`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(link.href);
+            } else {
+                // في حال عدم توفر XLSX، نستخدم طريقة بديلة - تحميل ملف نصي CSV
+                let csv = headers.join(',') + '\n';
+                if (type === 'orphans') {
+                    csv += 'محمد أحمد العبسي,ذكر,2015-03-15,آل العبسي\n';
+                } else {
+                    csv += 'آل العبسي,أحمد علي العبسي,777123456\n';
+                }
+                const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = `قالب_${type === 'orphans' ? 'أيتام' : 'أسر'}.csv`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(link.href);
+                showToast('تم تحميل القالب بصيغة CSV (Excel غير متاح)', 'info');
+            }
+        });
+
+        // ===== دوال عامة =====
+        document.getElementById('toggleSidebarBtn')?.addEventListener('click', function() {
+            document.getElementById('sidebar').classList.toggle('show');
+            document.getElementById('sidebarOverlay').classList.toggle('show');
+        });
+        document.getElementById('sidebarOverlay')?.addEventListener('click', function() {
+            document.getElementById('sidebar').classList.remove('show');
+            this.classList.remove('show');
+        });
+        document.getElementById('logoutLink')?.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (confirm('هل أنت متأكد من تسجيل الخروج؟')) {
+                fetch('/api/logout', { method: 'POST', credentials: 'include' }).then(() => window.location.href = '/');
+            }
+        });
+        fetch('/api/notifications/unread-count', { credentials: 'include' })
+            .then(r => r.json())
+            .then(data => {
+                const badge = document.getElementById('notifBadge');
+                if (data.count > 0) {
+                    badge.textContent = data.count > 99 ? '99+' : data.count;
+                    badge.classList.add('show');
+                }
+            }).catch(() => {});
+    </script>
+    <!-- تحميل مكتبة XLSX من CDN لإنشاء القالب -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</body>
+</html>

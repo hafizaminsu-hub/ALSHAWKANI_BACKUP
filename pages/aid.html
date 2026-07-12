@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المساعدات - نظام الشوكاني</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { background:#0f0f1a; color:#e5e7eb; font-family:'Cairo',sans-serif; direction:rtl; }
+        .sidebar { position:fixed; top:0; right:0; width:280px; height:100vh; background:linear-gradient(180deg,#0f0f1a,#1a1a2e); padding:0; overflow-y:auto; z-index:1050; border-left:1px solid rgba(255,255,255,0.05); box-shadow:-4px 0 30px rgba(0,0,0,0.5); transition:transform 0.3s cubic-bezier(0.4,0,0.2,1); display:flex; flex-direction:column; }
+        .sidebar::-webkit-scrollbar { width:4px; }
+        .sidebar::-webkit-scrollbar-thumb { background:rgba(167,139,250,0.3); border-radius:4px; }
+        .sidebar-brand { display:flex; align-items:center; gap:12px; padding:24px 20px 20px; border-bottom:1px solid rgba(255,255,255,0.06); margin-bottom:8px; flex-shrink:0; }
+        .sidebar-brand .brand-icon { width:44px; height:44px; background:linear-gradient(135deg,#a78bfa,#7c3aed); border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:1.3rem; color:#fff; box-shadow:0 4px 12px rgba(167,139,250,0.3); flex-shrink:0; }
+        .sidebar-brand .brand-text h3 { font-size:1.2rem; font-weight:800; color:#fff; margin:0; }
+        .sidebar-brand .brand-text h3 span { color:#a78bfa; }
+        .sidebar-brand .brand-text .brand-sub { font-size:0.6rem; color:rgba(255,255,255,0.4); font-weight:500; letter-spacing:0.5px; text-transform:uppercase; display:block; margin-top:-2px; }
+        .sidebar .nav { flex:1; padding:0 12px 12px; }
+        .sidebar .nav-item { margin-bottom:1px; }
+        .sidebar .nav-link { display:flex; align-items:center; gap:12px; padding:10px 14px; border-radius:10px; color:rgba(255,255,255,0.55); font-weight:500; font-size:0.88rem; transition:all 0.2s ease; border-right:3px solid transparent; text-decoration:none; }
+        .sidebar .nav-link i { width:22px; font-size:1rem; text-align:center; flex-shrink:0; color:rgba(255,255,255,0.35); }
+        .sidebar .nav-link:hover { background:rgba(167,139,250,0.06); color:#fff; border-right-color:rgba(167,139,250,0.4); }
+        .sidebar .nav-link:hover i { color:#a78bfa; }
+        .sidebar .nav-link.active { background:rgba(167,139,250,0.1); color:#fff; border-right-color:#a78bfa; }
+        .sidebar .nav-link.active i { color:#a78bfa; }
+        .sidebar .nav-link.logout-link { color:rgba(248,113,113,0.7); }
+        .sidebar .nav-link.logout-link:hover { background:rgba(248,113,113,0.08); color:#f87171; border-right-color:#f87171; }
+        .sidebar .nav-link.logout-link:hover i { color:#f87171; }
+        .sidebar .nav-group-title { padding:16px 14px 6px; font-size:0.6rem; text-transform:uppercase; color:rgba(255,255,255,0.2); font-weight:700; letter-spacing:1.2px; }
+        .sidebar-footer { padding:16px 20px; border-top:1px solid rgba(255,255,255,0.05); display:flex; justify-content:space-between; font-size:0.6rem; color:rgba(255,255,255,0.2); flex-shrink:0; margin-top:auto; }
+        .navbar-top { position:sticky; top:0; z-index:1040; background:rgba(26,26,46,0.92); backdrop-filter:blur(16px); border-bottom:1px solid rgba(255,255,255,0.05); padding:0 24px; height:64px; display:flex; align-items:center; justify-content:space-between; width:100%; max-width:100vw; margin:0; box-sizing:border-box; }
+        .navbar-left { display:flex; align-items:center; gap:16px; }
+        .toggle-sidebar { width:38px; height:38px; border-radius:10px; border:1px solid rgba(255,255,255,0.08); background:rgba(255,255,255,0.03); color:rgba(255,255,255,0.7); font-size:1rem; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.2s ease; }
+        .toggle-sidebar:hover { background:rgba(167,139,250,0.12); border-color:rgba(167,139,250,0.3); color:#a78bfa; }
+        .navbar-breadcrumb { display:flex; align-items:center; gap:8px; color:rgba(255,255,255,0.5); font-size:0.85rem; font-weight:500; }
+        .navbar-breadcrumb span { color:rgba(255,255,255,0.85); font-weight:600; }
+        .navbar-right { display:flex; align-items:center; gap:16px; }
+        .nav-icon-btn { position:relative; width:38px; height:38px; border-radius:10px; border:1px solid rgba(255,255,255,0.06); background:transparent; color:rgba(255,255,255,0.6); font-size:1.1rem; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.2s ease; }
+        .nav-icon-btn:hover { background:rgba(255,255,255,0.05); color:#fff; }
+        .nav-icon-btn .notif-badge { position:absolute; top:-4px; right:-4px; background:#f87171; color:#fff; font-size:0.55rem; font-weight:700; width:18px; height:18px; border-radius:50%; display:none; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(248,113,113,0.4); }
+        .nav-icon-btn .notif-badge.show { display:flex; }
+        .user-info { display:flex; align-items:center; gap:10px; cursor:default; padding:4px 8px 4px 4px; border-radius:10px; }
+        .user-info:hover { background:rgba(255,255,255,0.03); }
+        .user-avatar { width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg,#a78bfa,#7c3aed); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.9rem; box-shadow:0 4px 12px rgba(167,139,250,0.2); flex-shrink:0; }
+        .user-name-wrapper { display:flex; flex-direction:column; line-height:1.3; }
+        .user-name { font-weight:600; color:#fff; font-size:0.85rem; }
+        .user-role { font-size:0.6rem; color:rgba(255,255,255,0.4); font-weight:500; letter-spacing:0.3px; }
+        .sidebar-overlay { position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.6); backdrop-filter:blur(4px); z-index:1045; opacity:0; visibility:hidden; transition:all 0.3s ease; }
+        .sidebar-overlay.show { opacity:1; visibility:visible; }
+        .main-content { margin-right:280px; flex:1; min-height:100vh; display:flex; flex-direction:column; transition:margin-right 0.4s cubic-bezier(0.25,0.8,0.25,1); width:calc(100% - 280px); }
+        .page-content { padding:1.5rem; flex:1; }
+        @media (max-width:992px) { .sidebar { transform:translateX(100%); } .sidebar.show { transform:translateX(0); } .main-content { margin-right:0; width:100%; } .navbar-top { padding:0 16px; } .page-content { padding:1rem; } }
+        @media (max-width:576px) { .user-name-wrapper { display:none; } }
+
+        .quick-stats { display:flex; gap:1.5rem; flex-wrap:wrap; margin-top:1.2rem; padding:0.6rem 1.2rem; background:#1a1a2e; border-radius:1.2rem; border:1px solid rgba(255,255,255,0.06); }
+        .quick-stats .stat-item { display:flex; align-items:center; gap:0.4rem; }
+        .quick-stats .stat-item .number { font-weight:700; font-size:1rem; color:#fff; }
+        .quick-stats .stat-item .label { font-size:0.65rem; color:#9ca3af; }
+        .filter-row { display:flex; gap:0.6rem; flex-wrap:wrap; background:#1a1a2e; padding:0.7rem 1.2rem; border-radius:1.2rem; border:1px solid rgba(255,255,255,0.06); margin-bottom:1.2rem; align-items:center; }
+        .filter-row .form-control, .filter-row .form-select { min-width:120px; height:38px; flex:0 1 auto; background:#12122a; border:1.5px solid rgba(255,255,255,0.06); color:#e5e7eb; border-radius:0.6rem; padding:0.4rem 0.8rem; font-size:0.85rem; }
+        .filter-row .form-control:focus, .filter-row .form-select:focus { border-color:#a78bfa; box-shadow:0 0 0 0.2rem rgba(167,139,250,0.15); }
+        .filter-row .form-control.flex-grow-1 { flex:1 1 200px; }
+        .table-wrapper { background:#1a1a2e; border-radius:1.2rem; border:1px solid rgba(255,255,255,0.06); overflow:hidden; }
+        .table { margin-bottom:0; color:#e5e7eb; font-size:0.85rem; width:100%; border-collapse:collapse; }
+        .table thead th { background:rgba(255,255,255,0.02); color:#9ca3af; border-bottom:1px solid rgba(255,255,255,0.06); font-weight:600; font-size:0.65rem; text-transform:uppercase; letter-spacing:0.5px; padding:0.6rem 0.8rem; text-align:right; white-space:nowrap; }
+        .table tbody td { padding:0.5rem 0.8rem; vertical-align:middle; border-bottom:1px solid rgba(255,255,255,0.04); font-size:0.8rem; }
+        .table tbody tr:hover { background:rgba(255,255,255,0.02); }
+        .badge-status { display:inline-block; padding:0.2rem 0.6rem; border-radius:9999px; font-size:0.65rem; font-weight:600; white-space:nowrap; }
+        .badge-active { background:rgba(52,211,153,0.15); color:#34d399; }
+        .badge-inactive { background:rgba(248,113,113,0.15); color:#f87171; }
+        .btn-gold { background:linear-gradient(135deg,#a78bfa,#7c3aed); color:#fff; box-shadow:0 4px 16px rgba(167,139,250,0.2); border:none; padding:0.4rem 1.2rem; border-radius:0.6rem; font-weight:500; font-size:0.85rem; transition:all 0.3s ease; }
+        .btn-gold:hover { transform:translateY(-2px); box-shadow:0 8px 32px rgba(167,139,250,0.35); color:#fff; }
+        .btn-outline-secondary { background:transparent; border:1px solid rgba(255,255,255,0.06); color:#9ca3af; padding:0.4rem 1.2rem; border-radius:0.6rem; font-weight:500; font-size:0.85rem; transition:all 0.2s ease; }
+        .btn-outline-secondary:hover { border-color:#a78bfa; color:#fff; background:rgba(167,139,250,0.05); }
+        .btn-group .btn { padding:0.15rem 0.4rem; font-size:0.7rem; border-radius:0.6rem; min-width:28px; min-height:28px; display:inline-flex; align-items:center; justify-content:center; }
+        .btn-group .btn-outline-primary { color:#a78bfa; border:1px solid rgba(167,139,250,0.2); background:transparent; }
+        .btn-group .btn-outline-primary:hover { background:rgba(167,139,250,0.1); border-color:#a78bfa; }
+        .btn-group .btn-outline-warning { color:#fbbf24; border:1px solid rgba(251,191,36,0.2); background:transparent; }
+        .btn-group .btn-outline-warning:hover { background:rgba(251,191,36,0.1); border-color:#fbbf24; }
+        .btn-group .btn-outline-danger { color:#f87171; border:1px solid rgba(248,113,113,0.2); background:transparent; }
+        .btn-group .btn-outline-danger:hover { background:rgba(248,113,113,0.1); border-color:#f87171; }
+        .modal-content { background:#1a1a2e; color:#e5e7eb; border:1px solid rgba(255,255,255,0.06); border-radius:1.2rem; }
+        .modal-header { border-bottom:1px solid rgba(255,255,255,0.06); padding:1rem 1.5rem; }
+        .modal-footer { border-top:1px solid rgba(255,255,255,0.06); padding:1rem 1.5rem; }
+        .modal-title { color:#fff; font-weight:700; }
+        .info-item { padding:0.3rem 0; border-bottom:1px solid rgba(255,255,255,0.03); font-size:0.9rem; }
+        .info-item strong { color:#a78bfa; }
+        .section-title { font-weight:700; color:#a78bfa; border-bottom:2px solid rgba(255,255,255,0.06); padding-bottom:0.5rem; margin:1rem 0 0.5rem 0; font-size:1rem; }
+        .form-control, .form-select { background:#12122a; border:1.5px solid rgba(255,255,255,0.06); color:#e5e7eb; border-radius:0.6rem; padding:0.5rem 0.8rem; font-size:0.9rem; }
+        .form-control:focus, .form-select:focus { border-color:#a78bfa; box-shadow:0 0 0 0.2rem rgba(167,139,250,0.15); }
+        .form-label { font-weight:600; color:#e5e7eb; font-size:0.85rem; margin-bottom:0.3rem; }
+        .form-check-input { background-color:#12122a; border-color:rgba(255,255,255,0.15); }
+        .form-check-input:checked { background-color:#a78bfa; border-color:#a78bfa; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- القائمة الجانبية -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon"><i class="fas fa-hand-holding-heart"></i></div>
+            <div class="brand-text">
+                <h3>نظام <span>الشوكاني</span></h3>
+                <span class="brand-sub">إدارة الأيتام</span>
+            </div>
+        </div>
+        <div class="nav-group-title">الرئيسية</div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a href="/dashboard" class="nav-link"><i class="fas fa-th-large"></i><span>لوحة التحكم</span></a></li>
+            <li class="nav-item"><a href="/orphans" class="nav-link"><i class="fas fa-child"></i><span>الأيتام</span></a></li>
+            <li class="nav-item"><a href="/families" class="nav-link"><i class="fas fa-users"></i><span>الأسر</span></a></li>
+            <li class="nav-item"><a href="/sponsorships" class="nav-link"><i class="fas fa-hand-holding-usd"></i><span>الكفالات</span></a></li>
+            <li class="nav-item"><a href="/sponsors" class="nav-link"><i class="fas fa-building"></i><span>الجهات الداعمة</span></a></li>
+        </ul>
+        <div class="nav-group-title">الخدمات</div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a href="/aid" class="nav-link active"><i class="fas fa-gift"></i><span>المساعدات</span></a></li>
+            <li class="nav-item"><a href="/clothing" class="nav-link"><i class="fas fa-tshirt"></i><span>الكسوة</span></a></li>
+            <li class="nav-item"><a href="/documents" class="nav-link"><i class="fas fa-file-alt"></i><span>الوثائق</span></a></li>
+        </ul>
+        <div class="nav-group-title">التقارير والإدارة</div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a href="/reports" class="nav-link"><i class="fas fa-chart-bar"></i><span>التقارير</span></a></li>
+            <li class="nav-item"><a href="/logs" class="nav-link"><i class="fas fa-history"></i><span>سجل العمليات</span></a></li>
+            <li class="nav-item"><a href="/notifications" class="nav-link"><i class="fas fa-bell"></i><span>التنبيهات</span></a></li>
+            <li class="nav-item"><a href="/backups" class="nav-link"><i class="fas fa-database"></i><span>النسخ الاحتياطي</span></a></li>
+            <li class="nav-item"><a href="/users" class="nav-link"><i class="fas fa-user-cog"></i><span>المستخدمين</span></a></li>
+            <li class="nav-item"><a href="/settings" class="nav-link"><i class="fas fa-cog"></i><span>الإعدادات</span></a></li>
+        </ul>
+        <div class="nav-group-title">أخرى</div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a href="/import-excel" class="nav-link"><i class="fas fa-file-import"></i><span>استيراد Excel</span></a></li>
+            <li class="nav-item"><a href="#" class="nav-link logout-link" id="logoutLink"><i class="fas fa-sign-out-alt"></i><span>تسجيل الخروج</span></a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <span>© 2026 الشوكاني</span>
+            <span>الإصدار 2.1.0</span>
+        </div>
+    </nav>
+
+    <!-- المحتوى الرئيسي -->
+    <div class="main-content">
+        <nav class="navbar-top">
+            <div class="navbar-left">
+                <button class="toggle-sidebar" id="toggleSidebarBtn"><i class="fas fa-bars"></i></button>
+                <div class="navbar-breadcrumb"><i class="fas fa-home"></i> / <span>المساعدات</span></div>
+            </div>
+            <div class="navbar-right">
+                <button class="nav-icon-btn" id="notifBell"><i class="fas fa-bell"></i><span class="notif-badge" id="notifBadge">0</span></button>
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">م</div>
+                    <div class="user-name-wrapper">
+                        <span class="user-name" id="userName">مدير النظام</span>
+                        <span class="user-role" id="userRole">مدير</span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="page-content">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                <h5 class="mb-0"><i class="fas fa-gift text-primary"></i> المساعدات</h5>
+                <div class="action-buttons d-flex gap-2">
+                    <button class="btn btn-gold btn-sm" id="addAidBtn"><i class="fas fa-plus"></i> تسجيل مساعدة</button>
+                    <button class="btn btn-outline-secondary btn-sm" id="exportAidBtn"><i class="fas fa-file-export"></i> تصدير</button>
+                    <button class="btn btn-outline-secondary btn-sm" id="printAidBtn"><i class="fas fa-print"></i> طباعة</button>
+                    <button class="btn btn-outline-secondary btn-sm" id="refreshAidBtn"><i class="fas fa-sync"></i> تحديث</button>
+                    <button class="btn btn-outline-secondary btn-sm" id="addAidTypeBtn"><i class="fas fa-tag"></i> نوع جديد</button>
+                </div>
+            </div>
+
+            <div class="quick-stats">
+                <div class="stat-item"><span class="number" id="statTotal">0</span> <span class="label">الإجمالي</span></div>
+                <div class="stat-item"><span class="number" id="statFinancial">0</span> <span class="label">مالية</span></div>
+                <div class="stat-item"><span class="number" id="statFood">0</span> <span class="label">غذائية</span></div>
+                <div class="stat-item"><span class="number" id="statClothing">0</span> <span class="label">كسوة</span></div>
+                <div class="stat-item"><span class="number" id="statEducational">0</span> <span class="label">تعليمية</span></div>
+                <div class="stat-item"><span class="number" id="statTotalAmount">0</span> <span class="label">إجمالي المبالغ</span></div>
+            </div>
+
+            <div class="filter-row">
+                <input type="text" class="form-control flex-grow-1" id="searchAid" placeholder="بحث باسم اليتيم أو نوع المساعدة...">
+                <select class="form-select" id="filterType"><option value="">جميع الأنواع</option></select>
+                <input type="date" class="form-control" id="filterDateFrom" placeholder="من">
+                <input type="date" class="form-control" id="filterDateTo" placeholder="إلى">
+                <button class="btn btn-outline-secondary btn-sm" id="clearFiltersBtn"><i class="fas fa-times"></i> مسح</button>
+            </div>
+
+            <div class="table-wrapper">
+                <div class="table-responsive">
+                    <table class="table" id="aidTable">
+                        <thead>
+                            <tr>
+                                <th>اليتيم</th>
+                                <th>نوع المساعدة</th>
+                                <th>التاريخ</th>
+                                <th>المبلغ</th>
+                                <th>الكمية</th>
+                                <th>طريقة التوزيع</th>
+                                <th>المستلم</th>
+                                <th style="min-width:120px;">الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="aidTableBody">
+                            <tr><td colspan="8" class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin"></i> جاري التحميل...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال إضافة/تعديل مساعدة -->
+    <div class="modal fade" id="aidModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="aidFormTitle">تسجيل مساعدة جديدة</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="aidForm">
+                        <input type="hidden" id="aidRecordId">
+                        <div class="mb-3">
+                            <label class="form-label">اليتيم <span class="text-danger">*</span></label>
+                            <select class="form-select" id="aidOrphanId"><option value="">اختر يتيم</option></select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">نوع المساعدة <span class="text-danger">*</span></label>
+                            <select class="form-select" id="aidTypeId"><option value="">اختر نوع</option></select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">التاريخ <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" id="aidDate" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">المبلغ</label>
+                            <input type="number" class="form-control" id="aidAmount" step="0.01">
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <label class="form-label">الكمية</label>
+                                <input type="number" class="form-control" id="aidQuantity" step="0.01">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">الوحدة</label>
+                                <input type="text" class="form-control" id="aidUnit" placeholder="مثل: كجم، عبوة، حقيبة">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">طريقة التوزيع</label>
+                            <select class="form-select" id="distributionMethod">
+                                <option value="يدوي">يدوي</option>
+                                <option value="بريد">بريد</option>
+                                <option value="تحويل">تحويل</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">اسم المستلم</label>
+                            <input type="text" class="form-control" id="recipientName">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">الوصف</label>
+                            <textarea class="form-control" id="aidDescription" rows="2"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">ملاحظات</label>
+                            <textarea class="form-control" id="aidNotes" rows="2"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button class="btn btn-gold" id="aidSubmitBtn"><i class="fas fa-save"></i> حفظ المساعدة</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال تفاصيل المساعدة -->
+    <div class="modal fade" id="aidDetailModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">تفاصيل المساعدة</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="aidDetailBody">
+                    <div class="text-center py-4"><i class="fas fa-spinner fa-spin fa-2x"></i><p class="mt-2">جاري التحميل...</p></div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">إغلاق</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+    <script>
+        // ========== دوال مساعدة ==========
+        const apiGet = async function(url) {
+            const res = await fetch(url, { method:'GET', credentials:'include', headers:{'Content-Type':'application/json'} });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.json();
+        };
+        const apiPost = async function(url, data) {
+            const res = await fetch(url, { method:'POST', credentials:'include', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.json();
+        };
+        const apiPut = async function(url, data) {
+            const res = await fetch(url, { method:'PUT', credentials:'include', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.json();
+        };
+        const apiDelete = async function(url) {
+            const res = await fetch(url, { method:'DELETE', credentials:'include', headers:{'Content-Type':'application/json'} });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.json();
+        };
+        const formatNumber = function(num) {
+            if (num===undefined || num===null || isNaN(num)) return '0';
+            return Number(num).toLocaleString('ar-EG');
+        };
+        const formatCurrency = function(amount) {
+            if (!amount && amount!==0) return '0 ريال';
+            return `${Number(amount).toLocaleString('ar-EG')} ريال`;
+        };
+        const formatDate = function(dateStr) {
+            if (!dateStr) return '—';
+            try { const d=new Date(dateStr); if(isNaN(d.getTime())) return dateStr; return d.toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'}); } catch(e){ return dateStr; }
+        };
+        const showToast = function(message, type='info') {
+            const colors={success:'#34d399',error:'#f87171',warning:'#fbbf24',info:'#60a5fa'};
+            const color=colors[type]||colors.info;
+            let container=document.getElementById('toastContainer');
+            if(!container){ container=document.createElement('div'); container.id='toastContainer'; container.style.cssText='position:fixed;bottom:20px;left:20px;z-index:9999;max-width:400px;width:100%;display:flex;flex-direction:column;gap:8px;pointer-events:none;'; document.body.appendChild(container); }
+            const toast=document.createElement('div');
+            toast.style.cssText=`background:rgba(26,26,46,0.95);color:#e5e7eb;padding:12px 16px;border-radius:8px;border-right:4px solid ${color};box-shadow:0 8px 32px rgba(0,0,0,0.5);display:flex;align-items:center;gap:12px;font-size:0.9rem;animation:slideInUp 0.3s ease forwards;direction:rtl;pointer-events:auto;backdrop-filter:blur(8px);`;
+            toast.innerHTML=`<i class="fas ${type==='success'?'fa-check-circle':type==='error'?'fa-exclamation-circle':'fa-info-circle'}" style="color:${color};"></i><span style="flex:1;">${message}</span><button class="toast-close" style="background:none;border:none;color:#9ca3af;cursor:pointer;font-size:1.2rem;padding:0 4px;">&times;</button>`;
+            container.appendChild(toast);
+            toast.querySelector('.toast-close').addEventListener('click',function(){ toast.remove(); });
+            setTimeout(()=>{ if(toast.parentNode) toast.remove(); },4000);
+            if(!document.getElementById('toastAnimations')){ const s=document.createElement('style'); s.id='toastAnimations'; s.textContent='@keyframes slideInUp { from { transform: translateY(100px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }'; document.head.appendChild(s); }
+        };
+        const showConfirm = function(message) {
+            return new Promise((resolve) => {
+                if (confirm(message)) resolve(true);
+                else resolve(false);
+            });
+        };
+
+        // دالة populateSelect مساعدة
+        function populateSelect(selectId, data, valueKey, textKey, placeholder) {
+            const select = document.getElementById(selectId);
+            if (!select) return;
+            select.innerHTML = '';
+            if (placeholder) {
+                const opt = document.createElement('option');
+                opt.value = '';
+                opt.textContent = placeholder;
+                select.appendChild(opt);
+            }
+            if (!data || data.length === 0) {
+                const opt = document.createElement('option');
+                opt.value = '';
+                opt.textContent = 'لا توجد بيانات';
+                opt.disabled = true;
+                select.appendChild(opt);
+                return;
+            }
+            data.forEach(item => {
+                const opt = document.createElement('option');
+                opt.value = item[valueKey] !== undefined ? item[valueKey] : item.id;
+                opt.textContent = item[textKey] || item.name || 'غير محدد';
+                select.appendChild(opt);
+            });
+        }
+
+        // تعبئة قائمة الأيتام وأنواع المساعدات
+        async function populateOrphansDropdown(selectId, placeholder) {
+            try {
+                const orphans = await apiGet('/api/orphans');
+                populateSelect(selectId, orphans, 'id', 'full_name', placeholder);
+            } catch(e) { console.error(e); }
+        }
+        async function populateAidTypesDropdown(selectId, placeholder) {
+            try {
+                const aidTypes = await apiGet('/api/aid-types');
+                populateSelect(selectId, aidTypes, 'id', 'name', placeholder);
+            } catch(e) { console.error(e); }
+        }
+
+        // ========== aid.js مدمج ==========
+        (function() {
+            let dataTable = null;
+            const TABLE_ID = 'aidTable';
+            const TABLE_BODY = 'aidTableBody';
+
+            async function loadAid() {
+                const tbody = document.getElementById(TABLE_BODY);
+                if (!tbody) return;
+                try {
+                    const search = document.getElementById('searchAid')?.value || '';
+                    const typeId = document.getElementById('filterType')?.value || '';
+                    const dateFrom = document.getElementById('filterDateFrom')?.value || '';
+                    const dateTo = document.getElementById('filterDateTo')?.value || '';
+                    const params = new URLSearchParams();
+                    if (search) params.append('search', search);
+                    if (typeId) params.append('aid_type_id', typeId);
+                    if (dateFrom) params.append('date_from', dateFrom);
+                    if (dateTo) params.append('date_to', dateTo);
+                    const url = `/api/aid?${params.toString()}`;
+                    const aidRecords = await apiGet(url);
+                    if (dataTable) { dataTable.destroy(); dataTable = null; }
+                    if (!aidRecords || aidRecords.length === 0) {
+                        tbody.innerHTML = `<tr><td colspan="8" class="text-center text-muted py-4"><i class="fas fa-inbox fa-2x d-block mb-2 opacity-25"></i>لا توجد مساعدات لعرضها</td></tr>`;
+                        updateStats([]);
+                        return;
+                    }
+                    let html = '';
+                    for (const aid of aidRecords) {
+                        html += `<tr>
+                            <td>${aid.orphan_name || '—'}</td>
+                            <td>${aid.aid_type_name || '—'}</td>
+                            <td>${formatDate(aid.aid_date)}</td>
+                            <td>${aid.amount ? formatCurrency(aid.amount) : '—'}</td>
+                            <td>${aid.quantity ? `${aid.quantity} ${aid.unit || ''}` : '—'}</td>
+                            <td>${aid.distribution_method || '—'}</td>
+                            <td>${aid.recipient_name || '—'}</td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-outline-primary view-btn" data-id="${aid.id}"><i class="fas fa-eye"></i></button>
+                                    <button class="btn btn-outline-warning edit-btn" data-id="${aid.id}"><i class="fas fa-edit"></i></button>
+                                    <button class="btn btn-outline-danger delete-btn" data-id="${aid.id}"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </td>
+                        </tr>`;
+                    }
+                    tbody.innerHTML = html;
+                    if (typeof $ !== 'undefined' && $.fn.DataTable) {
+                        dataTable = $(`#${TABLE_ID}`).DataTable({
+                            language: { url: '//cdn.datatables.net/plug-ins/1.13.8/i18n/ar.json' },
+                            pageLength: 25, order: [[2,'desc']],
+                            columnDefs: [{ orderable: false, targets: [7] }],
+                            drawCallback: function() { bindTableEvents(); }
+                        });
+                    } else { bindTableEvents(); }
+                    updateStats(aidRecords);
+                } catch(e) {
+                    console.error(e);
+                    tbody.innerHTML = `<tr><td colspan="8" class="text-center text-danger py-4"><i class="fas fa-exclamation-circle fa-2x d-block mb-2"></i>حدث خطأ في تحميل البيانات<br><button class="btn btn-sm btn-outline-secondary mt-2" onclick="location.reload()"><i class="fas fa-sync"></i> إعادة المحاولة</button></td></tr>`;
+                }
+            }
+
+            function updateStats(aidRecords) {
+                const total = aidRecords?.length || 0;
+                let financial=0, food=0, clothing=0, educational=0, totalAmount=0;
+                if (aidRecords && aidRecords.length > 0) {
+                    for (const aid of aidRecords) {
+                        if (aid.amount) totalAmount += parseFloat(aid.amount);
+                        const category = aid.aid_type_name || '';
+                        if (category.includes('مالية')) financial++;
+                        else if (category.includes('غذائية')) food++;
+                        else if (category.includes('كسوة')) clothing++;
+                        else if (category.includes('تعليمية')) educational++;
+                    }
+                }
+                document.getElementById('statTotal').textContent = formatNumber(total);
+                document.getElementById('statFinancial').textContent = formatNumber(financial);
+                document.getElementById('statFood').textContent = formatNumber(food);
+                document.getElementById('statClothing').textContent = formatNumber(clothing);
+                document.getElementById('statEducational').textContent = formatNumber(educational);
+                document.getElementById('statTotalAmount').textContent = formatCurrency(totalAmount);
+            }
+
+            function bindTableEvents() {
+                document.querySelectorAll('.view-btn').forEach(b => { b.removeEventListener('click', handleView); b.addEventListener('click', handleView); });
+                document.querySelectorAll('.edit-btn').forEach(b => { b.removeEventListener('click', handleEdit); b.addEventListener('click', handleEdit); });
+                document.querySelectorAll('.delete-btn').forEach(b => { b.removeEventListener('click', handleDelete); b.addEventListener('click', handleDelete); });
+            }
+            function handleView(e) { const id=this.dataset.id; showAidDetails(id); }
+            function handleEdit(e) { const id=this.dataset.id; openEditAidModal(id); }
+            async function handleDelete(e) { const id=this.dataset.id; if(await showConfirm('⚠️ هل أنت متأكد من حذف هذه المساعدة نهائياً؟')){ try{ const r=await apiDelete(`/api/aid/${id}`); if(r.success){ showToast('تم الحذف','success'); loadAid(); } }catch(e){ showToast('حدث خطأ','error'); } } }
+
+            async function showAidDetails(id) {
+                const modalBody = document.getElementById('aidDetailBody');
+                if (!modalBody) return;
+                const modal = new bootstrap.Modal(document.getElementById('aidDetailModal'));
+                modal.show();
+                modalBody.innerHTML = `<div class="text-center py-4"><i class="fas fa-spinner fa-spin fa-2x"></i><p class="mt-2">جاري التحميل...</p></div>`;
+                try {
+                    const aidRecords = await apiGet('/api/aid');
+                    let aid = null;
+                    for (const a of aidRecords) { if (a.id == id) { aid=a; break; } }
+                    if (!aid) { modalBody.innerHTML = `<div class="text-center text-danger py-4"><i class="fas fa-exclamation-circle fa-2x"></i><p>المساعدة غير موجودة</p></div>`; return; }
+                    modalBody.innerHTML = `<div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="section-title">معلومات المساعدة</div>
+                            <div class="info-item"><strong>اليتيم:</strong> ${aid.orphan_name || '—'}</div>
+                            <div class="info-item"><strong>نوع المساعدة:</strong> ${aid.aid_type_name || '—'}</div>
+                            <div class="info-item"><strong>التاريخ:</strong> ${formatDate(aid.aid_date)}</div>
+                            <div class="info-item"><strong>طريقة التوزيع:</strong> ${aid.distribution_method || '—'}</div>
+                            <div class="info-item"><strong>المبلغ:</strong> ${aid.amount ? formatCurrency(aid.amount) : '—'}</div>
+                            <div class="info-item"><strong>الكمية:</strong> ${aid.quantity ? `${aid.quantity} ${aid.unit || ''}` : '—'}</div>
+                            <div class="info-item"><strong>المستلم:</strong> ${aid.recipient_name || '—'}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="section-title">الوصف والملاحظات</div>
+                            <div class="info-item"><strong>الوصف:</strong></div>
+                            <div class="p-2 bg-dark rounded">${aid.description || 'لا يوجد وصف'}</div>
+                            <div class="info-item mt-2"><strong>ملاحظات:</strong></div>
+                            <div class="p-2 bg-dark rounded">${aid.notes || 'لا توجد ملاحظات'}</div>
+                        </div>
+                    </div>`;
+                } catch(e) {
+                    modalBody.innerHTML = `<div class="text-center text-danger py-4"><i class="fas fa-exclamation-circle fa-2x"></i><p>حدث خطأ</p></div>`;
+                }
+            }
+
+            // إعادة تعيين نموذج المساعدة
+            function resetAidForm() {
+                document.getElementById('aidForm').reset();
+                document.getElementById('aidRecordId').value = '';
+                document.getElementById('aidFormTitle').textContent = 'تسجيل مساعدة جديدة';
+                document.getElementById('aidSubmitBtn').innerHTML = '<i class="fas fa-save"></i> حفظ المساعدة';
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('aidDate').value = today;
+            }
+
+            // فتح مودال الإضافة
+            async function openAddAidModal() {
+                await populateOrphansDropdown('aidOrphanId', 'اختر يتيم');
+                await populateAidTypesDropdown('aidTypeId', 'اختر نوع المساعدة');
+                resetAidForm();
+                const modal = new bootstrap.Modal(document.getElementById('aidModal'));
+                modal.show();
+            }
+
+            // فتح مودال التعديل
+            async function openEditAidModal(id) {
+                try {
+                    const aidRecords = await apiGet('/api/aid');
+                    let aid = null;
+                    for (const a of aidRecords) { if (a.id == id) { aid=a; break; } }
+                    if (!aid) { showToast('المساعدة غير موجودة','error'); return; }
+                    await populateOrphansDropdown('aidOrphanId', 'اختر يتيم');
+                    await populateAidTypesDropdown('aidTypeId', 'اختر نوع المساعدة');
+                    document.getElementById('aidRecordId').value = aid.id;
+                    document.getElementById('aidOrphanId').value = aid.orphan_id || '';
+                    document.getElementById('aidTypeId').value = aid.aid_type_id || '';
+                    document.getElementById('aidDate').value = aid.aid_date || '';
+                    document.getElementById('distributionMethod').value = aid.distribution_method || 'يدوي';
+                    document.getElementById('aidAmount').value = aid.amount || '';
+                    document.getElementById('aidQuantity').value = aid.quantity || '';
+                    document.getElementById('aidUnit').value = aid.unit || '';
+                    document.getElementById('recipientName').value = aid.recipient_name || '';
+                    document.getElementById('aidDescription').value = aid.description || '';
+                    document.getElementById('aidNotes').value = aid.notes || '';
+                    document.getElementById('aidFormTitle').textContent = 'تعديل مساعدة';
+                    document.getElementById('aidSubmitBtn').innerHTML = '<i class="fas fa-save"></i> تحديث المساعدة';
+                    const modal = new bootstrap.Modal(document.getElementById('aidModal'));
+                    modal.show();
+                } catch(e) {
+                    showToast('حدث خطأ في تحميل البيانات','error');
+                }
+            }
+
+            // معالج إرسال النموذج
+            async function handleAidSubmit(e) {
+                e.preventDefault();
+                const submitBtn = document.getElementById('aidSubmitBtn');
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الحفظ...';
+                try {
+                    const form = document.getElementById('aidForm');
+                    const formData = new FormData(form);
+                    const data = Object.fromEntries(formData);
+                    const payload = {
+                        orphan_id: data.orphanId || data.aidOrphanId,
+                        aid_type_id: data.aidTypeId || data.typeId,
+                        aid_date: data.aidDate || data.date,
+                        amount: data.amount || data.aidAmount || null,
+                        quantity: data.quantity || data.aidQuantity || null,
+                        unit: data.unit || data.aidUnit || null,
+                        distribution_method: data.distributionMethod || data.method || 'يدوي',
+                        recipient_name: data.recipientName || data.recipient || null,
+                        description: data.description || data.aidDescription || null,
+                        notes: data.notes || data.aidNotes || null
+                    };
+                    if (!payload.orphan_id || !payload.aid_type_id || !payload.aid_date) {
+                        showToast('يرجى ملء جميع الحقول المطلوبة','error');
+                        submitBtn.disabled = false; submitBtn.innerHTML = '<i class="fas fa-save"></i> حفظ المساعدة';
+                        return;
+                    }
+                    const recordId = document.getElementById('aidRecordId').value;
+                    let response;
+                    if (recordId) {
+                        response = await apiPut(`/api/aid/${recordId}`, payload);
+                        if (response.success) showToast('تم التحديث بنجاح','success');
+                    } else {
+                        response = await apiPost('/api/aid', payload);
+                        if (response.success) showToast('تم الإضافة بنجاح','success');
+                    }
+                    if (response && response.success) {
+                        const modal = bootstrap.Modal.getInstance(document.getElementById('aidModal'));
+                        if (modal) modal.hide();
+                        loadAid();
+                    }
+                } catch(e) {
+                    showToast(e.message || 'حدث خطأ','error');
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-save"></i> حفظ المساعدة';
+                }
+            }
+
+            function setupFilters() {
+                ['searchAid','filterType','filterDateFrom','filterDateTo'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if(el) { el.addEventListener('change', loadAid); el.addEventListener('keyup', function(e){ if(e.key==='Enter') loadAid(); }); }
+                });
+                document.getElementById('clearFiltersBtn')?.addEventListener('click', function(){
+                    document.getElementById('searchAid').value='';
+                    document.getElementById('filterType').value='';
+                    document.getElementById('filterDateFrom').value='';
+                    document.getElementById('filterDateTo').value='';
+                    loadAid();
+                });
+                populateAidTypesDropdown('filterType', 'جميع الأنواع');
+            }
+
+            function setupActions() {
+                document.getElementById('addAidBtn')?.addEventListener('click', openAddAidModal);
+                document.getElementById('refreshAidBtn')?.addEventListener('click', function(){ loadAid(); showToast('تم التحديث','success'); });
+                document.getElementById('exportAidBtn')?.addEventListener('click', function(){ showToast('جاري التصدير...','info'); });
+                document.getElementById('printAidBtn')?.addEventListener('click', function(){ window.print(); });
+                document.getElementById('addAidTypeBtn')?.addEventListener('click', function(){ showToast('سيتم إضافة نوع جديد في الإصدار القادم','info'); });
+                document.getElementById('aidForm')?.addEventListener('submit', handleAidSubmit);
+            }
+
+            function init() {
+                if (!document.getElementById(TABLE_ID)) return;
+                loadAid();
+                setupFilters();
+                setupActions();
+            }
+            document.addEventListener('DOMContentLoaded', init);
+            window.aid = { loadAid, showAidDetails, openAddAidModal, openEditAidModal };
+        })();
+
+        // ========== دوال عامة ==========
+        document.getElementById('toggleSidebarBtn')?.addEventListener('click', function() {
+            document.getElementById('sidebar').classList.toggle('show');
+            document.getElementById('sidebarOverlay').classList.toggle('show');
+        });
+        document.getElementById('sidebarOverlay')?.addEventListener('click', function() {
+            document.getElementById('sidebar').classList.remove('show');
+            this.classList.remove('show');
+        });
+        document.getElementById('logoutLink')?.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (confirm('هل أنت متأكد من تسجيل الخروج؟')) {
+                fetch('/api/logout', { method:'POST', credentials:'include' }).then(() => window.location.href='/');
+            }
+        });
+        fetch('/api/notifications/unread-count', { credentials:'include' })
+            .then(r => r.json())
+            .then(data => {
+                const badge = document.getElementById('notifBadge');
+                if (data.count > 0) { badge.textContent = data.count > 99 ? '99+' : data.count; badge.classList.add('show'); }
+            }).catch(()=>{});
+    </script>
+</body>
+</html>

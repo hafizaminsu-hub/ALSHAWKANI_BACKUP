@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نموذج اليتيم - نظام الشوكاني</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/navbar.css">
+    <link rel="stylesheet" href="/css/forms.css">
+    <link rel="stylesheet" href="/css/theme.css">
+    <style>
+        /* أنماط إضافية للنموذج */
+        .form-section-title {
+            font-weight: 700;
+            color: #a78bfa;
+            border-bottom: 2px solid rgba(255,255,255,0.06);
+            padding-bottom: 0.5rem;
+            margin: 1.5rem 0 1rem 0;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .form-section-title i {
+            color: #a78bfa;
+            font-size: 1.1rem;
+        }
+        .form-card {
+            background: #1a1a2e;
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 1.2rem;
+            padding: 1.5rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+            margin-bottom: 1.5rem;
+        }
+        .form-card .form-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255,255,255,0.06);
+        }
+        .form-control, .form-select {
+            background: #12122a;
+            border: 1.5px solid rgba(255,255,255,0.06);
+            color: #e5e7eb;
+            border-radius: 0.6rem;
+            padding: 0.5rem 0.8rem;
+            font-size: 0.9rem;
+            width: 100%;
+            transition: all 0.3s ease;
+            height: 42px;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #a78bfa;
+            box-shadow: 0 0 0 0.25rem rgba(167,139,250,0.15);
+            outline: none;
+            background: #12122a;
+            color: #e5e7eb;
+        }
+        .form-control::placeholder {
+            color: #9ca3af;
+            opacity: 0.6;
+        }
+        .form-label {
+            font-weight: 600;
+            color: #e5e7eb;
+            font-size: 0.85rem;
+            margin-bottom: 0.3rem;
+            display: block;
+        }
+        .form-label .text-danger {
+            color: #f87171 !important;
+        }
+        .form-label .text-muted {
+            color: #9ca3af !important;
+            font-weight: 400;
+        }
+        .form-text {
+            font-size: 0.75rem;
+            color: #9ca3af;
+            margin-top: 0.25rem;
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .form-row .form-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        .form-check {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.25rem 0;
+        }
+        .form-check .form-check-input {
+            width: 18px;
+            height: 18px;
+            background-color: #12122a;
+            border: 2px solid rgba(255,255,255,0.15);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+            appearance: none;
+            -webkit-appearance: none;
+            position: relative;
+        }
+        .form-check .form-check-input:checked {
+            background-color: #a78bfa;
+            border-color: #a78bfa;
+        }
+        .form-check .form-check-input:checked::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            right: 3px;
+            width: 8px;
+            height: 8px;
+            background: #fff;
+            border-radius: 2px;
+        }
+        .form-check .form-check-label {
+            color: #e5e7eb;
+            font-size: 0.9rem;
+            cursor: pointer;
+            user-select: none;
+        }
+        .btn-gold {
+            background: linear-gradient(135deg, #a78bfa, #7c3aed);
+            color: #fff;
+            box-shadow: 0 4px 16px rgba(167,139,250,0.2);
+            border: none;
+            padding: 0.4rem 1.2rem;
+            border-radius: 0.6rem;
+            font-weight: 500;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .btn-gold:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px rgba(167,139,250,0.35);
+            color: #fff;
+        }
+        .btn-gold:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-outline-secondary {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.06);
+            color: #9ca3af;
+            padding: 0.4rem 1.2rem;
+            border-radius: 0.6rem;
+            font-weight: 500;
+            font-size: 0.85rem;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .btn-outline-secondary:hover {
+            border-color: #a78bfa;
+            color: #fff;
+            background: rgba(167,139,250,0.05);
+        }
+        .btn-danger {
+            background: #f87171;
+            color: #0f0f1a;
+            border: none;
+            padding: 0.4rem 1.2rem;
+            border-radius: 0.6rem;
+            font-weight: 500;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .btn-danger:hover {
+            background: #ef4444;
+            color: #0f0f1a;
+        }
+        .release-field {
+            display: none;
+        }
+        .release-field.show {
+            display: block;
+        }
+        .form-control[readonly] {
+            background: rgba(255,255,255,0.02);
+            cursor: default;
+        }
+        textarea.form-control {
+            height: auto;
+            min-height: 80px;
+            resize: vertical;
+        }
+        .form-switch {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.25rem 0;
+        }
+        .form-switch .form-check-input {
+            width: 44px;
+            height: 24px;
+            background-color: #12122a;
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            flex-shrink: 0;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+        .form-switch .form-check-input:checked {
+            background-color: #a78bfa;
+            border-color: #a78bfa;
+        }
+        .form-switch .form-check-input:checked::before {
+            transform: translateX(-20px);
+        }
+        .form-switch .form-check-input::before {
+            content: '';
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            width: 16px;
+            height: 16px;
+            background: #fff;
+            border-radius: 50%;
+            transition: transform 0.3s ease;
+        }
+        .form-switch .form-check-label {
+            color: #e5e7eb;
+            font-size: 0.9rem;
+            cursor: pointer;
+            user-select: none;
+        }
+        @media (max-width: 768px) {
+            .form-card { padding: 1rem; }
+            .form-row { flex-direction: column; gap: 0.5rem; }
+            .form-row .form-group { min-width: unset; }
+            .form-actions { flex-direction: column; }
+            .form-actions .btn { width: 100%; justify-content: center; }
+        }
+        .main-content {
+            margin-right: 280px;
+            flex: 1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: margin-right 0.4s cubic-bezier(0.25,0.8,0.25,1);
+            width: calc(100% - 280px);
+        }
+        @media (max-width:992px) {
+            .main-content { margin-right:0; width:100%; }
+            .navbar-top { padding:0 16px; }
+            .page-content { padding:1rem; }
+        }
+        .page-content { padding:1.5rem; flex:1; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- القائمة الجانبية -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon"><i class="fas fa-hand-holding-heart"></i></div>
+            <div class="brand-text">
+                <h3>نظام <span>الشوكاني</span></h3>
+                <span class="brand-sub">إدارة الأيتام</span>
+            </div>
+        </div>
+        <div class="nav-group-title">الرئيسية</div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a href="/dashboard" class="nav-link"><i class="fas fa-th-large"></i><span>لوحة التحكم</span></a></li>
+            <li class="nav-item"><a href="/orphans" class="nav-link"><i class="fas fa-child"></i><span>الأيتام</span></a></li>
+            <li class="nav-item"><a href="/families" class="nav-link"><i class="fas fa-users"></i><span>الأسر</span></a></li>
+            <li class="nav-item"><a href="/sponsorships" class="nav-link"><i class="fas fa-hand-holding-usd"></i><span>الكفالات</span></a></li>
+            <li class="nav-item"><a href="/sponsors" class="nav-link"><i class="fas fa-building"></i><span>الجهات الداعمة</span></a></li>
+        </ul>
+        <div class="nav-group-title">الخدمات</div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a href="/aid" class="nav-link"><i class="fas fa-gift"></i><span>المساعدات</span></a></li>
+            <li class="nav-item"><a href="/clothing" class="nav-link"><i class="fas fa-tshirt"></i><span>الكسوة</span></a></li>
+            <li class="nav-item"><a href="/documents" class="nav-link"><i class="fas fa-file-alt"></i><span>الوثائق</span></a></li>
+        </ul>
+        <div class="nav-group-title">التقارير والإدارة</div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a href="/reports" class="nav-link"><i class="fas fa-chart-bar"></i><span>التقارير</span></a></li>
+            <li class="nav-item"><a href="/logs" class="nav-link"><i class="fas fa-history"></i><span>سجل العمليات</span></a></li>
+            <li class="nav-item"><a href="/notifications" class="nav-link"><i class="fas fa-bell"></i><span>التنبيهات</span></a></li>
+            <li class="nav-item"><a href="/backups" class="nav-link"><i class="fas fa-database"></i><span>النسخ الاحتياطي</span></a></li>
+            <li class="nav-item"><a href="/users" class="nav-link"><i class="fas fa-user-cog"></i><span>المستخدمين</span></a></li>
+            <li class="nav-item"><a href="/settings" class="nav-link"><i class="fas fa-cog"></i><span>الإعدادات</span></a></li>
+        </ul>
+        <div class="nav-group-title">أخرى</div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a href="/import-excel" class="nav-link"><i class="fas fa-file-import"></i><span>استيراد Excel</span></a></li>
+            <li class="nav-item"><a href="#" class="nav-link logout-link" id="logoutLink"><i class="fas fa-sign-out-alt"></i><span>تسجيل الخروج</span></a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <span>© 2026 الشوكاني</span>
+            <span>الإصدار 2.1.0</span>
+        </div>
+    </nav>
+
+    <!-- المحتوى الرئيسي -->
+    <div class="main-content">
+        <nav class="navbar-top">
+            <div class="navbar-left">
+                <button class="toggle-sidebar" id="toggleSidebarBtn"><i class="fas fa-bars"></i></button>
+                <div class="navbar-breadcrumb"><i class="fas fa-home"></i> / <span id="pageTitle">نموذج اليتيم</span></div>
+            </div>
+            <div class="navbar-right">
+                <button class="nav-icon-btn" id="notifBell"><i class="fas fa-bell"></i><span class="notif-badge" id="notifBadge">0</span></button>
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">م</div>
+                    <div class="user-name-wrapper">
+                        <span class="user-name" id="userName">مدير النظام</span>
+                        <span class="user-role" id="userRole">مدير</span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="page-content">
+            <!-- نموذج اليتيم -->
+            <div class="form-card">
+                <h5 class="mb-3" id="formTitle"><i class="fas fa-user-plus text-primary"></i> إضافة يتيم جديد</h5>
+                <form id="orphanForm" novalidate>
+                    <input type="hidden" id="orphanId">
+
+                    <!-- المعلومات الشخصية -->
+                    <div class="form-section-title"><i class="fas fa-user"></i> المعلومات الشخصية</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">الرمز <span class="text-muted">(تلقائي)</span></label>
+                            <input type="text" class="form-control" id="orphanCode" readonly placeholder="يتولى النظام توليده تلقائياً">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">الاسم الكامل <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="fullName" required placeholder="أدخل الاسم الكامل">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">الجنس <span class="text-danger">*</span></label>
+                            <select class="form-select" id="gender" required>
+                                <option value="">اختر الجنس</option>
+                                <option value="ذكر">ذكر</option>
+                                <option value="أنثى">أنثى</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">تاريخ الميلاد <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" id="birthDate" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">مكان الميلاد</label>
+                            <input type="text" class="form-control" id="birthPlace" placeholder="أدخل مكان الميلاد">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">الجنسية</label>
+                            <select class="form-select" id="nationality">
+                                <option value="يمني">يمني</option>
+                                <option value="سعودي">سعودي</option>
+                                <option value="مصري">مصري</option>
+                                <option value="أردني">أردني</option>
+                                <option value="سوري">سوري</option>
+                                <option value="فلسطيني">فلسطيني</option>
+                                <option value="أخرى">أخرى</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">رقم الهوية</label>
+                            <input type="text" class="form-control" id="idNumber" placeholder="أدخل رقم الهوية">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">فصيلة الدم</label>
+                            <select class="form-select" id="bloodType">
+                                <option value="">اختر فصيلة الدم</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">الحالة الصحية</label>
+                            <select class="form-select" id="healthStatus">
+                                <option value="سليم">سليم</option>
+                                <option value="مصاب بإعاقة">مصاب بإعاقة</option>
+                                <option value="يحتاج رعاية خاصة">يحتاج رعاية خاصة</option>
+                                <option value="مريض مزمن">مريض مزمن</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="disabilityField" style="display:none;">
+                            <label class="form-label">نوع الإعاقة</label>
+                            <input type="text" class="form-control" id="disabilityType" placeholder="أدخل نوع الإعاقة">
+                        </div>
+                    </div>
+
+                    <!-- معلومات الأسرة -->
+                    <div class="form-section-title"><i class="fas fa-users"></i> معلومات الأسرة</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">الأسرة <span class="text-danger">*</span></label>
+                            <select class="form-select" id="orphanFamilyId" required>
+                                <option value="">اختر الأسرة</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">نوع الإقامة</label>
+                            <select class="form-select" id="residenceType">
+                                <option value="خارجي">خارجي</option>
+                                <option value="داخلي">داخلي</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">حالة الأب</label>
+                            <select class="form-select" id="fatherStatus">
+                                <option value="متوفي">متوفي</option>
+                                <option value="حي">حي</option>
+                                <option value="غائب">غائب</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">تاريخ وفاة الأب</label>
+                            <input type="date" class="form-control" id="fatherDeathDate">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">سبب وفاة الأب</label>
+                            <input type="text" class="form-control" id="fatherDeathCause" placeholder="أدخل سبب الوفاة">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">حالة الأم</label>
+                            <select class="form-select" id="motherStatus">
+                                <option value="حية">حية</option>
+                                <option value="متوفية">متوفية</option>
+                                <option value="غائبة">غائبة</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">اسم الأم</label>
+                            <input type="text" class="form-control" id="motherName" placeholder="أدخل اسم الأم">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">هاتف الأم</label>
+                            <input type="text" class="form-control" id="motherPhone" placeholder="أدخل هاتف الأم">
+                        </div>
+                    </div>
+
+                    <!-- المعلومات التعليمية -->
+                    <div class="form-section-title"><i class="fas fa-graduation-cap"></i> المعلومات التعليمية</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">المدرسة</label>
+                            <select class="form-select" id="orphanSchoolId">
+                                <option value="">اختر المدرسة</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">المرحلة التعليمية</label>
+                            <select class="form-select" id="educationLevel">
+                                <option value="">اختر المرحلة</option>
+                                <option value="تمهيدي">تمهيدي</option>
+                                <option value="ابتدائي">ابتدائي</option>
+                                <option value="إعدادي">إعدادي</option>
+                                <option value="ثانوي">ثانوي</option>
+                                <option value="جامعي">جامعي</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">الصف الدراسي</label>
+                            <input type="text" class="form-control" id="grade" placeholder="مثل: الصف الخامس">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">العام الدراسي</label>
+                            <input type="text" class="form-control" id="academicYear" placeholder="مثل: 2025-2026">
+                        </div>
+                    </div>
+
+                    <!-- حالة اليتيم -->
+                    <div class="form-section-title"><i class="fas fa-heart"></i> حالة اليتيم</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">حالة اليتيم</label>
+                            <select class="form-select" id="orphanStatus">
+                                <option value="نشط">نشط</option>
+                                <option value="منقطع">منقطع</option>
+                                <option value="منتهي">منتهي</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">تاريخ التسجيل</label>
+                            <input type="date" class="form-control" id="admissionDate">
+                        </div>
+                    </div>
+                    <div class="release-field" id="releaseFields">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">تاريخ الانتهاء</label>
+                                <input type="date" class="form-control" id="releaseDate">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">سبب الانتهاء</label>
+                                <input type="text" class="form-control" id="releaseReason" placeholder="أدخل سبب الانتهاء">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ملاحظات -->
+                    <div class="form-section-title"><i class="fas fa-sticky-note"></i> ملاحظات</div>
+                    <div class="form-group">
+                        <textarea class="form-control" id="notes" rows="3" placeholder="أدخل أي ملاحظات إضافية..."></textarea>
+                    </div>
+
+                    <!-- أزرار الإجراءات -->
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-gold" id="submitBtn"><i class="fas fa-save"></i> حفظ</button>
+                        <button type="button" class="btn btn-outline-secondary" id="resetBtn"><i class="fas fa-undo"></i> إعادة تعيين</button>
+                        <a href="/orphans" class="btn btn-outline-secondary"><i class="fas fa-arrow-right"></i> العودة للقائمة</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/app.js"></script>
+    <script src="/js/orphan-form.js"></script>
+    <script>
+        // دوال عامة
+        document.getElementById('toggleSidebarBtn')?.addEventListener('click', function() {
+            document.getElementById('sidebar').classList.toggle('show');
+            document.getElementById('sidebarOverlay').classList.toggle('show');
+        });
+        document.getElementById('sidebarOverlay')?.addEventListener('click', function() {
+            document.getElementById('sidebar').classList.remove('show');
+            this.classList.remove('show');
+        });
+        document.getElementById('logoutLink')?.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (confirm('هل أنت متأكد من تسجيل الخروج؟')) {
+                fetch('/api/logout', { method:'POST', credentials:'include' }).then(() => window.location.href='/');
+            }
+        });
+        fetch('/api/notifications/unread-count', { credentials:'include' })
+            .then(r => r.json())
+            .then(data => {
+                const badge = document.getElementById('notifBadge');
+                if (data.count > 0) { badge.textContent = data.count > 99 ? '99+' : data.count; badge.classList.add('show'); }
+            }).catch(()=>{});
+    </script>
+</body>
+</html>

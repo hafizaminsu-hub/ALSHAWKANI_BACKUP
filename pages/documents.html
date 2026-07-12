@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الوثائق - نظام الشوكاني</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { background:#0f0f1a; color:#e5e7eb; font-family:'Cairo',sans-serif; direction:rtl; }
+        .sidebar { position:fixed; top:0; right:0; width:280px; height:100vh; background:linear-gradient(180deg,#0f0f1a,#1a1a2e); padding:0; overflow-y:auto; z-index:1050; border-left:1px solid rgba(255,255,255,0.05); box-shadow:-4px 0 30px rgba(0,0,0,0.5); transition:transform 0.3s cubic-bezier(0.4,0,0.2,1); display:flex; flex-direction:column; }
+        .sidebar::-webkit-scrollbar { width:4px; }
+        .sidebar::-webkit-scrollbar-thumb { background:rgba(167,139,250,0.3); border-radius:4px; }
+        .sidebar-brand { display:flex; align-items:center; gap:12px; padding:24px 20px 20px; border-bottom:1px solid rgba(255,255,255,0.06); margin-bottom:8px; flex-shrink:0; }
+        .sidebar-brand .brand-icon { width:44px; height:44px; background:linear-gradient(135deg,#a78bfa,#7c3aed); border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:1.3rem; color:#fff; box-shadow:0 4px 12px rgba(167,139,250,0.3); flex-shrink:0; }
+        .sidebar-brand .brand-text h3 { font-size:1.2rem; font-weight:800; color:#fff; margin:0; }
+        .sidebar-brand .brand-text h3 span { color:#a78bfa; }
+        .sidebar-brand .brand-text .brand-sub { font-size:0.6rem; color:rgba(255,255,255,0.4); font-weight:500; letter-spacing:0.5px; text-transform:uppercase; display:block; margin-top:-2px; }
+        .sidebar .nav { flex:1; padding:0 12px 12px; }
+        .sidebar .nav-item { margin-bottom:1px; }
+        .sidebar .nav-link { display:flex; align-items:center; gap:12px; padding:10px 14px; border-radius:10px; color:rgba(255,255,255,0.55); font-weight:500; font-size:0.88rem; transition:all 0.2s ease; border-right:3px solid transparent; text-decoration:none; }
+        .sidebar .nav-link i { width:22px; font-size:1rem; text-align:center; flex-shrink:0; color:rgba(255,255,255,0.35); }
+        .sidebar .nav-link:hover { background:rgba(167,139,250,0.06); color:#fff; border-right-color:rgba(167,139,250,0.4); }
+        .sidebar .nav-link:hover i { color:#a78bfa; }
+        .sidebar .nav-link.active { background:rgba(167,139,250,0.1); color:#fff; border-right-color:#a78bfa; }
+        .sidebar .nav-link.active i { color:#a78bfa; }
+        .sidebar .nav-link.logout-link { color:rgba(248,113,113,0.7); }
+        .sidebar .nav-link.logout-link:hover { background:rgba(248,113,113,0.08); color:#f87171; border-right-color:#f87171; }
+        .sidebar .nav-link.logout-link:hover i { color:#f87171; }
+        .sidebar .nav-group-title { padding:16px 14px 6px; font-size:0.6rem; text-transform:uppercase; color:rgba(255,255,255,0.2); font-weight:700; letter-spacing:1.2px; }
+        .sidebar-footer { padding:16px 20px; border-top:1px solid rgba(255,255,255,0.05); display:flex; justify-content:space-between; font-size:0.6rem; color:rgba(255,255,255,0.2); flex-shrink:0; margin-top:auto; }
+        .navbar-top { position:sticky; top:0; z-index:1040; background:rgba(26,26,46,0.92); backdrop-filter:blur(16px); border-bottom:1px solid rgba(255,255,255,0.05); padding:0 24px; height:64px; display:flex; align-items:center; justify-content:space-between; width:100%; max-width:100vw; margin:0; box-sizing:border-box; }
+        .navbar-left { display:flex; align-items:center; gap:16px; }
+        .toggle-sidebar { width:38px; height:38px; border-radius:10px; border:1px solid rgba(255,255,255,0.08); background:rgba(255,255,255,0.03); color:rgba(255,255,255,0.7); font-size:1rem; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.2s ease; }
+        .toggle-sidebar:hover { background:rgba(167,139,250,0.12); border-color:rgba(167,139,250,0.3); color:#a78bfa; }
+        .navbar-breadcrumb { display:flex; align-items:center; gap:8px; color:rgba(255,255,255,0.5); font-size:0.85rem; font-weight:500; }
+        .navbar-breadcrumb span { color:rgba(255,255,255,0.85); font-weight:600; }
+        .navbar-right { display:flex; align-items:center; gap:16px; }
+        .nav-icon-btn { position:relative; width:38px; height:38px; border-radius:10px; border:1px solid rgba(255,255,255,0.06); background:transparent; color:rgba(255,255,255,0.6); font-size:1.1rem; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.2s ease; }
+        .nav-icon-btn:hover { background:rgba(255,255,255,0.05); color:#fff; }
+        .nav-icon-btn .notif-badge { position:absolute; top:-4px; right:-4px; background:#f87171; color:#fff; font-size:0.55rem; font-weight:700; width:18px; height:18px; border-radius:50%; display:none; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(248,113,113,0.4); }
+        .nav-icon-btn .notif-badge.show { display:flex; }
+        .user-info { display:flex; align-items:center; gap:10px; cursor:default; padding:4px 8px 4px 4px; border-radius:10px; }
+        .user-info:hover { background:rgba(255,255,255,0.03); }
+        .user-avatar { width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg,#a78bfa,#7c3aed); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.9rem; box-shadow:0 4px 12px rgba(167,139,250,0.2); flex-shrink:0; }
+        .user-name-wrapper { display:flex; flex-direction:column; line-height:1.3; }
+        .user-name { font-weight:600; color:#fff; font-size:0.85rem; }
+        .user-role { font-size:0.6rem; color:rgba(255,255,255,0.4); font-weight:500; letter-spacing:0.3px; }
+        .sidebar-overlay { position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.6); backdrop-filter:blur(4px); z-index:1045; opacity:0; visibility:hidden; transition:all 0.3s ease; }
+        .sidebar-overlay.show { opacity:1; visibility:visible; }
+        .main-content { margin-right:280px; flex:1; min-height:100vh; display:flex; flex-direction:column; transition:margin-right 0.4s cubic-bezier(0.25,0.8,0.25,1); width:calc(100% - 280px); }
+        .page-content { padding:1.5rem; flex:1; }
+        @media (max-width:992px) { .sidebar { transform:translateX(100%); } .sidebar.show { transform:translateX(0); } .main-content { margin-right:0; width:100%; } .navbar-top { padding:0 16px; } .page-content { padding:1rem; } }
+        @media (max-width:576px) { .user-name-wrapper { display:none; } }
+
+        .quick-stats { display:flex; gap:1.5rem; flex-wrap:wrap; margin-top:1.2rem; padding:0.6rem 1.2rem; background:#1a1a2e; border-radius:1.2rem; border:1px solid rgba(255,255,255,0.06); }
+        .quick-stats .stat-item { display:flex; align-items:center; gap:0.4rem; }
+        .quick-stats .stat-item .number { font-weight:700; font-size:1rem; color:#fff; }
+        .quick-stats .stat-item .label { font-size:0.65rem; color:#9ca3af; }
+        .filter-row { display:flex; gap:0.6rem; flex-wrap:wrap; background:#1a1a2e; padding:0.7rem 1.2rem; border-radius:1.2rem; border:1px solid rgba(255,255,255,0.06); margin-bottom:1.2rem; align-items:center; }
+        .filter-row .form-control, .filter-row .form-select { min-width:120px; height:38px; flex:0 1 auto; background:#12122a; border:1.5px solid rgba(255,255,255,0.06); color:#e5e7eb; border-radius:0.6rem; padding:0.4rem 0.8rem; font-size:0.85rem; }
+        .filter-row .form-control:focus, .filter-row .form-select:focus { border-color:#a78bfa; box-shadow:0 0 0 0.2rem rgba(167,139,250,0.15); }
+        .filter-row .form-control.flex-grow-1 { flex:1 1 200px; }
+        .table-wrapper { background:#1a1a2e; border-radius:1.2rem; border:1px solid rgba(255,255,255,0.06); overflow:hidden; }
+        .table { margin-bottom:0; color:#e5e7eb; font-size:0.85rem; width:100%; border-collapse:collapse; }
+        .table thead th { background:rgba(255,255,255,0.02); color:#9ca3af; border-bottom:1px solid rgba(255,255,255,0.06); font-weight:600; font-size:0.65rem; text-transform:uppercase; letter-spacing:0.5px; padding:0.6rem 0.8rem; text-align:right; white-space:nowrap; }
+        .table tbody td { padding:0.5rem 0.8rem; vertical-align:middle; border-bottom:1px solid rgba(255,255,255,0.04); font-size:0.8rem; }
+        .table tbody tr:hover { background:rgba(255,255,255,0.02); }
+        .badge-status { display:inline-block; padding:0.2rem 0.6rem; border-radius:9999px; font-size:0.65rem; font-weight:600; white-space:nowrap; }
+        .badge-success { background:rgba(52,211,153,0.15); color:#34d399; }
+        .badge-danger { background:rgba(248,113,113,0.15); color:#f87171; }
+        .badge-active { background:rgba(52,211,153,0.15); color:#34d399; }
+        .badge-inactive { background:rgba(248,113,113,0.15); color:#f87171; }
+        .btn-gold { background:linear-gradient(135deg,#a78bfa,#7c3aed); color:#fff; box-shadow:0 4px 16px rgba(167,139,250,0.2); border:none; padding:0.4rem 1.2rem; border-radius:0.6rem; font-weight:500; font-size:0.85rem; transition:all 0.3s ease; }
+        .btn-gold:hover { transform:translateY(-2px); box-shadow:0 8px 32px rgba(167,139,250,0.35); color:#fff; }
+        .btn-outline-secondary { background:transparent; border:1px solid rgba(255,255,255,0.06); color:#9ca3af; padding:0.4rem 1.2rem; border-radius:0.6rem; font-weight:500; font-size:0.85rem; transition:all 0.2s ease; }
+        .btn-outline-secondary:hover { border-color:#a78bfa; color:#fff; background:rgba(167,139,250,0.05); }
+        .btn-group .btn { padding:0.15rem 0.4rem; font-size:0.7rem; border-radius:0.6rem; min-width:28px; min-height:28px; display:inline-flex; align-items:center; justify-content:center; }
+        .btn-group .btn-outline-primary { color:#a78bfa; border:1px solid rgba(167,139,250,0.2); background:transparent; }
+        .btn-group .btn-outline-primary:hover { background:rgba(167,139,250,0.1); border-color:#a78bfa; }
+        .btn-group .btn-outline-warning { color:#fbbf24; border:1px solid rgba(251,191,36,0.2); background:transparent; }
+        .btn-group .btn-outline-warning:hover { background:rgba(251,191,36,0.1); border-color:#fbbf24; }
+        .btn-group .btn-outline-danger { color:#f87171; border:1px solid rgba(248,113,113,0.2); background:transparent; }
+        .btn-group .btn-outline-danger:hover { background:rgba(248,113,113,0.1); border-color:#f87171; }
+        .btn-group .btn-outline-info { color:#60a5fa; border:1px solid rgba(96,165,250,0.2); background:transparent; }
+        .btn-group .btn-outline-info:hover { background:rgba(96,165,250,0.1); border-color:#60a5fa; }
+        .modal-content { background:#1a1a2e; color:#e5e7eb; border:1px solid rgba(255,255,255,0.06); border-radius:1.2rem; }
+        .modal-header { border-bottom:1px solid rgba(255,255,255,0.06); padding:1rem 1.5rem; }
+        .modal-footer { border-top:1px solid rgba(255,255,255,0.06); padding:1rem 1.5rem; }
+        .modal-title { color:#fff; font-weight:700; }
+        .info-item { padding:0.3rem 0; border-bottom:1px solid rgba(255,255,255,0.03); font-size:0.9rem; }
+        .info-item strong { color:#a78bfa; }
+        .section-title { font-weight:700; color:#a78bfa; border-bottom:2px solid rgba(255,255,255,0.06); padding-bottom:0.5rem; margin:1rem 0 0.5rem 0; font-size:1rem; }
+        .form-control, .form-select { background:#12122a; border:1.5px solid rgba(255,255,255,0.06); color:#e5e7eb; border-radius:0.6rem; padding:0.5rem 0.8rem; font-size:0.9rem; }
+        .form-control:focus, .form-select:focus { border-color:#a78bfa; box-shadow:0 0 0 0.2rem rgba(167,139,250,0.15); }
+        .form-label { font-weight:600; color:#e5e7eb; font-size:0.85rem; margin-bottom:0.3rem; }
+        .form-check-input { background-color:#12122a; border-color:rgba(255,255,255,0.15); }
+        .form-check-input:checked { background-color:#a78bfa; border-color:#a78bfa; }
+        .doc-item { display:flex; justify-content:space-between; align-items:center; padding:0.6rem 0.8rem; border-bottom:1px solid rgba(255,255,255,0.04); }
+        .doc-item:hover { background:rgba(255,255,255,0.02); }
+        .doc-item .doc-name { display:flex; align-items:center; gap:0.6rem; }
+        .doc-item .doc-name i { color:#a78bfa; width:20px; text-align:center; }
+        .doc-item .doc-status { display:flex; align-items:center; gap:0.5rem; }
+        .doc-item .doc-status .form-check { margin:0; }
+        .doc-item .doc-status .form-check-label { font-size:0.8rem; }
+        .file-input-wrapper { position:relative; }
+        .file-input-wrapper .form-control[type="file"] { padding:0.5rem; height:auto; cursor:pointer; }
+        .file-input-wrapper .form-control[type="file"]::file-selector-button { background:#12122a; border:1px solid rgba(255,255,255,0.1); border-radius:0.6rem; padding:0.3rem 1rem; color:#e5e7eb; cursor:pointer; transition:all 0.3s ease; margin-left:0.5rem; }
+        .file-input-wrapper .form-control[type="file"]::file-selector-button:hover { background:rgba(167,139,250,0.1); border-color:#a78bfa; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- القائمة الجانبية -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon"><i class="fas fa-hand-holding-heart"></i></div>
+            <div class="brand-text">
+                <h3>نظام <span>الشوكاني</span></h3>
+                <span class="brand-sub">إدارة الأيتام</span>
+            </div>
+        </div>
+        <div class="nav-group-title">الرئيسية</div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a href="/dashboard" class="nav-link"><i class="fas fa-th-large"></i><span>لوحة التحكم</span></a></li>
+            <li class="nav-item"><a href="/orphans" class="nav-link"><i class="fas fa-child"></i><span>الأيتام</span></a></li>
+            <li class="nav-item"><a href="/families" class="nav-link"><i class="fas fa-users"></i><span>الأسر</span></a></li>
+            <li class="nav-item"><a href="/sponsorships" class="nav-link"><i class="fas fa-hand-holding-usd"></i><span>الكفالات</span></a></li>
+            <li class="nav-item"><a href="/sponsors" class="nav-link"><i class="fas fa-building"></i><span>الجهات الداعمة</span></a></li>
+        </ul>
+        <div class="nav-group-title">الخدمات</div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a href="/aid" class="nav-link"><i class="fas fa-gift"></i><span>المساعدات</span></a></li>
+            <li class="nav-item"><a href="/clothing" class="nav-link"><i class="fas fa-tshirt"></i><span>الكسوة</span></a></li>
+            <li class="nav-item"><a href="/documents" class="nav-link active"><i class="fas fa-file-alt"></i><span>الوثائق</span></a></li>
+        </ul>
+        <div class="nav-group-title">التقارير والإدارة</div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a href="/reports" class="nav-link"><i class="fas fa-chart-bar"></i><span>التقارير</span></a></li>
+            <li class="nav-item"><a href="/logs" class="nav-link"><i class="fas fa-history"></i><span>سجل العمليات</span></a></li>
+            <li class="nav-item"><a href="/notifications" class="nav-link"><i class="fas fa-bell"></i><span>التنبيهات</span></a></li>
+            <li class="nav-item"><a href="/backups" class="nav-link"><i class="fas fa-database"></i><span>النسخ الاحتياطي</span></a></li>
+            <li class="nav-item"><a href="/users" class="nav-link"><i class="fas fa-user-cog"></i><span>المستخدمين</span></a></li>
+            <li class="nav-item"><a href="/settings" class="nav-link"><i class="fas fa-cog"></i><span>الإعدادات</span></a></li>
+        </ul>
+        <div class="nav-group-title">أخرى</div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a href="/import-excel" class="nav-link"><i class="fas fa-file-import"></i><span>استيراد Excel</span></a></li>
+            <li class="nav-item"><a href="#" class="nav-link logout-link" id="logoutLink"><i class="fas fa-sign-out-alt"></i><span>تسجيل الخروج</span></a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <span>© 2026 الشوكاني</span>
+            <span>الإصدار 2.1.0</span>
+        </div>
+    </nav>
+
+    <!-- المحتوى الرئيسي -->
+    <div class="main-content">
+        <nav class="navbar-top">
+            <div class="navbar-left">
+                <button class="toggle-sidebar" id="toggleSidebarBtn"><i class="fas fa-bars"></i></button>
+                <div class="navbar-breadcrumb"><i class="fas fa-home"></i> / <span>الوثائق</span></div>
+            </div>
+            <div class="navbar-right">
+                <button class="nav-icon-btn" id="notifBell"><i class="fas fa-bell"></i><span class="notif-badge" id="notifBadge">0</span></button>
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">م</div>
+                    <div class="user-name-wrapper">
+                        <span class="user-name" id="userName">مدير النظام</span>
+                        <span class="user-role" id="userRole">مدير</span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="page-content">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                <h5 class="mb-0"><i class="fas fa-file-alt text-primary"></i> الوثائق</h5>
+                <div class="action-buttons d-flex gap-2">
+                    <button class="btn btn-outline-secondary btn-sm" id="refreshDocumentsBtn"><i class="fas fa-sync"></i> تحديث</button>
+                </div>
+            </div>
+
+            <div class="quick-stats">
+                <div class="stat-item"><span class="number" id="statTotal">0</span> <span class="label">إجمالي الأيتام</span></div>
+                <div class="stat-item"><span class="number" id="statComplete">0</span> <span class="label">ملفات مكتملة</span></div>
+                <div class="stat-item"><span class="number" id="statIncomplete">0</span> <span class="label">ملفات ناقصة</span></div>
+                <div class="stat-item"><span class="number" id="statTotalDocs">0</span> <span class="label">إجمالي الوثائق</span></div>
+            </div>
+
+            <div class="filter-row">
+                <input type="text" class="form-control flex-grow-1" id="searchDocuments" placeholder="بحث باسم اليتيم...">
+                <select class="form-select" id="filterStatus">
+                    <option value="">جميع الحالات</option>
+                    <option value="مكتمل">مكتمل</option>
+                    <option value="ناقص">ناقص</option>
+                </select>
+                <button class="btn btn-outline-secondary btn-sm" id="clearFiltersBtn"><i class="fas fa-times"></i> مسح</button>
+            </div>
+
+            <div class="table-wrapper">
+                <div class="table-responsive">
+                    <table class="table" id="documentsTable">
+                        <thead>
+                            <tr>
+                                <th>اليتيم</th>
+                                <th>حالة الملف</th>
+                                <th>الموجودة</th>
+                                <th>المفقودة</th>
+                                <th>الإجمالي</th>
+                                <th style="min-width:120px;">الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="documentsTableBody">
+                            <tr><td colspan="6" class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin"></i> جاري التحميل...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال إدارة الوثائق -->
+    <div class="modal fade" id="documentsModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-file-archive text-primary"></i> إدارة وثائق <span id="docOrphanFullName"></span></h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="docOrphanId">
+                    <input type="hidden" id="docOrphanName">
+
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span><strong>حالة الملف:</strong> <span id="docOrphanFileStatus" class="badge-status badge-danger">ناقص</span></span>
+                        <span class="text-muted small"><i class="fas fa-info-circle"></i> يمكنك تغيير حالة كل وثيقة باستخدام المفتاح</span>
+                    </div>
+
+                    <div id="documentsList">
+                        <div class="text-center py-3 text-muted"><i class="fas fa-spinner fa-spin"></i> جاري التحميل...</div>
+                    </div>
+
+                    <hr>
+                    <h6 class="text-muted"><i class="fas fa-plus-circle text-primary"></i> إضافة وثيقة جديدة</h6>
+                    <form id="documentsForm" class="row g-2 align-items-end">
+                        <div class="col-md-3">
+                            <label class="form-label">النوع</label>
+                            <select class="form-select" id="newDocType">
+                                <option value="شهادة الميلاد">شهادة الميلاد</option>
+                                <option value="شهادة الوفاة">شهادة الوفاة</option>
+                                <option value="بطاقة شخصية">بطاقة شخصية</option>
+                                <option value="تقرير طبي">تقرير طبي</option>
+                                <option value="صور شخصية">صور شخصية</option>
+                                <option value="شهادة دراسية">شهادة دراسية</option>
+                                <option value="أخرى">أخرى</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">الحالة</label>
+                            <select class="form-select" id="newDocStatus">
+                                <option value="موجودة">موجودة</option>
+                                <option value="غير موجودة">غير موجودة</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">رفع ملف</label>
+                            <div class="file-input-wrapper">
+                                <input type="file" class="form-control" id="newDocFile">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">ملاحظات</label>
+                            <input type="text" class="form-control" id="newDocNotes" placeholder="اختياري">
+                        </div>
+                        <div class="col-md-12">
+                            <button type="button" class="btn btn-gold btn-sm w-100" id="addDocBtn"><i class="fas fa-plus"></i> إضافة الوثيقة</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">إغلاق</button>
+                    <button class="btn btn-gold" id="saveDocumentsBtn"><i class="fas fa-check"></i> حفظ التغييرات</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+    <script>
+        // ========== دوال مساعدة ==========
+        const apiGet = async function(url) {
+            const res = await fetch(url, { method:'GET', credentials:'include', headers:{'Content-Type':'application/json'} });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.json();
+        };
+        const apiPost = async function(url, data) {
+            const res = await fetch(url, { method:'POST', credentials:'include', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.json();
+        };
+        const apiPut = async function(url, data) {
+            const res = await fetch(url, { method:'PUT', credentials:'include', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.json();
+        };
+        const apiDelete = async function(url) {
+            const res = await fetch(url, { method:'DELETE', credentials:'include', headers:{'Content-Type':'application/json'} });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.json();
+        };
+        const apiUpload = async function(url, formData) {
+            const res = await fetch(url, { method:'POST', credentials:'include', body:formData });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.json();
+        };
+        const formatNumber = function(num) {
+            if (num===undefined || num===null || isNaN(num)) return '0';
+            return Number(num).toLocaleString('ar-EG');
+        };
+        const formatDate = function(dateStr) {
+            if (!dateStr) return '—';
+            try { const d=new Date(dateStr); if(isNaN(d.getTime())) return dateStr; return d.toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'}); } catch(e){ return dateStr; }
+        };
+        const showToast = function(message, type='info') {
+            const colors={success:'#34d399',error:'#f87171',warning:'#fbbf24',info:'#60a5fa'};
+            const color=colors[type]||colors.info;
+            let container=document.getElementById('toastContainer');
+            if(!container){ container=document.createElement('div'); container.id='toastContainer'; container.style.cssText='position:fixed;bottom:20px;left:20px;z-index:9999;max-width:400px;width:100%;display:flex;flex-direction:column;gap:8px;pointer-events:none;'; document.body.appendChild(container); }
+            const toast=document.createElement('div');
+            toast.style.cssText=`background:rgba(26,26,46,0.95);color:#e5e7eb;padding:12px 16px;border-radius:8px;border-right:4px solid ${color};box-shadow:0 8px 32px rgba(0,0,0,0.5);display:flex;align-items:center;gap:12px;font-size:0.9rem;animation:slideInUp 0.3s ease forwards;direction:rtl;pointer-events:auto;backdrop-filter:blur(8px);`;
+            toast.innerHTML=`<i class="fas ${type==='success'?'fa-check-circle':type==='error'?'fa-exclamation-circle':'fa-info-circle'}" style="color:${color};"></i><span style="flex:1;">${message}</span><button class="toast-close" style="background:none;border:none;color:#9ca3af;cursor:pointer;font-size:1.2rem;padding:0 4px;">&times;</button>`;
+            container.appendChild(toast);
+            toast.querySelector('.toast-close').addEventListener('click',function(){ toast.remove(); });
+            setTimeout(()=>{ if(toast.parentNode) toast.remove(); },4000);
+            if(!document.getElementById('toastAnimations')){ const s=document.createElement('style'); s.id='toastAnimations'; s.textContent='@keyframes slideInUp { from { transform: translateY(100px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }'; document.head.appendChild(s); }
+        };
+        const showConfirm = function(message) {
+            return new Promise((resolve) => {
+                if (confirm(message)) resolve(true);
+                else resolve(false);
+            });
+        };
+
+        // ========== documents.js مدمج ==========
+        (function() {
+            let dataTable = null;
+            const TABLE_ID = 'documentsTable';
+            const TABLE_BODY = 'documentsTableBody';
+            let currentOrphanId = null;
+
+            function getFileStatusBadge(status) {
+                if (status === 'مكتمل') return '<span class="badge-status badge-success">مكتمل</span>';
+                return '<span class="badge-status badge-danger">ناقص</span>';
+            }
+            function getDocumentStatusBadge(status) {
+                if (status === 'موجودة') return '<span class="badge-status badge-success">موجودة</span>';
+                return '<span class="badge-status badge-danger">غير موجودة</span>';
+            }
+
+            async function loadDocuments() {
+                const tbody = document.getElementById(TABLE_BODY);
+                if (!tbody) return;
+                try {
+                    const search = document.getElementById('searchDocuments')?.value || '';
+                    const status = document.getElementById('filterStatus')?.value || '';
+                    const params = new URLSearchParams();
+                    if (search) params.append('search', search);
+                    if (status) params.append('file_status', status);
+                    const url = `/api/orphans?${params.toString()}`;
+                    const orphans = await apiGet(url);
+                    if (dataTable) { dataTable.destroy(); dataTable = null; }
+                    if (!orphans || orphans.length === 0) {
+                        tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-4"><i class="fas fa-inbox fa-2x d-block mb-2 opacity-25"></i>لا توجد بيانات لعرضها</td></tr>`;
+                        updateStats([]);
+                        return;
+                    }
+                    let html = '';
+                    for (const o of orphans) {
+                        const available = o.documents_available || 0;
+                        const missing = o.documents_missing || 0;
+                        html += `<tr>
+                            <td>${o.full_name || '—'}</td>
+                            <td>${getFileStatusBadge(o.file_status)}</td>
+                            <td><span class="badge bg-success bg-opacity-25 text-light">${available}</span></td>
+                            <td><span class="badge bg-danger bg-opacity-25 text-light">${missing}</span></td>
+                            <td>${available + missing}</td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-outline-primary manage-btn" data-id="${o.id}" data-name="${o.full_name}"><i class="fas fa-file-archive"></i></button>
+                                    <button class="btn btn-outline-info view-btn" data-id="${o.id}"><i class="fas fa-eye"></i></button>
+                                </div>
+                            </td>
+                        </tr>`;
+                    }
+                    tbody.innerHTML = html;
+                    if (typeof $ !== 'undefined' && $.fn.DataTable) {
+                        dataTable = $(`#${TABLE_ID}`).DataTable({
+                            language: { url: '//cdn.datatables.net/plug-ins/1.13.8/i18n/ar.json' },
+                            pageLength: 25, order: [[0,'asc']],
+                            columnDefs: [{ orderable: false, targets: [5] }],
+                            drawCallback: function() { bindTableEvents(); }
+                        });
+                    } else { bindTableEvents(); }
+                    updateStats(orphans);
+                } catch(e) {
+                    console.error(e);
+                    tbody.innerHTML = `<tr><td colspan="6" class="text-center text-danger py-4"><i class="fas fa-exclamation-circle fa-2x d-block mb-2"></i>حدث خطأ في تحميل البيانات<br><button class="btn btn-sm btn-outline-secondary mt-2" onclick="location.reload()"><i class="fas fa-sync"></i> إعادة المحاولة</button></td></tr>`;
+                }
+            }
+
+            function updateStats(orphans) {
+                const total = orphans?.length || 0;
+                let complete=0, incomplete=0, totalDocs=0;
+                if (orphans && orphans.length > 0) {
+                    for (const o of orphans) {
+                        if (o.file_status === 'مكتمل') complete++;
+                        else incomplete++;
+                        totalDocs += (o.documents_available || 0) + (o.documents_missing || 0);
+                    }
+                }
+                document.getElementById('statTotal').textContent = formatNumber(total);
+                document.getElementById('statComplete').textContent = formatNumber(complete);
+                document.getElementById('statIncomplete').textContent = formatNumber(incomplete);
+                document.getElementById('statTotalDocs').textContent = formatNumber(totalDocs);
+            }
+
+            function bindTableEvents() {
+                document.querySelectorAll('.manage-btn').forEach(b => { b.removeEventListener('click', handleManage); b.addEventListener('click', handleManage); });
+                document.querySelectorAll('.view-btn').forEach(b => { b.removeEventListener('click', handleView); b.addEventListener('click', handleView); });
+            }
+            function handleManage(e) { const id=this.dataset.id; const name=this.dataset.name; openDocumentsModal(id, name); }
+            function handleView(e) { showToast('سيتم عرض جميع وثائق اليتيم في الإصدار القادم','info'); }
+
+            // إعادة تعيين مودال الوثائق
+            function resetDocumentsModal() {
+                document.getElementById('documentsForm').reset();
+                document.getElementById('newDocType').value = 'شهادة الميلاد';
+                document.getElementById('newDocStatus').value = 'موجودة';
+                document.getElementById('newDocNotes').value = '';
+                document.getElementById('newDocFile').value = '';
+            }
+
+            // فتح مودال إدارة الوثائق
+            async function openDocumentsModal(orphanId, orphanName) {
+                currentOrphanId = orphanId;
+                document.getElementById('docOrphanId').value = orphanId;
+                document.getElementById('docOrphanName').value = orphanName;
+                document.getElementById('docOrphanFullName').textContent = orphanName;
+                try {
+                    const orphan = await apiGet('/api/orphans/' + orphanId);
+                    if (orphan) {
+                        const badge = document.getElementById('docOrphanFileStatus');
+                        badge.textContent = orphan.file_status || 'ناقص';
+                        badge.className = 'badge-status ' + (orphan.file_status === 'مكتمل' ? 'badge-success' : 'badge-danger');
+                    }
+                } catch(e) { console.error(e); }
+                await loadOrphanDocuments(orphanId);
+                resetDocumentsModal();
+                const modal = new bootstrap.Modal(document.getElementById('documentsModal'));
+                modal.show();
+            }
+
+            // جلب وعرض وثائق اليتيم
+            async function loadOrphanDocuments(orphanId) {
+                const container = document.getElementById('documentsList');
+                if (!container) return;
+                try {
+                    container.innerHTML = `<div class="text-center py-3 text-muted"><i class="fas fa-spinner fa-spin"></i> جاري التحميل...</div>`;
+                    const documents = await apiGet('/api/documents/' + orphanId);
+                    if (!documents || documents.length === 0) {
+                        container.innerHTML = `<div class="text-center text-muted py-3"><i class="fas fa-info-circle"></i> لا توجد وثائق مسجلة لهذا اليتيم</div>`;
+                        return;
+                    }
+                    let html = '';
+                    for (const doc of documents) {
+                        const fileLink = doc.file_path ? `<a href="/${doc.file_path}" target="_blank" class="text-primary ms-2" title="فتح الملف"><i class="fas fa-external-link-alt"></i></a>` : '';
+                        html += `<div class="doc-item" data-id="${doc.id}">
+                            <div class="doc-name">
+                                <i class="fas fa-file-${doc.doc_type === 'صور شخصية' ? 'image' : 'alt'}"></i>
+                                <span>${doc.doc_type || 'غير محدد'}</span>
+                                ${fileLink}
+                            </div>
+                            <div class="doc-status">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input doc-status-switch" type="checkbox" data-id="${doc.id}" ${doc.doc_status === 'موجودة' ? 'checked' : ''}>
+                                    <label class="form-check-label">${getDocumentStatusBadge(doc.doc_status)}</label>
+                                </div>
+                                <button class="btn btn-sm btn-outline-danger delete-doc-btn ms-2" data-id="${doc.id}"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>`;
+                    }
+                    container.innerHTML = html;
+                    document.querySelectorAll('.doc-status-switch').forEach(b => { b.removeEventListener('change', handleStatusSwitch); b.addEventListener('change', handleStatusSwitch); });
+                    document.querySelectorAll('.delete-doc-btn').forEach(b => { b.removeEventListener('click', handleDeleteDoc); b.addEventListener('click', handleDeleteDoc); });
+                } catch(e) {
+                    container.innerHTML = `<div class="text-center text-danger py-3"><i class="fas fa-exclamation-circle"></i> حدث خطأ في تحميل الوثائق</div>`;
+                }
+            }
+
+            async function handleStatusSwitch(e) {
+                const docId = this.dataset.id;
+                const status = this.checked ? 'موجودة' : 'غير موجودة';
+                await updateDocumentStatus(docId, status);
+            }
+            async function handleDeleteDoc(e) {
+                const docId = this.dataset.id;
+                await deleteDocument(docId);
+            }
+
+            async function updateDocumentStatus(docId, status) {
+                try {
+                    const result = await apiPut(`/api/documents/${docId}/status`, { status });
+                    if (result.success) {
+                        showToast('تم تحديث حالة الوثيقة','success');
+                        if (currentOrphanId) await loadOrphanDocuments(currentOrphanId);
+                        loadDocuments();
+                    }
+                } catch(e) { showToast('حدث خطأ','error'); }
+            }
+
+            async function deleteDocument(docId) {
+                if (!await showConfirm('⚠️ هل أنت متأكد من حذف هذه الوثيقة نهائياً؟')) return;
+                try {
+                    const result = await apiDelete(`/api/documents/${docId}`);
+                    if (result.success) {
+                        showToast('تم حذف الوثيقة','success');
+                        if (currentOrphanId) await loadOrphanDocuments(currentOrphanId);
+                        loadDocuments();
+                    }
+                } catch(e) { showToast('حدث خطأ','error'); }
+            }
+
+            // إضافة وثيقة جديدة
+            async function addNewDocument() {
+                const orphanId = document.getElementById('docOrphanId').value;
+                const docType = document.getElementById('newDocType').value;
+                const docStatus = document.getElementById('newDocStatus').value;
+                const notes = document.getElementById('newDocNotes').value || '';
+                const fileInput = document.getElementById('newDocFile');
+                if (!orphanId) { showToast('يرجى اختيار يتيم أولاً','error'); return; }
+                try {
+                    const data = { orphan_id: orphanId, doc_type: docType, doc_status: docStatus, notes };
+                    if (fileInput.files && fileInput.files[0]) {
+                        const formData = new FormData();
+                        formData.append('file', fileInput.files[0]);
+                        formData.append('orphan_id', orphanId);
+                        formData.append('doc_type', docType);
+                        formData.append('doc_status', docStatus);
+                        formData.append('notes', notes);
+                        const uploadResult = await apiUpload('/api/upload', formData);
+                        if (uploadResult.success) data.file_path = uploadResult.filePath;
+                    }
+                    const result = await apiPost('/api/documents', data);
+                    if (result.success) {
+                        showToast('تم إضافة الوثيقة','success');
+                        resetDocumentsModal();
+                        if (currentOrphanId) await loadOrphanDocuments(currentOrphanId);
+                        loadDocuments();
+                    }
+                } catch(e) {
+                    showToast(e.message || 'حدث خطأ','error');
+                }
+            }
+
+            function setupFilters() {
+                ['searchDocuments','filterStatus'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if(el) { el.addEventListener('change', loadDocuments); el.addEventListener('keyup', function(e){ if(e.key==='Enter') loadDocuments(); }); }
+                });
+                document.getElementById('clearFiltersBtn')?.addEventListener('click', function(){
+                    document.getElementById('searchDocuments').value='';
+                    document.getElementById('filterStatus').value='';
+                    loadDocuments();
+                });
+            }
+
+            function setupActions() {
+                document.getElementById('refreshDocumentsBtn')?.addEventListener('click', function(){ loadDocuments(); showToast('تم التحديث','success'); });
+                document.getElementById('addDocBtn')?.addEventListener('click', addNewDocument);
+                document.getElementById('saveDocumentsBtn')?.addEventListener('click', function(){
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('documentsModal'));
+                    if (modal) modal.hide();
+                    showToast('تم حفظ التغييرات','success');
+                });
+                document.getElementById('newDocFile')?.addEventListener('change', function(){
+                    if (this.files && this.files[0]) showToast('تم اختيار الملف: ' + this.files[0].name,'success');
+                });
+            }
+
+            function init() {
+                if (!document.getElementById(TABLE_ID)) return;
+                loadDocuments();
+                setupFilters();
+                setupActions();
+            }
+            document.addEventListener('DOMContentLoaded', init);
+            window.documents = { loadDocuments, openDocumentsModal, loadOrphanDocuments, addNewDocument, updateDocumentStatus, deleteDocument };
+        })();
+
+        // ========== دوال عامة ==========
+        document.getElementById('toggleSidebarBtn')?.addEventListener('click', function() {
+            document.getElementById('sidebar').classList.toggle('show');
+            document.getElementById('sidebarOverlay').classList.toggle('show');
+        });
+        document.getElementById('sidebarOverlay')?.addEventListener('click', function() {
+            document.getElementById('sidebar').classList.remove('show');
+            this.classList.remove('show');
+        });
+        document.getElementById('logoutLink')?.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (confirm('هل أنت متأكد من تسجيل الخروج؟')) {
+                fetch('/api/logout', { method:'POST', credentials:'include' }).then(() => window.location.href='/');
+            }
+        });
+        fetch('/api/notifications/unread-count', { credentials:'include' })
+            .then(r => r.json())
+            .then(data => {
+                const badge = document.getElementById('notifBadge');
+                if (data.count > 0) { badge.textContent = data.count > 99 ? '99+' : data.count; badge.classList.add('show'); }
+            }).catch(()=>{});
+    </script>
+</body>
+</html>

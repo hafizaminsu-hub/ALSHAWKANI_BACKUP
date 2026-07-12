@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>إدارة المستخدمين - نظام الشوكاني</title>
+    
+    <!-- Bootstrap 5 RTL -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- DataTables -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css">
+    <!-- أنماط النظام -->
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/navbar.css">
+    <link rel="stylesheet" href="/css/forms.css">
+</head>
+<body>
+
+
+<div class="wrapper">
+    <!-- ===== خلفية التعتيم ===== -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- ===== المحتوى الرئيسي ===== -->
+    <div class="main-content" id="mainContent">
+        
+        <!-- ===== الشريط العلوي ===== -->
+        <nav class="navbar-top">
+            <button class="toggle-sidebar" id="toggleSidebar" aria-label="تبديل القائمة">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="header-actions">
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">م</div>
+                    <div class="user-name-wrapper">
+                        <span class="user-name" id="userName">مدير النظام</span>
+                        <span class="user-role" id="userRole">صلاحيات كاملة</span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- ===== محتوى الصفحة ===== -->
+        <div class="page-content">
+            
+            <!-- ===== عنوان الصفحة ===== -->
+            <div class="page-header">
+                <h4><i class="fas fa-user-shield"></i> إدارة المستخدمين</h4>
+                <div class="action-buttons no-print">
+                    <button class="btn btn-gold" id="addUserBtn">
+                        <i class="fas fa-plus"></i> مستخدم جديد
+                    </button>
+                    <button class="btn btn-outline-secondary" id="exportUsersBtn">
+                        <i class="fas fa-file-export"></i> تصدير
+                    </button>
+                    <button class="btn btn-outline-secondary" id="printUsersBtn">
+                        <i class="fas fa-print"></i> طباعة
+                    </button>
+                    <button class="btn btn-outline-secondary" id="refreshUsersBtn">
+                        <i class="fas fa-sync"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ===== فلتر البحث ===== -->
+            <div class="filter-row no-print">
+                <input type="text" class="form-control flex-grow-1" id="searchUsers" placeholder="🔍 بحث (اسم المستخدم، الاسم الكامل، البريد)...">
+                <select class="form-select" id="filterRole" style="min-width:140px;">
+                    <option value="">جميع الأدوار</option>
+                </select>
+                <select class="form-select" id="filterActive" style="min-width:120px;">
+                    <option value="">جميع الحالات</option>
+                    <option value="1">نشط</option>
+                    <option value="0">غير نشط</option>
+                </select>
+                <button class="btn btn-outline-secondary" id="clearFiltersBtn">
+                    <i class="fas fa-times"></i> مسح
+                </button>
+            </div>
+
+            <!-- ===== الجدول ===== -->
+            <div class="table-wrapper">
+                <div class="table-responsive">
+                    <table class="table table-hover" id="usersTable">
+                        <thead>
+                            <tr>
+                                <th>اسم المستخدم</th>
+                                <th>الاسم الكامل</th>
+                                <th>البريد الإلكتروني</th>
+                                <th>الدور</th>
+                                <th>الحالة</th>
+                                <th>آخر تسجيل دخول</th>
+                                <th style="min-width:180px;">الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody">
+                            <!-- يتم تعبئتها بواسطة JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ===== إحصائيات سريعة ===== -->
+            <div class="quick-stats" id="quickStats">
+                <div class="stat-item">
+                    <span class="number" id="statTotal">0</span>
+                    <span class="label">إجمالي المستخدمين</span>
+                </div>
+                <div class="stat-item">
+                    <span class="number" id="statActive">0</span>
+                    <span class="label">نشط</span>
+                </div>
+                <div class="stat-item">
+                    <span class="number" id="statInactive">0</span>
+                    <span class="label">غير نشط</span>
+                </div>
+                <div class="stat-item">
+                    <span class="number" id="statAdmins">0</span>
+                    <span class="label">مديرين</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================
+     مودال إضافة / تعديل مستخدم
+     ============================================================ -->
+<div class="modal fade" id="userModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="userFormTitle">
+                    <i class="fas fa-user-plus me-2 text-primary"></i> إضافة مستخدم جديد
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="userForm" novalidate>
+                <div class="modal-body">
+                    <input type="hidden" id="userId">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">اسم المستخدم <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="username" placeholder="أدخل اسم المستخدم" required>
+                        </div>
+                        <div class="col-md-6" id="passwordField">
+                            <label class="form-label">كلمة المرور <span class="text-danger" id="passwordRequired">*</span></label>
+                            <input type="password" class="form-control" id="password" placeholder="أدخل كلمة المرور (6 أحرف على الأقل)">
+                            <small class="text-muted" id="passwordHelp">كلمة المرور يجب أن تكون 6 أحرف على الأقل.</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">الاسم الكامل <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="fullName" placeholder="الاسم الكامل" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">البريد الإلكتروني</label>
+                            <input type="email" class="form-control" id="email" placeholder="example@domain.com">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">رقم الهاتف</label>
+                            <input type="tel" class="form-control" id="phone" placeholder="777111222">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">الدور <span class="text-danger">*</span></label>
+                            <select class="form-select" id="roleId" required>
+                                <option value="">اختر الدور</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="isActive" checked>
+                                <label class="form-check-label" for="isActive">مستخدم نشط</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="userResetBtn">إلغاء</button>
+                    <button type="submit" class="btn btn-gold" id="userSubmitBtn">حفظ المستخدم</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================
+     مودال عرض تفاصيل المستخدم
+     ============================================================ -->
+<div class="modal fade" id="userDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-info-circle me-2 text-primary"></i> تفاصيل المستخدم
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="userDetailBody">
+                <div class="text-center py-3 text-muted">جاري التحميل...</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================
+     مودال إعادة تعيين كلمة المرور
+     ============================================================ -->
+<div class="modal fade" id="resetPasswordModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-key me-2 text-primary"></i> إعادة تعيين كلمة المرور
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="resetUserId">
+                <div class="mb-3">
+                    <label class="form-label">المستخدم</label>
+                    <p class="fw-bold" id="resetUserFullName">—</p>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">كلمة المرور الجديدة <span class="text-danger">*</span></label>
+                    <input type="password" class="form-control" id="resetNewPassword" placeholder="أدخل كلمة مرور جديدة (6 أحرف على الأقل)">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">تأكيد كلمة المرور <span class="text-danger">*</span></label>
+                    <input type="password" class="form-control" id="resetConfirmPassword" placeholder="أعد إدخال كلمة المرور الجديدة">
+                </div>
+                <div id="resetPasswordError" class="alert alert-danger d-none">
+                    <i class="fas fa-exclamation-circle"></i> <span id="resetPasswordErrorMsg"></span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                <button type="button" class="btn btn-gold" id="resetPasswordConfirmBtn">
+                    <i class="fas fa-save"></i> تعيين كلمة المرور
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================
+     JavaScript
+     ============================================================ -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+
+<!-- ملفات النظام -->
+<script src="/js/app.js"></script>
+<script src="/js/users.js"></script>
+
+</body>
+</html>

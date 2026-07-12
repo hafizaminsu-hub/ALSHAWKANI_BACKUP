@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عرض البيانات - نظام الشوكاني</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/navbar.css">
+    <link rel="stylesheet" href="/css/tables.css">
+    <link rel="stylesheet" href="/css/theme.css">
+    <style>
+        /* أنماط إضافية */
+        .export-buttons { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .export-buttons .btn { font-size: 0.85rem; padding: 0.4rem 1rem; }
+        .table-selector { max-width: 300px; }
+        .table-info-card {
+            background: var(--bg-card, #1a1a2e);
+            border: 1px solid var(--border, rgba(255,255,255,0.06));
+            border-radius: var(--radius, 1.2rem);
+            padding: 1rem 1.2rem;
+            margin-bottom: 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .table-info-card .info-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-muted, #9ca3af);
+            font-size: 0.85rem;
+        }
+        .table-info-card .info-item strong { color: var(--text-main, #e5e7eb); }
+        .data-viewer-wrapper {
+            background: var(--bg-card, #1a1a2e);
+            border: 1px solid var(--border, rgba(255,255,255,0.06));
+            border-radius: var(--radius, 1.2rem);
+            padding: 1.2rem;
+            box-shadow: var(--shadow, 0 8px 32px rgba(0,0,0,0.4));
+        }
+        .loading-overlay {
+            display: none;
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+            border-radius: var(--radius, 1.2rem);
+            z-index: 10;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .loading-overlay.show { display: flex; }
+        .loading-overlay i { font-size: 2.5rem; color: #a78bfa; }
+        .loading-overlay span { color: #fff; font-weight: 500; }
+        .table-wrapper { position: relative; }
+        .pdf-export-content { padding: 1rem; }
+        .pdf-export-content table { width: 100%; border-collapse: collapse; font-size: 12px; direction: rtl; }
+        .pdf-export-content table th, .pdf-export-content table td {
+            border: 1px solid #ddd;
+            padding: 6px 8px;
+            text-align: right;
+        }
+        .pdf-export-content table th { background: #f0f0f0; font-weight: 600; }
+        .pdf-export-content .pdf-header { text-align: center; margin-bottom: 1rem; }
+        .pdf-export-content .pdf-header h4 { margin: 0; color: #333; }
+        .pdf-export-content .pdf-header p { margin: 0; color: #666; font-size: 12px; }
+        @media print {
+            .no-print { display: none !important; }
+            .data-viewer-wrapper { box-shadow: none !important; border: 1px solid #ccc !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- القائمة الجانبية -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon"><i class="fas fa-hand-holding-heart"></i></div>
+            <div class="brand-text">
+                <h3>نظام <span>الشوكاني</span></h3>
+                <span class="brand-sub">إدارة الأيتام</span>
+            </div>
+        </div>
+        <div class="nav-group-title">الرئيسية</div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a href="/dashboard" class="nav-link"><i class="fas fa-th-large"></i><span>لوحة التحكم</span></a></li>
+            <li class="nav-item"><a href="/orphans" class="nav-link"><i class="fas fa-child"></i><span>الأيتام</span></a></li>
+            <li class="nav-item"><a href="/families" class="nav-link"><i class="fas fa-users"></i><span>الأسر</span></a></li>
+            <li class="nav-item"><a href="/sponsorships" class="nav-link"><i class="fas fa-hand-holding-usd"></i><span>الكفالات</span></a></li>
+            <li class="nav-item"><a href="/sponsors" class="nav-link"><i class="fas fa-building"></i><span>الجهات الداعمة</span></a></li>
+        </ul>
+        <div class="nav-group-title">الخدمات</div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a href="/aid" class="nav-link"><i class="fas fa-gift"></i><span>المساعدات</span></a></li>
+            <li class="nav-item"><a href="/clothing" class="nav-link"><i class="fas fa-tshirt"></i><span>الكسوة</span></a></li>
+            <li class="nav-item"><a href="/documents" class="nav-link"><i class="fas fa-file-alt"></i><span>الوثائق</span></a></li>
+        </ul>
+        <div class="nav-group-title">التقارير والإدارة</div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a href="/reports" class="nav-link"><i class="fas fa-chart-bar"></i><span>التقارير</span></a></li>
+            <li class="nav-item"><a href="/logs" class="nav-link"><i class="fas fa-history"></i><span>سجل العمليات</span></a></li>
+            <li class="nav-item"><a href="/notifications" class="nav-link"><i class="fas fa-bell"></i><span>التنبيهات</span></a></li>
+            <li class="nav-item"><a href="/backups" class="nav-link"><i class="fas fa-database"></i><span>النسخ الاحتياطي</span></a></li>
+            <li class="nav-item"><a href="/users" class="nav-link"><i class="fas fa-user-cog"></i><span>المستخدمين</span></a></li>
+            <li class="nav-item"><a href="/settings" class="nav-link"><i class="fas fa-cog"></i><span>الإعدادات</span></a></li>
+            <li class="nav-item"><a href="/data-viewer" class="nav-link active"><i class="fas fa-table"></i><span>عرض البيانات</span></a></li>
+        </ul>
+        <div class="nav-group-title">أخرى</div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a href="/import-excel" class="nav-link"><i class="fas fa-file-import"></i><span>استيراد Excel</span></a></li>
+            <li class="nav-item"><a href="#" class="nav-link logout-link" id="logoutLink"><i class="fas fa-sign-out-alt"></i><span>تسجيل الخروج</span></a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <span>© 2026 الشوكاني</span>
+            <span>الإصدار 2.1.0</span>
+        </div>
+    </nav>
+
+    <!-- المحتوى الرئيسي -->
+    <div class="main-content">
+        <nav class="navbar-top">
+            <div class="navbar-left">
+                <button class="toggle-sidebar" id="toggleSidebarBtn"><i class="fas fa-bars"></i></button>
+                <div class="navbar-breadcrumb"><i class="fas fa-home"></i> / <span>عرض البيانات</span></div>
+            </div>
+            <div class="navbar-right">
+                <button class="nav-icon-btn" id="notifBell"><i class="fas fa-bell"></i><span class="notif-badge" id="notifBadge">0</span></button>
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">م</div>
+                    <div class="user-name-wrapper">
+                        <span class="user-name" id="userName">مدير النظام</span>
+                        <span class="user-role" id="userRole">مدير</span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="page-content">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                <h5 class="mb-0"><i class="fas fa-table text-primary"></i> عرض وتصدير البيانات</h5>
+                <div class="export-buttons">
+                    <button class="btn btn-success btn-sm" id="exportExcelBtn"><i class="fas fa-file-excel"></i> تصدير Excel</button>
+                    <button class="btn btn-danger btn-sm" id="exportPdfBtn"><i class="fas fa-file-pdf"></i> تصدير PDF</button>
+                    <button class="btn btn-outline-secondary btn-sm" id="refreshDataBtn"><i class="fas fa-sync"></i> تحديث</button>
+                </div>
+            </div>
+
+            <div class="table-info-card">
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <label class="form-label mb-0" style="font-weight:600;">اختر الجدول:</label>
+                    <select class="form-select table-selector" id="tableSelector">
+                        <option value="orphans">الأيتام</option>
+                        <option value="families">الأسر</option>
+                        <option value="sponsors">الجهات الداعمة</option>
+                        <option value="sponsorships">الكفالات</option>
+                        <option value="aid">المساعدات</option>
+                        <option value="clothing">الكسوة</option>
+                        <option value="users">المستخدمين</option>
+                        <option value="backups">النسخ الاحتياطي</option>
+                        <option value="notifications">التنبيهات</option>
+                        <option value="activities">سجل العمليات</option>
+                    </select>
+                </div>
+                <div class="d-flex gap-3 flex-wrap">
+                    <span class="info-item"><i class="fas fa-list"></i> <strong id="rowCount">0</strong> سجل</span>
+                    <span class="info-item"><i class="fas fa-columns"></i> <strong id="colCount">0</strong> عمود</span>
+                </div>
+            </div>
+
+            <div class="data-viewer-wrapper">
+                <div class="table-wrapper">
+                    <div class="loading-overlay" id="loadingOverlay">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <span>جاري تحميل البيانات...</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table" id="dataTable">
+                            <thead id="dataTableHead">
+                                <tr><th>جاري التحميل...</th></tr>
+                            </thead>
+                            <tbody id="dataTableBody">
+                                <tr><td class="text-center text-muted py-3"><i class="fas fa-spinner fa-spin"></i> جاري التحميل...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== مكتبات خارجية ===== -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <script>
+        // ================================================================
+        // 1. دوال مساعدة
+        // ================================================================
+        const showToast = function(message, type = 'info') {
+            const colors = { success: '#34d399', error: '#f87171', warning: '#fbbf24', info: '#60a5fa' };
+            const color = colors[type] || colors.info;
+            let container = document.getElementById('toastContainer');
+            if (!container) {
+                container = document.createElement('div');
+                container.id = 'toastContainer';
+                container.style.cssText = 'position:fixed;bottom:20px;left:20px;z-index:9999;max-width:400px;width:100%;display:flex;flex-direction:column;gap:8px;pointer-events:none;';
+                document.body.appendChild(container);
+            }
+            const toast = document.createElement('div');
+            toast.style.cssText = `
+                background: rgba(26,26,46,0.95);
+                color: #e5e7eb;
+                padding: 12px 16px;
+                border-radius: 8px;
+                border-right: 4px solid ${color};
+                box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                font-size: 0.9rem;
+                animation: slideInUp 0.3s ease forwards;
+                direction: rtl;
+                pointer-events: auto;
+                backdrop-filter: blur(8px);
+            `;
+            toast.innerHTML = `
+                <i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'}" style="color:${color};"></i>
+                <span style="flex:1;">${message}</span>
+                <button class="toast-close" style="background:none;border:none;color:#9ca3af;cursor:pointer;font-size:1.2rem;padding:0 4px;">&times;</button>
+            `;
+            container.appendChild(toast);
+            toast.querySelector('.toast-close').addEventListener('click', function() { toast.remove(); });
+            setTimeout(() => { if (toast.parentNode) toast.remove(); }, 4000);
+            if (!document.getElementById('toastAnimations')) {
+                const s = document.createElement('style');
+                s.id = 'toastAnimations';
+                s.textContent = '@keyframes slideInUp { from { transform: translateY(100px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }';
+                document.head.appendChild(s);
+            }
+        };
+
+        // ================================================================
+        // 2. المتغيرات العامة
+        // ================================================================
+        let dataTable = null;
+        let currentTable = 'orphans';
+        let currentData = [];
+        let currentColumns = [];
+        let isDataTableReady = false;
+
+        const tableNames = {
+            'orphans': 'الأيتام',
+            'families': 'الأسر',
+            'sponsors': 'الجهات الداعمة',
+            'sponsorships': 'الكفالات',
+            'aid': 'المساعدات',
+            'clothing': 'الكسوة',
+            'users': 'المستخدمين',
+            'backups': 'النسخ الاحتياطي',
+            'notifications': 'التنبيهات',
+            'activities': 'سجل العمليات'
+        };
+
+        // ================================================================
+        // 3. جلب البيانات من API
+        // ================================================================
+        async function fetchTableData(table) {
+            const loading = document.getElementById('loadingOverlay');
+            loading.classList.add('show');
+
+            try {
+                let endpoint = '';
+                switch (table) {
+                    case 'orphans': endpoint = '/api/orphans'; break;
+                    case 'families': endpoint = '/api/families'; break;
+                    case 'sponsors': endpoint = '/api/sponsors'; break;
+                    case 'sponsorships': endpoint = '/api/sponsorships'; break;
+                    case 'aid': endpoint = '/api/aid'; break;
+                    case 'clothing': endpoint = '/api/clothing'; break;
+                    case 'users': endpoint = '/api/users'; break;
+                    case 'backups': endpoint = '/api/backups'; break;
+                    case 'notifications': endpoint = '/api/notifications'; break;
+                    case 'activities': endpoint = '/api/activities/recent?limit=200'; break;
+                    default: endpoint = '/api/orphans';
+                }
+
+                const response = await fetch(endpoint, {
+                    method: 'GET',
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const data = await response.json();
+                return data;
+            } catch (error) {
+                console.error('❌ خطأ في جلب البيانات:', error);
+                showToast('حدث خطأ في تحميل البيانات', 'error');
+                return [];
+            } finally {
+                loading.classList.remove('show');
+            }
+        }
+
+        // ================================================================
+        // 4. عرض البيانات في الجدول (مع إصلاح مشكلة DataTables)
+        // ================================================================
+        function renderTable(data, table) {
+            const tbody = document.getElementById('dataTableBody');
+            const thead = document.getElementById('dataTableHead');
+
+            // إعادة تعيين حالة DataTables
+            if (dataTable) {
+                try {
+                    dataTable.destroy();
+                } catch (e) {
+                    // تجاهل الأخطاء أثناء التدمير
+                }
+                dataTable = null;
+                isDataTableReady = false;
+            }
+
+            if (!data || data.length === 0) {
+                tbody.innerHTML = `<tr><td class="text-center text-muted py-4"><i class="fas fa-inbox fa-2x d-block mb-2 opacity-25"></i>لا توجد بيانات لعرضها</td></tr>`;
+                thead.innerHTML = `<tr><th>لا توجد بيانات</th></tr>`;
+                document.getElementById('rowCount').textContent = '0';
+                document.getElementById('colCount').textContent = '0';
+                return;
+            }
+
+            const columns = Object.keys(data[0]);
+            currentColumns = columns;
+            document.getElementById('colCount').textContent = columns.length;
+            document.getElementById('rowCount').textContent = data.length;
+
+            // بناء رأس الجدول
+            let headerHtml = '<tr>';
+            columns.forEach(col => {
+                headerHtml += `<th>${col}</th>`;
+            });
+            headerHtml += '</tr>';
+            thead.innerHTML = headerHtml;
+
+            // بناء جسم الجدول
+            let bodyHtml = '';
+            data.forEach(row => {
+                bodyHtml += '<tr>';
+                columns.forEach(col => {
+                    let value = row[col];
+                    if (value === null || value === undefined) value = '—';
+                    if (typeof value === 'object') value = JSON.stringify(value);
+                    if (typeof value === 'string' && value.match(/^\d{4}-\d{2}-\d{2}/)) {
+                        try {
+                            const d = new Date(value);
+                            if (!isNaN(d.getTime())) {
+                                value = d.toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' });
+                            }
+                        } catch(e) {}
+                    }
+                    bodyHtml += `<td>${value}</td>`;
+                });
+                bodyHtml += '</tr>';
+            });
+            tbody.innerHTML = bodyHtml;
+
+            // حفظ البيانات للتصدير
+            currentData = data;
+
+            // تهيئة DataTables من جديد (باستخدام destroy: true لتجنب الأخطاء)
+            if (typeof $ !== 'undefined' && $.fn.DataTable) {
+                try {
+                    dataTable = $(`#dataTable`).DataTable({
+                        language: {
+                            url: '//cdn.datatables.net/plug-ins/1.13.8/i18n/ar.json'
+                        },
+                        pageLength: 25,
+                        order: [[0, 'asc']],
+                        scrollX: true,
+                        autoWidth: false,
+                        destroy: true,  // <-- هذا الخيار يحل مشكلة إعادة التهيئة
+                        retrieve: false
+                    });
+                    isDataTableReady = true;
+                } catch (e) {
+                    console.warn('⚠️ فشل تهيئة DataTables:', e);
+                    // بديل بسيط: عرض الجدول بدون DataTables
+                    dataTable = null;
+                    isDataTableReady = false;
+                }
+            }
+        }
+
+        // ================================================================
+        // 5. تحميل الجدول المحدد
+        // ================================================================
+        async function loadTable(table) {
+            const data = await fetchTableData(table);
+            renderTable(data, table);
+        }
+
+        // ================================================================
+        // 6. تصدير إلى Excel
+        // ================================================================
+        function exportToExcel() {
+            if (!currentData || currentData.length === 0) {
+                showToast('لا توجد بيانات للتصدير', 'warning');
+                return;
+            }
+            try {
+                const rows = currentData.map(row => {
+                    const newRow = {};
+                    currentColumns.forEach(col => {
+                        let val = row[col];
+                        if (val === null || val === undefined) val = '';
+                        if (typeof val === 'object') val = JSON.stringify(val);
+                        newRow[col] = val;
+                    });
+                    return newRow;
+                });
+
+                const wb = XLSX.utils.book_new();
+                const ws = XLSX.utils.json_to_sheet(rows);
+                XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+                const tableName = tableNames[currentTable] || currentTable;
+                XLSX.writeFile(wb, `${tableName}.xlsx`);
+                showToast('تم تصدير البيانات بنجاح إلى Excel', 'success');
+            } catch (error) {
+                console.error('❌ خطأ في تصدير Excel:', error);
+                showToast('حدث خطأ في تصدير Excel', 'error');
+            }
+        }
+
+        // ================================================================
+        // 7. تصدير إلى PDF
+        // ================================================================
+        function exportToPdf() {
+            if (!currentData || currentData.length === 0) {
+                showToast('لا توجد بيانات للتصدير', 'warning');
+                return;
+            }
+
+            const tableName = tableNames[currentTable] || currentTable;
+            let html = `
+                <div class="pdf-export-content" id="pdfContent">
+                    <div class="pdf-header">
+                        <h4>نظام الشوكاني - ${tableName}</h4>
+                        <p>تاريخ التصدير: ${new Date().toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                        <p>إجمالي السجلات: ${currentData.length}</p>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                    `;
+            currentColumns.forEach(col => {
+                html += `<th>${col}</th>`;
+            });
+            html += `
+                            </tr>
+                        </thead>
+                        <tbody>
+                    `;
+            currentData.forEach(row => {
+                html += '<tr>';
+                currentColumns.forEach(col => {
+                    let val = row[col];
+                    if (val === null || val === undefined) val = '—';
+                    if (typeof val === 'object') val = JSON.stringify(val);
+                    html += `<td>${val}</td>`;
+                });
+                html += '</tr>';
+            });
+            html += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = html;
+            tempDiv.style.cssText = 'position:fixed;left:-9999px;top:0;width:100%;padding:1rem;background:#fff;color:#000;direction:rtl;';
+            document.body.appendChild(tempDiv);
+
+            const content = document.getElementById('pdfContent');
+            if (!content) {
+                document.body.removeChild(tempDiv);
+                showToast('حدث خطأ في تحضير التصدير', 'error');
+                return;
+            }
+
+            const opt = {
+                margin: 0.5,
+                filename: `${tableName}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true },
+                jsPDF: { unit: 'in', format: 'a4', orientation: 'landscape' }
+            };
+            html2pdf().set(opt).from(content).save()
+                .then(() => {
+                    document.body.removeChild(tempDiv);
+                    showToast('تم تصدير البيانات بنجاح إلى PDF', 'success');
+                })
+                .catch(err => {
+                    console.error('❌ خطأ في تصدير PDF:', err);
+                    document.body.removeChild(tempDiv);
+                    showToast('حدث خطأ في تصدير PDF', 'error');
+                });
+        }
+
+        // ================================================================
+        // 8. تهيئة الصفحة
+        // ================================================================
+        function initPage() {
+            const selector = document.getElementById('tableSelector');
+            // تحميل الجدول الافتراضي
+            loadTable(currentTable);
+
+            // تغيير الجدول
+            selector.addEventListener('change', function() {
+                currentTable = this.value;
+                loadTable(currentTable);
+            });
+
+            // أزرار التصدير
+            document.getElementById('exportExcelBtn').addEventListener('click', exportToExcel);
+            document.getElementById('exportPdfBtn').addEventListener('click', exportToPdf);
+
+            // تحديث البيانات
+            document.getElementById('refreshDataBtn').addEventListener('click', function() {
+                loadTable(currentTable);
+                showToast('تم تحديث البيانات', 'success');
+            });
+        }
+
+        // ================================================================
+        // 9. تنفيذ التهيئة
+        // ================================================================
+        document.addEventListener('DOMContentLoaded', initPage);
+
+        // ================================================================
+        // 10. دوال عامة للقائمة الجانبية والإشعارات
+        // ================================================================
+        document.getElementById('toggleSidebarBtn')?.addEventListener('click', function() {
+            document.getElementById('sidebar').classList.toggle('show');
+            document.getElementById('sidebarOverlay').classList.toggle('show');
+        });
+        document.getElementById('sidebarOverlay')?.addEventListener('click', function() {
+            document.getElementById('sidebar').classList.remove('show');
+            this.classList.remove('show');
+        });
+        document.getElementById('logoutLink')?.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (confirm('هل أنت متأكد من تسجيل الخروج؟')) {
+                fetch('/api/logout', { method: 'POST', credentials: 'include' }).then(() => window.location.href = '/');
+            }
+        });
+        fetch('/api/notifications/unread-count', { credentials: 'include' })
+            .then(r => r.json())
+            .then(data => {
+                const badge = document.getElementById('notifBadge');
+                if (data.count > 0) {
+                    badge.textContent = data.count > 99 ? '99+' : data.count;
+                    badge.classList.add('show');
+                }
+            }).catch(() => {});
+    </script>
+</body>
+</html>

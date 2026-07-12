@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>النسخ الاحتياطي - نظام الشوكاني</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { background:#0f0f1a; color:#e5e7eb; font-family:'Cairo',sans-serif; direction:rtl; }
+        .sidebar { position:fixed; top:0; right:0; width:280px; height:100vh; background:linear-gradient(180deg,#0f0f1a,#1a1a2e); padding:0; overflow-y:auto; z-index:1050; border-left:1px solid rgba(255,255,255,0.05); box-shadow:-4px 0 30px rgba(0,0,0,0.5); transition:transform 0.3s cubic-bezier(0.4,0,0.2,1); display:flex; flex-direction:column; }
+        .sidebar::-webkit-scrollbar { width:4px; }
+        .sidebar::-webkit-scrollbar-thumb { background:rgba(167,139,250,0.3); border-radius:4px; }
+        .sidebar-brand { display:flex; align-items:center; gap:12px; padding:24px 20px 20px; border-bottom:1px solid rgba(255,255,255,0.06); margin-bottom:8px; flex-shrink:0; }
+        .sidebar-brand .brand-icon { width:44px; height:44px; background:linear-gradient(135deg,#a78bfa,#7c3aed); border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:1.3rem; color:#fff; box-shadow:0 4px 12px rgba(167,139,250,0.3); flex-shrink:0; }
+        .sidebar-brand .brand-text h3 { font-size:1.2rem; font-weight:800; color:#fff; margin:0; }
+        .sidebar-brand .brand-text h3 span { color:#a78bfa; }
+        .sidebar-brand .brand-text .brand-sub { font-size:0.6rem; color:rgba(255,255,255,0.4); font-weight:500; letter-spacing:0.5px; text-transform:uppercase; display:block; margin-top:-2px; }
+        .sidebar .nav { flex:1; padding:0 12px 12px; }
+        .sidebar .nav-item { margin-bottom:1px; }
+        .sidebar .nav-link { display:flex; align-items:center; gap:12px; padding:10px 14px; border-radius:10px; color:rgba(255,255,255,0.55); font-weight:500; font-size:0.88rem; transition:all 0.2s ease; border-right:3px solid transparent; text-decoration:none; }
+        .sidebar .nav-link i { width:22px; font-size:1rem; text-align:center; flex-shrink:0; color:rgba(255,255,255,0.35); }
+        .sidebar .nav-link:hover { background:rgba(167,139,250,0.06); color:#fff; border-right-color:rgba(167,139,250,0.4); }
+        .sidebar .nav-link:hover i { color:#a78bfa; }
+        .sidebar .nav-link.active { background:rgba(167,139,250,0.1); color:#fff; border-right-color:#a78bfa; }
+        .sidebar .nav-link.active i { color:#a78bfa; }
+        .sidebar .nav-link.logout-link { color:rgba(248,113,113,0.7); }
+        .sidebar .nav-link.logout-link:hover { background:rgba(248,113,113,0.08); color:#f87171; border-right-color:#f87171; }
+        .sidebar .nav-link.logout-link:hover i { color:#f87171; }
+        .sidebar .nav-group-title { padding:16px 14px 6px; font-size:0.6rem; text-transform:uppercase; color:rgba(255,255,255,0.2); font-weight:700; letter-spacing:1.2px; }
+        .sidebar-footer { padding:16px 20px; border-top:1px solid rgba(255,255,255,0.05); display:flex; justify-content:space-between; font-size:0.6rem; color:rgba(255,255,255,0.2); flex-shrink:0; margin-top:auto; }
+        .navbar-top { position:sticky; top:0; z-index:1040; background:rgba(26,26,46,0.92); backdrop-filter:blur(16px); border-bottom:1px solid rgba(255,255,255,0.05); padding:0 24px; height:64px; display:flex; align-items:center; justify-content:space-between; width:100%; max-width:100vw; margin:0; box-sizing:border-box; }
+        .navbar-left { display:flex; align-items:center; gap:16px; }
+        .toggle-sidebar { width:38px; height:38px; border-radius:10px; border:1px solid rgba(255,255,255,0.08); background:rgba(255,255,255,0.03); color:rgba(255,255,255,0.7); font-size:1rem; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.2s ease; }
+        .toggle-sidebar:hover { background:rgba(167,139,250,0.12); border-color:rgba(167,139,250,0.3); color:#a78bfa; }
+        .navbar-breadcrumb { display:flex; align-items:center; gap:8px; color:rgba(255,255,255,0.5); font-size:0.85rem; font-weight:500; }
+        .navbar-breadcrumb span { color:rgba(255,255,255,0.85); font-weight:600; }
+        .navbar-right { display:flex; align-items:center; gap:16px; }
+        .nav-icon-btn { position:relative; width:38px; height:38px; border-radius:10px; border:1px solid rgba(255,255,255,0.06); background:transparent; color:rgba(255,255,255,0.6); font-size:1.1rem; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.2s ease; }
+        .nav-icon-btn:hover { background:rgba(255,255,255,0.05); color:#fff; }
+        .nav-icon-btn .notif-badge { position:absolute; top:-4px; right:-4px; background:#f87171; color:#fff; font-size:0.55rem; font-weight:700; width:18px; height:18px; border-radius:50%; display:none; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(248,113,113,0.4); }
+        .nav-icon-btn .notif-badge.show { display:flex; }
+        .user-info { display:flex; align-items:center; gap:10px; cursor:default; padding:4px 8px 4px 4px; border-radius:10px; }
+        .user-info:hover { background:rgba(255,255,255,0.03); }
+        .user-avatar { width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg,#a78bfa,#7c3aed); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.9rem; box-shadow:0 4px 12px rgba(167,139,250,0.2); flex-shrink:0; }
+        .user-name-wrapper { display:flex; flex-direction:column; line-height:1.3; }
+        .user-name { font-weight:600; color:#fff; font-size:0.85rem; }
+        .user-role { font-size:0.6rem; color:rgba(255,255,255,0.4); font-weight:500; letter-spacing:0.3px; }
+        .sidebar-overlay { position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.6); backdrop-filter:blur(4px); z-index:1045; opacity:0; visibility:hidden; transition:all 0.3s ease; }
+        .sidebar-overlay.show { opacity:1; visibility:visible; }
+        .main-content { margin-right:280px; flex:1; min-height:100vh; display:flex; flex-direction:column; transition:margin-right 0.4s cubic-bezier(0.25,0.8,0.25,1); width:calc(100% - 280px); }
+        .page-content { padding:1.5rem; flex:1; }
+        @media (max-width:992px) { .sidebar { transform:translateX(100%); } .sidebar.show { transform:translateX(0); } .main-content { margin-right:0; width:100%; } .navbar-top { padding:0 16px; } .page-content { padding:1rem; } }
+        @media (max-width:576px) { .user-name-wrapper { display:none; } }
+
+        .quick-stats { display:flex; gap:1.5rem; flex-wrap:wrap; margin-top:1.2rem; padding:0.6rem 1.2rem; background:#1a1a2e; border-radius:1.2rem; border:1px solid rgba(255,255,255,0.06); }
+        .quick-stats .stat-item { display:flex; align-items:center; gap:0.4rem; }
+        .quick-stats .stat-item .number { font-weight:700; font-size:1rem; color:#fff; }
+        .quick-stats .stat-item .label { font-size:0.65rem; color:#9ca3af; }
+        .filter-row { display:flex; gap:0.6rem; flex-wrap:wrap; background:#1a1a2e; padding:0.7rem 1.2rem; border-radius:1.2rem; border:1px solid rgba(255,255,255,0.06); margin-bottom:1.2rem; align-items:center; }
+        .filter-row .form-control, .filter-row .form-select { min-width:120px; height:38px; flex:0 1 auto; background:#12122a; border:1.5px solid rgba(255,255,255,0.06); color:#e5e7eb; border-radius:0.6rem; padding:0.4rem 0.8rem; font-size:0.85rem; }
+        .filter-row .form-control:focus, .filter-row .form-select:focus { border-color:#a78bfa; box-shadow:0 0 0 0.2rem rgba(167,139,250,0.15); }
+        .filter-row .form-control.flex-grow-1 { flex:1 1 200px; }
+        .table-wrapper { background:#1a1a2e; border-radius:1.2rem; border:1px solid rgba(255,255,255,0.06); overflow:hidden; }
+        .table { margin-bottom:0; color:#e5e7eb; font-size:0.85rem; width:100%; border-collapse:collapse; }
+        .table thead th { background:rgba(255,255,255,0.02); color:#9ca3af; border-bottom:1px solid rgba(255,255,255,0.06); font-weight:600; font-size:0.65rem; text-transform:uppercase; letter-spacing:0.5px; padding:0.6rem 0.8rem; text-align:right; white-space:nowrap; }
+        .table tbody td { padding:0.5rem 0.8rem; vertical-align:middle; border-bottom:1px solid rgba(255,255,255,0.04); font-size:0.8rem; }
+        .table tbody tr:hover { background:rgba(255,255,255,0.02); }
+        .badge-status { display:inline-block; padding:0.2rem 0.6rem; border-radius:9999px; font-size:0.65rem; font-weight:600; white-space:nowrap; }
+        .badge-active { background:rgba(52,211,153,0.15); color:#34d399; }
+        .badge-inactive { background:rgba(248,113,113,0.15); color:#f87171; }
+        .badge-success { background:rgba(52,211,153,0.15); color:#34d399; }
+        .badge-danger { background:rgba(248,113,113,0.15); color:#f87171; }
+        .badge-info { background:rgba(96,165,250,0.15); color:#60a5fa; }
+        .badge-secondary { background:rgba(156,163,175,0.15); color:#9ca3af; }
+        .btn-gold { background:linear-gradient(135deg,#a78bfa,#7c3aed); color:#fff; box-shadow:0 4px 16px rgba(167,139,250,0.2); border:none; padding:0.4rem 1.2rem; border-radius:0.6rem; font-weight:500; font-size:0.85rem; transition:all 0.3s ease; }
+        .btn-gold:hover { transform:translateY(-2px); box-shadow:0 8px 32px rgba(167,139,250,0.35); color:#fff; }
+        .btn-outline-secondary { background:transparent; border:1px solid rgba(255,255,255,0.06); color:#9ca3af; padding:0.4rem 1.2rem; border-radius:0.6rem; font-weight:500; font-size:0.85rem; transition:all 0.2s ease; }
+        .btn-outline-secondary:hover { border-color:#a78bfa; color:#fff; background:rgba(167,139,250,0.05); }
+        .btn-outline-success { color:#34d399; border:1px solid rgba(52,211,153,0.2); background:transparent; padding:0.15rem 0.4rem; border-radius:0.6rem; font-size:0.7rem; }
+        .btn-outline-success:hover { background:rgba(52,211,153,0.1); border-color:#34d399; }
+        .btn-outline-danger { color:#f87171; border:1px solid rgba(248,113,113,0.2); background:transparent; padding:0.15rem 0.4rem; border-radius:0.6rem; font-size:0.7rem; }
+        .btn-outline-danger:hover { background:rgba(248,113,113,0.1); border-color:#f87171; }
+        .btn-outline-primary { color:#a78bfa; border:1px solid rgba(167,139,250,0.2); background:transparent; padding:0.15rem 0.4rem; border-radius:0.6rem; font-size:0.7rem; }
+        .btn-outline-primary:hover { background:rgba(167,139,250,0.1); border-color:#a78bfa; }
+        .btn-group .btn { padding:0.15rem 0.4rem; font-size:0.7rem; border-radius:0.6rem; min-width:28px; min-height:28px; display:inline-flex; align-items:center; justify-content:center; }
+        .modal-content { background:#1a1a2e; color:#e5e7eb; border:1px solid rgba(255,255,255,0.06); border-radius:1.2rem; }
+        .modal-header { border-bottom:1px solid rgba(255,255,255,0.06); padding:1rem 1.5rem; }
+        .modal-footer { border-top:1px solid rgba(255,255,255,0.06); padding:1rem 1.5rem; }
+        .modal-title { color:#fff; font-weight:700; }
+        .form-control, .form-select { background:#12122a; border:1.5px solid rgba(255,255,255,0.06); color:#e5e7eb; border-radius:0.6rem; padding:0.5rem 0.8rem; font-size:0.9rem; }
+        .form-control:focus, .form-select:focus { border-color:#a78bfa; box-shadow:0 0 0 0.2rem rgba(167,139,250,0.15); }
+        .form-label { font-weight:600; color:#e5e7eb; font-size:0.85rem; margin-bottom:0.3rem; }
+        .status-dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-left:0.5rem; }
+        .status-dot.active { background:#34d399; }
+        .status-dot.inactive { background:#f87171; }
+        .status-dot.pulse { animation:pulse 1.5s ease-in-out infinite; }
+        @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.3; } }
+        .progress { background:#12122a; border-radius:0.6rem; height:6px; }
+        .progress-bar { background:linear-gradient(135deg,#a78bfa,#7c3aed); }
+        .backup-progress-text { font-size:0.8rem; color:#9ca3af; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- القائمة الجانبية -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon"><i class="fas fa-hand-holding-heart"></i></div>
+            <div class="brand-text">
+                <h3>نظام <span>الشوكاني</span></h3>
+                <span class="brand-sub">إدارة الأيتام</span>
+            </div>
+        </div>
+        <div class="nav-group-title">الرئيسية</div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a href="/dashboard" class="nav-link"><i class="fas fa-th-large"></i><span>لوحة التحكم</span></a></li>
+            <li class="nav-item"><a href="/orphans" class="nav-link"><i class="fas fa-child"></i><span>الأيتام</span></a></li>
+            <li class="nav-item"><a href="/families" class="nav-link"><i class="fas fa-users"></i><span>الأسر</span></a></li>
+            <li class="nav-item"><a href="/sponsorships" class="nav-link"><i class="fas fa-hand-holding-usd"></i><span>الكفالات</span></a></li>
+            <li class="nav-item"><a href="/sponsors" class="nav-link"><i class="fas fa-building"></i><span>الجهات الداعمة</span></a></li>
+        </ul>
+        <div class="nav-group-title">الخدمات</div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a href="/aid" class="nav-link"><i class="fas fa-gift"></i><span>المساعدات</span></a></li>
+            <li class="nav-item"><a href="/clothing" class="nav-link"><i class="fas fa-tshirt"></i><span>الكسوة</span></a></li>
+            <li class="nav-item"><a href="/documents" class="nav-link"><i class="fas fa-file-alt"></i><span>الوثائق</span></a></li>
+        </ul>
+        <div class="nav-group-title">التقارير والإدارة</div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a href="/reports" class="nav-link"><i class="fas fa-chart-bar"></i><span>التقارير</span></a></li>
+            <li class="nav-item"><a href="/logs" class="nav-link"><i class="fas fa-history"></i><span>سجل العمليات</span></a></li>
+            <li class="nav-item"><a href="/notifications" class="nav-link"><i class="fas fa-bell"></i><span>التنبيهات</span></a></li>
+            <li class="nav-item"><a href="/backups" class="nav-link active"><i class="fas fa-database"></i><span>النسخ الاحتياطي</span></a></li>
+            <li class="nav-item"><a href="/users" class="nav-link"><i class="fas fa-user-cog"></i><span>المستخدمين</span></a></li>
+            <li class="nav-item"><a href="/settings" class="nav-link"><i class="fas fa-cog"></i><span>الإعدادات</span></a></li>
+        </ul>
+        <div class="nav-group-title">أخرى</div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a href="/import-excel" class="nav-link"><i class="fas fa-file-import"></i><span>استيراد Excel</span></a></li>
+            <li class="nav-item"><a href="#" class="nav-link logout-link" id="logoutLink"><i class="fas fa-sign-out-alt"></i><span>تسجيل الخروج</span></a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <span>© 2026 الشوكاني</span>
+            <span>الإصدار 2.1.0</span>
+        </div>
+    </nav>
+
+    <!-- المحتوى الرئيسي -->
+    <div class="main-content">
+        <nav class="navbar-top">
+            <div class="navbar-left">
+                <button class="toggle-sidebar" id="toggleSidebarBtn"><i class="fas fa-bars"></i></button>
+                <div class="navbar-breadcrumb"><i class="fas fa-home"></i> / <span>النسخ الاحتياطي</span></div>
+            </div>
+            <div class="navbar-right">
+                <button class="nav-icon-btn" id="notifBell"><i class="fas fa-bell"></i><span class="notif-badge" id="notifBadge">0</span></button>
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">م</div>
+                    <div class="user-name-wrapper">
+                        <span class="user-name" id="userName">مدير النظام</span>
+                        <span class="user-role" id="userRole">مدير</span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="page-content">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                <h5 class="mb-0"><i class="fas fa-database text-primary"></i> النسخ الاحتياطي</h5>
+                <div class="action-buttons d-flex gap-2 flex-wrap">
+                    <button class="btn btn-gold btn-sm" id="createBackupBtn"><i class="fas fa-plus"></i> إنشاء نسخة</button>
+                    <button class="btn btn-outline-secondary btn-sm" id="scheduleToggleBtn"><i class="fas fa-clock"></i> تفعيل الجدولة</button>
+                    <button class="btn btn-outline-secondary btn-sm" id="refreshBackupsBtn"><i class="fas fa-sync"></i> تحديث</button>
+                </div>
+            </div>
+
+            <div class="quick-stats">
+                <div class="stat-item"><span class="number" id="statTotal">0</span> <span class="label">الإجمالي</span></div>
+                <div class="stat-item"><span class="number" id="statManual">0</span> <span class="label">يدوي</span></div>
+                <div class="stat-item"><span class="number" id="statAuto">0</span> <span class="label">آلي</span></div>
+                <div class="stat-item"><span class="number" id="statTotalSize">0</span> <span class="label">الحجم الكلي</span></div>
+                <div class="stat-item">
+                    <span class="status-dot inactive" id="scheduleDot"></span>
+                    <span class="label" id="scheduleStatus">غير مفعلة</span>
+                </div>
+            </div>
+
+            <!-- شريط التقدم -->
+            <div class="mb-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="backup-progress-text" id="backupProgressText">في انتظار...</span>
+                    <span class="backup-progress-text" id="backupProgressPercent">0%</span>
+                </div>
+                <div class="progress">
+                    <div class="progress-bar" id="backupProgress" style="width:0%"></div>
+                </div>
+            </div>
+
+            <div class="filter-row">
+                <input type="text" class="form-control flex-grow-1" id="searchBackups" placeholder="بحث باسم الملف...">
+                <select class="form-select" id="filterBackupType">
+                    <option value="">جميع الأنواع</option>
+                    <option value="يدوي">يدوي</option>
+                    <option value="آلي">آلي</option>
+                </select>
+                <input type="date" class="form-control" id="filterDateFrom" placeholder="من">
+                <input type="date" class="form-control" id="filterDateTo" placeholder="إلى">
+                <button class="btn btn-outline-secondary btn-sm" id="clearFiltersBtn"><i class="fas fa-times"></i> مسح</button>
+            </div>
+
+            <div class="table-wrapper">
+                <div class="table-responsive">
+                    <table class="table" id="backupsTable">
+                        <thead>
+                            <tr>
+                                <th>اسم الملف</th>
+                                <th>النوع</th>
+                                <th>التاريخ</th>
+                                <th>الحجم</th>
+                                <th>الحالة</th>
+                                <th>المنشئ</th>
+                                <th style="min-width:130px;">الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="backupsTableBody">
+                            <tr><td colspan="7" class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin"></i> جاري التحميل...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال تأكيد الاستعادة -->
+    <div class="modal fade" id="restoreConfirmModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-undo text-primary"></i> تأكيد الاستعادة</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="restoreBackupId">
+                    <p>هل أنت متأكد من استعادة النسخة الاحتياطية <strong id="restoreBackupName">غير محدد</strong>؟</p>
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        سيتم استبدال قاعدة البيانات الحالية بالنسخة المختارة. <strong>لا يمكن التراجع عن هذا الإجراء!</strong>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button class="btn btn-danger" id="restoreConfirmBtn"><i class="fas fa-undo"></i> تأكيد الاستعادة</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال إعداد الجدولة -->
+    <div class="modal fade" id="scheduleModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-clock text-primary"></i> إعداد الجدولة التلقائية</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="scheduleForm">
+                        <div class="mb-3">
+                            <label class="form-label">الفاصل الزمني</label>
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <input type="number" class="form-control" id="scheduleInterval" value="24" min="1">
+                                </div>
+                                <div class="col-6">
+                                    <select class="form-select" id="scheduleUnit">
+                                        <option value="hours">ساعات</option>
+                                        <option value="days">أيام</option>
+                                        <option value="weeks">أسابيع</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-muted small">سيتم إنشاء نسخة احتياطية تلقائياً كل الفاصل الزمني المحدد.</p>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button class="btn btn-gold" type="submit" form="scheduleForm"><i class="fas fa-check"></i> تفعيل</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+    <script>
+        // ========== دوال مساعدة ==========
+        const apiGet = async function(url) {
+            const res = await fetch(url, { method:'GET', credentials:'include', headers:{'Content-Type':'application/json'} });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.json();
+        };
+        const apiPost = async function(url, data) {
+            const res = await fetch(url, { method:'POST', credentials:'include', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.json();
+        };
+        const apiDelete = async function(url) {
+            const res = await fetch(url, { method:'DELETE', credentials:'include', headers:{'Content-Type':'application/json'} });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.json();
+        };
+        const formatNumber = function(num) {
+            if (num===undefined || num===null || isNaN(num)) return '0';
+            return Number(num).toLocaleString('ar-EG');
+        };
+        const formatDateTime = function(dateStr) {
+            if (!dateStr) return '—';
+            try { const d=new Date(dateStr); if(isNaN(d.getTime())) return dateStr; return d.toLocaleString('ar-EG',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}); } catch(e){ return dateStr; }
+        };
+        const showToast = function(message, type='info') {
+            const colors={success:'#34d399',error:'#f87171',warning:'#fbbf24',info:'#60a5fa'};
+            const color=colors[type]||colors.info;
+            let container=document.getElementById('toastContainer');
+            if(!container){ container=document.createElement('div'); container.id='toastContainer'; container.style.cssText='position:fixed;bottom:20px;left:20px;z-index:9999;max-width:400px;width:100%;display:flex;flex-direction:column;gap:8px;pointer-events:none;'; document.body.appendChild(container); }
+            const toast=document.createElement('div');
+            toast.style.cssText=`background:rgba(26,26,46,0.95);color:#e5e7eb;padding:12px 16px;border-radius:8px;border-right:4px solid ${color};box-shadow:0 8px 32px rgba(0,0,0,0.5);display:flex;align-items:center;gap:12px;font-size:0.9rem;animation:slideInUp 0.3s ease forwards;direction:rtl;pointer-events:auto;backdrop-filter:blur(8px);`;
+            toast.innerHTML=`<i class="fas ${type==='success'?'fa-check-circle':type==='error'?'fa-exclamation-circle':'fa-info-circle'}" style="color:${color};"></i><span style="flex:1;">${message}</span><button class="toast-close" style="background:none;border:none;color:#9ca3af;cursor:pointer;font-size:1.2rem;padding:0 4px;">&times;</button>`;
+            container.appendChild(toast);
+            toast.querySelector('.toast-close').addEventListener('click',function(){ toast.remove(); });
+            setTimeout(()=>{ if(toast.parentNode) toast.remove(); },4000);
+            if(!document.getElementById('toastAnimations')){ const s=document.createElement('style'); s.id='toastAnimations'; s.textContent='@keyframes slideInUp { from { transform: translateY(100px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }'; document.head.appendChild(s); }
+        };
+        const showConfirm = function(message) {
+            return new Promise((resolve) => {
+                if (confirm(message)) resolve(true);
+                else resolve(false);
+            });
+        };
+
+        // ========== دوال تنسيق خاصة ==========
+        function formatFileSize(bytes) {
+            if (!bytes || bytes === 0) return '—';
+            const sizes = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(1024));
+            return (bytes / Math.pow(1024, i)).toFixed(2) + ' ' + sizes[i];
+        }
+
+        function getBackupTypeBadge(type) {
+            if (type === 'يدوي') return '<span class="badge-status badge-info">يدوي</span>';
+            if (type === 'آلي') return '<span class="badge-status badge-success">آلي</span>';
+            return '<span class="badge-status badge-secondary">غير محدد</span>';
+        }
+
+        function getStatusBadge(status) {
+            if (status === 'صالح') return '<span class="badge-status badge-success">صالح</span>';
+            if (status === 'تالف') return '<span class="badge-status badge-danger">تالف</span>';
+            return '<span class="badge-status badge-secondary">غير محدد</span>';
+        }
+
+        // ========== backups.js مدمج ==========
+        (function() {
+            let dataTable = null;
+            const TABLE_ID = 'backupsTable';
+            const TABLE_BODY = 'backupsTableBody';
+            let scheduleInterval = null;
+            let isScheduleActive = false;
+
+            async function loadBackups() {
+                const tbody = document.getElementById(TABLE_BODY);
+                if (!tbody) return;
+                try {
+                    const search = document.getElementById('searchBackups')?.value || '';
+                    const type = document.getElementById('filterBackupType')?.value || '';
+                    const dateFrom = document.getElementById('filterDateFrom')?.value || '';
+                    const dateTo = document.getElementById('filterDateTo')?.value || '';
+                    const params = new URLSearchParams();
+                    if (search) params.append('search', search);
+                    if (type) params.append('type', type);
+                    if (dateFrom) params.append('date_from', dateFrom);
+                    if (dateTo) params.append('date_to', dateTo);
+                    const url = `/api/backups?${params.toString()}`;
+                    const backups = await apiGet(url);
+                    if (dataTable) { dataTable.destroy(); dataTable = null; }
+                    if (!backups || backups.length === 0) {
+                        tbody.innerHTML = `<tr><td colspan="7" class="text-center text-muted py-4"><i class="fas fa-inbox fa-2x d-block mb-2 opacity-25"></i>لا توجد نسخ احتياطية</td></tr>`;
+                        updateStats([]);
+                        return;
+                    }
+                    let html = '';
+                    for (const b of backups) {
+                        html += `<tr>
+                            <td>${b.file_name || '—'}</td>
+                            <td>${getBackupTypeBadge(b.backup_type)}</td>
+                            <td>${formatDateTime(b.created_at)}</td>
+                            <td>${formatFileSize(b.file_size)}</td>
+                            <td>${b.status ? getStatusBadge(b.status) : '<span class="badge-status badge-active">صالح</span>'}</td>
+                            <td>${b.created_by_name || 'مجهول'}</td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-outline-success restore-btn" data-id="${b.id}" data-name="${b.file_name}"><i class="fas fa-undo"></i></button>
+                                    <button class="btn btn-outline-primary download-btn" data-id="${b.id}"><i class="fas fa-download"></i></button>
+                                    <button class="btn btn-outline-danger delete-btn" data-id="${b.id}"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </td>
+                        </tr>`;
+                    }
+                    tbody.innerHTML = html;
+                    if (typeof $ !== 'undefined' && $.fn.DataTable) {
+                        dataTable = $(`#${TABLE_ID}`).DataTable({
+                            language: { url: '//cdn.datatables.net/plug-ins/1.13.8/i18n/ar.json' },
+                            pageLength: 25, order: [[2,'desc']],
+                            columnDefs: [{ orderable: false, targets: [6] }],
+                            drawCallback: function() { bindTableEvents(); }
+                        });
+                    } else { bindTableEvents(); }
+                    updateStats(backups);
+                } catch(e) {
+                    console.error(e);
+                    tbody.innerHTML = `<tr><td colspan="7" class="text-center text-danger py-4"><i class="fas fa-exclamation-circle fa-2x d-block mb-2"></i>حدث خطأ في تحميل البيانات<br><button class="btn btn-sm btn-outline-secondary mt-2" onclick="location.reload()"><i class="fas fa-sync"></i> إعادة المحاولة</button></td></tr>`;
+                }
+            }
+
+            function updateStats(backups) {
+                const total = backups?.length || 0;
+                let manual=0, auto=0, totalSize=0;
+                if (backups && backups.length > 0) {
+                    for (const b of backups) {
+                        if (b.backup_type === 'يدوي') manual++;
+                        else if (b.backup_type === 'آلي') auto++;
+                        totalSize += b.file_size || 0;
+                    }
+                }
+                document.getElementById('statTotal').textContent = formatNumber(total);
+                document.getElementById('statManual').textContent = formatNumber(manual);
+                document.getElementById('statAuto').textContent = formatNumber(auto);
+                document.getElementById('statTotalSize').textContent = formatFileSize(totalSize);
+            }
+
+            function bindTableEvents() {
+                document.querySelectorAll('.restore-btn').forEach(b => { b.removeEventListener('click', handleRestore); b.addEventListener('click', handleRestore); });
+                document.querySelectorAll('.download-btn').forEach(b => { b.removeEventListener('click', handleDownload); b.addEventListener('click', handleDownload); });
+                document.querySelectorAll('.delete-btn').forEach(b => { b.removeEventListener('click', handleDelete); b.addEventListener('click', handleDelete); });
+            }
+            function handleRestore(e) { const id=this.dataset.id; const name=this.dataset.name; openRestoreModal(id, name); }
+            function handleDownload(e) { const id=this.dataset.id; downloadBackup(id); }
+            async function handleDelete(e) { const id=this.dataset.id; if(await showConfirm('⚠️ هل أنت متأكد من حذف هذه النسخة الاحتياطية نهائياً؟')){ try{ const r=await apiDelete(`/api/backups/${id}`); if(r.success){ showToast('تم الحذف','success'); loadBackups(); } }catch(e){ showToast('حدث خطأ','error'); } } }
+
+            // إنشاء نسخة احتياطية
+            async function createBackup() {
+                const progressBar = document.getElementById('backupProgress');
+                const progressText = document.getElementById('backupProgressText');
+                const progressPercent = document.getElementById('backupProgressPercent');
+                try {
+                    if (progressBar) progressBar.style.width = '30%';
+                    if (progressPercent) progressPercent.textContent = '30%';
+                    if (progressText) progressText.textContent = 'جاري إنشاء النسخة الاحتياطية...';
+                    const result = await apiPost('/api/backups/create');
+                    if (progressBar) progressBar.style.width = '100%';
+                    if (progressPercent) progressPercent.textContent = '100%';
+                    if (progressText) progressText.textContent = '✅ تم الإنشاء بنجاح';
+                    if (result.success) {
+                        showToast('تم إنشاء النسخة الاحتياطية بنجاح','success');
+                        const lastBackupTime = document.getElementById('lastBackupTime');
+                        if (lastBackupTime) lastBackupTime.textContent = new Date().toLocaleString('ar-EG');
+                        loadBackups();
+                    }
+                    setTimeout(() => {
+                        if (progressBar) progressBar.style.width = '0%';
+                        if (progressPercent) progressPercent.textContent = '0%';
+                        if (progressText) progressText.textContent = 'في انتظار...';
+                    }, 3000);
+                } catch(e) {
+                    if (progressBar) progressBar.style.width = '0%';
+                    if (progressPercent) progressPercent.textContent = '0%';
+                    if (progressText) progressText.textContent = '❌ فشل الإنشاء';
+                    showToast('حدث خطأ في إنشاء النسخة الاحتياطية','error');
+                }
+            }
+
+            // استعادة نسخة
+            function openRestoreModal(id, name) {
+                document.getElementById('restoreBackupId').value = id;
+                document.getElementById('restoreBackupName').textContent = name || 'غير محدد';
+                const modal = new bootstrap.Modal(document.getElementById('restoreConfirmModal'));
+                modal.show();
+            }
+            async function confirmRestore() {
+                const id = document.getElementById('restoreBackupId').value;
+                if (!id) { showToast('حدث خطأ','error'); return; }
+                try {
+                    const result = await apiPost(`/api/backups/restore/${id}`);
+                    if (result.success) {
+                        showToast('تم استعادة النسخة الاحتياطية بنجاح','success');
+                        const modal = bootstrap.Modal.getInstance(document.getElementById('restoreConfirmModal'));
+                        if (modal) modal.hide();
+                        loadBackups();
+                        setTimeout(() => window.location.reload(), 2000);
+                    }
+                } catch(e) {
+                    showToast('حدث خطأ في استعادة النسخة','error');
+                }
+            }
+
+            // تحميل نسخة
+            async function downloadBackup(id) {
+                try {
+                    showToast('جاري تحضير الملف للتحميل...','info');
+                    window.location.href = '/api/backups/download/' + id;
+                } catch(e) {
+                    showToast('حدث خطأ في التحميل','error');
+                }
+            }
+
+            // الجدولة التلقائية
+            function resetScheduleUI() {
+                const toggleBtn = document.getElementById('scheduleToggleBtn');
+                const statusDot = document.getElementById('scheduleDot');
+                const statusText = document.getElementById('scheduleStatus');
+                if (toggleBtn) toggleBtn.innerHTML = '<i class="fas fa-clock"></i> تفعيل الجدولة';
+                if (statusDot) { statusDot.className = 'status-dot inactive'; }
+                if (statusText) statusText.textContent = 'غير مفعلة';
+                isScheduleActive = false;
+            }
+
+            function toggleSchedule() {
+                if (isScheduleActive) {
+                    if (scheduleInterval) { clearInterval(scheduleInterval); scheduleInterval = null; }
+                    resetScheduleUI();
+                    showToast('تم إيقاف الجدولة التلقائية','info');
+                } else {
+                    const modal = new bootstrap.Modal(document.getElementById('scheduleModal'));
+                    modal.show();
+                }
+            }
+
+            function startSchedule(interval, unit) {
+                let milliseconds = interval * 60 * 60 * 1000;
+                if (unit === 'days') milliseconds = interval * 24 * 60 * 60 * 1000;
+                else if (unit === 'weeks') milliseconds = interval * 7 * 24 * 60 * 60 * 1000;
+                if (scheduleInterval) { clearInterval(scheduleInterval); scheduleInterval = null; }
+                scheduleInterval = setInterval(() => createBackup(), milliseconds);
+                isScheduleActive = true;
+                const toggleBtn = document.getElementById('scheduleToggleBtn');
+                const statusDot = document.getElementById('scheduleDot');
+                const statusText = document.getElementById('scheduleStatus');
+                if (toggleBtn) toggleBtn.innerHTML = '<i class="fas fa-stop"></i> إيقاف الجدولة';
+                if (statusDot) statusDot.className = 'status-dot active pulse';
+                const unitText = unit === 'hours' ? 'ساعة' : unit === 'days' ? 'يوم' : 'أسبوع';
+                if (statusText) statusText.textContent = 'مفعلة (كل ' + interval + ' ' + unitText + ')';
+                showToast('تم تفعيل الجدولة التلقائية (كل ' + interval + ' ' + unitText + ')','success');
+            }
+
+            function handleScheduleSubmit(e) {
+                e.preventDefault();
+                const interval = parseInt(document.getElementById('scheduleInterval').value) || 24;
+                const unit = document.getElementById('scheduleUnit').value || 'hours';
+                if (interval < 1) { showToast('الفاصل الزمني يجب أن يكون 1 على الأقل','error'); return; }
+                const modal = bootstrap.Modal.getInstance(document.getElementById('scheduleModal'));
+                if (modal) modal.hide();
+                startSchedule(interval, unit);
+            }
+
+            function setupFilters() {
+                ['searchBackups','filterBackupType','filterDateFrom','filterDateTo'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if(el) { el.addEventListener('change', loadBackups); el.addEventListener('keyup', function(e){ if(e.key==='Enter') loadBackups(); }); }
+                });
+                document.getElementById('clearFiltersBtn')?.addEventListener('click', function(){
+                    document.getElementById('searchBackups').value='';
+                    document.getElementById('filterBackupType').value='';
+                    document.getElementById('filterDateFrom').value='';
+                    document.getElementById('filterDateTo').value='';
+                    loadBackups();
+                });
+            }
+
+            function setupActions() {
+                document.getElementById('createBackupBtn')?.addEventListener('click', createBackup);
+                document.getElementById('refreshBackupsBtn')?.addEventListener('click', function(){ loadBackups(); showToast('تم التحديث','success'); });
+                document.getElementById('scheduleToggleBtn')?.addEventListener('click', toggleSchedule);
+                document.getElementById('scheduleForm')?.addEventListener('submit', handleScheduleSubmit);
+                document.getElementById('restoreConfirmBtn')?.addEventListener('click', confirmRestore);
+            }
+
+            function init() {
+                if (!document.getElementById(TABLE_ID)) return;
+                loadBackups();
+                setupFilters();
+                setupActions();
+                resetScheduleUI();
+            }
+            document.addEventListener('DOMContentLoaded', init);
+            window.backups = { loadBackups, createBackup, confirmRestore, downloadBackup, toggleSchedule, startSchedule };
+        })();
+
+        // ========== دوال عامة ==========
+        document.getElementById('toggleSidebarBtn')?.addEventListener('click', function() {
+            document.getElementById('sidebar').classList.toggle('show');
+            document.getElementById('sidebarOverlay').classList.toggle('show');
+        });
+        document.getElementById('sidebarOverlay')?.addEventListener('click', function() {
+            document.getElementById('sidebar').classList.remove('show');
+            this.classList.remove('show');
+        });
+        document.getElementById('logoutLink')?.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (confirm('هل أنت متأكد من تسجيل الخروج؟')) {
+                fetch('/api/logout', { method:'POST', credentials:'include' }).then(() => window.location.href='/');
+            }
+        });
+        fetch('/api/notifications/unread-count', { credentials:'include' })
+            .then(r => r.json())
+            .then(data => {
+                const badge = document.getElementById('notifBadge');
+                if (data.count > 0) { badge.textContent = data.count > 99 ? '99+' : data.count; badge.classList.add('show'); }
+            }).catch(()=>{});
+    </script>
+</body>
+</html>

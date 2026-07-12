@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم - نظام الشوكاني</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/navbar.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        .wrapper{display:flex;min-height:100vh}
+        .main-content{margin-right:280px;flex:1;min-height:100vh;display:flex;flex-direction:column;transition:margin-right .4s cubic-bezier(.25,.8,.25,1);width:calc(100% - 280px)}
+        .page-content{padding:28px 32px 40px;flex:1}
+        .welcome-card{position:relative;overflow:hidden;background:linear-gradient(135deg,#0B4F4A,#10685F);border-radius:1.2rem;padding:28px 34px;color:#fff;margin-bottom:24px;border:1px solid rgba(255,255,255,.06);box-shadow:0 8px 32px rgba(0,0,0,.4)}
+        .welcome-card h2{font-weight:800;font-size:1.6rem;margin-bottom:4px}
+        .welcome-card p{opacity:.85;font-size:1rem}
+        .welcome-card .deepseek-highlight{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:6px 16px;background:rgba(255,255,255,.08);border:1px solid rgba(228,199,122,.25);border-radius:999px;font-size:.85rem;font-weight:600;backdrop-filter:blur(4px)}
+        .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin-bottom:24px}
+        .stat-card{background:#1a1a2e;border-radius:1.2rem;padding:16px 14px;border:1px solid rgba(255,255,255,.06);text-align:center;transition:all .3s;position:relative;overflow:hidden}
+        .stat-card:hover{transform:translateY(-4px);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+        .stat-card .stat-number{font-size:1.9rem;font-weight:700;color:#fff;line-height:1.2}
+        .stat-card .stat-label{font-size:.75rem;color:#9ca3af;margin-top:4px}
+        .stat-card .stat-category-badge{display:inline-block;font-size:.5rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;background:rgba(255,255,255,.04);color:#9ca3af;padding:2px 10px;border-radius:999px;margin-top:6px;border:1px solid rgba(255,255,255,.06)}
+        .stat-primary .stat-number{color:#a78bfa}
+        .stat-success .stat-number{color:#34d399}
+        .stat-warning .stat-number{color:#fbbf24}
+        .stat-danger .stat-number{color:#f87171}
+        .stat-info .stat-number{color:#60a5fa}
+        .stat-gold .stat-number{color:#C89B3C}
+        .stat-purple .stat-number{color:#ce93d8}
+        .quick-actions-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-bottom:24px}
+        .quick-action-btn{background:#1a1a2e;border:1px solid rgba(255,255,255,.06);border-radius:1.2rem;padding:16px 10px;text-align:center;color:#e5e7eb;transition:all .3s;text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer}
+        .quick-action-btn:hover{background:rgba(167,139,250,.06);border-color:#a78bfa;transform:translateY(-3px);color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+        .quick-action-btn i{font-size:1.5rem;color:#a78bfa}
+        .quick-action-btn:hover i{color:#C89B3C}
+        .quick-action-btn span{font-size:.7rem;font-weight:600}
+        .bottom-section{display:grid;grid-template-columns:1.4fr 1fr;gap:20px}
+        .card{background:#1a1a2e;border:1px solid rgba(255,255,255,.06);border-radius:1.2rem;overflow:hidden}
+        .card-header{padding:14px 20px;font-weight:700;color:#fff;font-size:.9rem;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.02)}
+        .card-header i{color:#C89B3C}
+        .card-body{padding:16px 20px}
+        .chart-container{height:280px}
+        .activity-feed{display:flex;flex-direction:column;gap:12px;max-height:320px;overflow-y:auto}
+        .activity-item{display:flex;align-items:flex-start;gap:12px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+        .activity-item:last-child{border-bottom:none}
+        .activity-icon{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.04);color:#C89B3C;flex-shrink:0}
+        .activity-content .title{font-weight:600;font-size:.85rem;color:#e5e7eb}
+        .activity-content .title .text-muted{color:#9ca3af;font-weight:400}
+        .activity-content .time{font-size:.7rem;color:#9ca3af}
+        .empty-state{text-align:center;padding:24px 0;color:#9ca3af}
+        .empty-state i{font-size:2rem;opacity:.3;display:block;margin-bottom:8px}
+        @media(max-width:992px){.main-content{margin-right:0;width:100%}.page-content{padding:16px}.bottom-section{grid-template-columns:1fr}}
+        @media(max-width:768px){.stats-grid{grid-template-columns:repeat(2,1fr);gap:12px}.quick-actions-grid{grid-template-columns:repeat(3,1fr);gap:10px}.welcome-card{padding:20px}.welcome-card h2{font-size:1.3rem}.card-body{padding:12px 16px}.chart-container{height:220px}}
+        @media(max-width:576px){.stats-grid{grid-template-columns:1fr 1fr;gap:10px}.stat-card{padding:12px 8px}.stat-card .stat-number{font-size:1.4rem}.quick-actions-grid{grid-template-columns:repeat(2,1fr)}.page-content{padding:12px}.welcome-card{padding:16px}.welcome-card h2{font-size:1.1rem}.welcome-card .deepseek-highlight{font-size:.75rem;padding:4px 12px}.card-header{font-size:.8rem;padding:10px 14px}}
+    </style>
+</head>
+<body>
+
+<!-- ===== القائمة الجانبية ===== -->
+<nav class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-icon"><i class="fas fa-hands-helping"></i></div>
+        <div class="brand-text">
+            <h3>نظام <span>الشوكاني</span></h3>
+            <span class="brand-sub">إدارة الأيتام والرعاية</span>
+        </div>
+    </div>
+    <ul class="nav flex-column">
+        <li class="nav-item"><a class="nav-link active" href="/dashboard"><i class="fas fa-chart-pie"></i><span>لوحة التحكم</span></a></li>
+        <li class="nav-group-title">إدارة البيانات</li>
+        <li class="nav-item"><a class="nav-link" href="/orphans"><i class="fas fa-child"></i><span>سجل الأيتام</span></a></li>
+        <li class="nav-item"><a class="nav-link" href="/families"><i class="fas fa-users"></i><span>بيانات الأسر</span></a></li>
+        <li class="nav-item"><a class="nav-link" href="/sponsorships"><i class="fas fa-hand-holding-heart"></i><span>الكفالات</span></a></li>
+        <li class="nav-item"><a class="nav-link" href="/sponsors"><i class="fas fa-hand-holding-heart"></i><span>الجهات الداعمة</span></a></li>
+        <li class="nav-item"><a class="nav-link" href="/aid"><i class="fas fa-gift"></i><span>المساعدات</span></a></li>
+        <li class="nav-item"><a class="nav-link" href="/clothing"><i class="fas fa-tshirt"></i><span>الكسوة</span></a></li>
+        <li class="nav-item"><a class="nav-link" href="/documents"><i class="fas fa-file-archive"></i><span>الوثائق</span></a></li>
+        <li class="nav-group-title">التقارير والإعدادات</li>
+        <li class="nav-item"><a class="nav-link" href="/reports"><i class="fas fa-chart-line"></i><span>التقارير</span></a></li>
+        <li class="nav-item"><a class="nav-link" href="/users"><i class="fas fa-user-shield"></i><span>المستخدمون</span></a></li>
+        <li class="nav-item"><a class="nav-link" href="/settings"><i class="fas fa-cogs"></i><span>الإعدادات</span></a></li>
+        <li class="nav-item"><a class="nav-link" href="/import-excel"><i class="fas fa-file-import"></i><span>استيراد إكسل</span></a></li>
+        <li class="nav-item"><a class="nav-link" href="/backups"><i class="fas fa-database"></i><span>النسخ الاحتياطي</span></a></li>
+        <li class="nav-item"><a class="nav-link" href="/logs"><i class="fas fa-history"></i><span>سجل العمليات</span></a></li>
+        <li class="nav-item"><a class="nav-link" href="/notifications"><i class="fas fa-bell"></i><span>التنبيهات</span></a></li>
+        <li class="nav-group-title">الحساب</li>
+        <li class="nav-item"><a class="nav-link logout-link" href="/logout" id="logoutLink"><i class="fas fa-sign-out-alt"></i><span>تسجيل الخروج</span></a></li>
+    </ul>
+    <div class="sidebar-footer"><span>الإصدار 2.0.0</span><span>© 2026 الشوكاني</span></div>
+</nav>
+
+<!-- ===== الشريط العلوي ===== -->
+<nav class="navbar-top" id="navbarTop">
+    <div class="navbar-left">
+        <button class="toggle-sidebar" id="toggleSidebar"><i class="fas fa-bars"></i></button>
+        <div class="navbar-breadcrumb"><i class="fas fa-home"></i><span id="pageTitle">لوحة التحكم</span></div>
+    </div>
+    <div class="navbar-right">
+        <button class="nav-icon-btn" id="notifBtn"><i class="fas fa-bell"></i><span class="notif-badge" id="notifBadge">0</span></button>
+        <div class="user-info">
+            <div class="user-avatar" id="userAvatar">م</div>
+            <div class="user-name-wrapper">
+                <span class="user-name" id="userName">مدير النظام</span>
+                <span class="user-role" id="userRole">صلاحيات كاملة</span>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- ===== سكريبت القائمة ===== -->
+<script>
+(function(){
+"use strict";
+function setPageTitle(){var t=document.getElementById("pageTitle");if(!t)return;var p=window.location.pathname;var m={"/dashboard":"لوحة التحكم","/orphans":"سجل الأيتام","/orphan-form":"إضافة/تعديل يتيم","/orphan-print":"طباعة يتيم","/families":"بيانات الأسر","/sponsorships":"الكفالات","/sponsors":"الجهات الداعمة","/aid":"المساعدات","/clothing":"الكسوة","/documents":"الوثائق","/reports":"التقارير","/settings":"الإعدادات","/users":"المستخدمون","/logs":"سجل العمليات","/notifications":"التنبيهات","/backups":"النسخ الاحتياطي","/import-excel":"استيراد إكسل"};for(var k in m){if(p===k||p.startsWith(k)){t.textContent=m[k];return}}t.textContent=p.replace(/^\/+/,"")||"لوحة التحكم"}
+async function loadUser(){try{var r=await fetch("/api/session",{credentials:"include"});if(r.ok){var d=await r.json();if(d.loggedIn){var n=document.getElementById("userName");if(n)n.textContent=d.fullName||d.username||"مدير النظام";var a=document.getElementById("userAvatar");if(a)a.textContent=(d.fullName||d.username||"م").charAt(0);var rl=document.getElementById("userRole");if(rl){var roles={1:"مدير",2:"مشرف",3:"مستخدم",4:"زائر"};rl.textContent=roles[d.role_id]||"مستخدم"}}}}catch(e){}}
+async function loadNotif(){try{var r=await fetch("/api/notifications/unread-count",{credentials:"include"});if(r.ok){var d=await r.json();var b=document.getElementById("notifBadge");if(b){var c=d.count||0;b.textContent=c;b.className="notif-badge"+(c>0?" show":"")}}}catch(e){}}
+function setupToggle(){var btn=document.getElementById("toggleSidebar");var side=document.getElementById("sidebar");var ov=document.getElementById("sidebarOverlay");if(btn&&side){btn.addEventListener("click",function(e){e.stopPropagation();if(window.innerWidth<992){side.classList.toggle("show");if(ov)ov.classList.toggle("show");document.body.style.overflow=side.classList.contains("show")?"hidden":""}else{var h=side.style.transform==="translateX(100%)";side.style.transform=h?"translateX(0)":"translateX(100%)";var mc=document.getElementById("mainContent");if(mc){mc.style.marginRight=h?"280px":"0";mc.style.width=h?"calc(100% - 280px)":"100%"}}});}if(ov){ov.addEventListener("click",function(){side.classList.remove("show");ov.classList.remove("show");document.body.style.overflow=""})}window.addEventListener("resize",function(){if(window.innerWidth>=992&&side){side.classList.remove("show");if(ov)ov.classList.remove("show");document.body.style.overflow="";side.style.transform="";var mc=document.getElementById("mainContent");if(mc){mc.style.marginRight="";mc.style.width=""}}})}
+function highlight(){var cp=window.location.pathname;document.querySelectorAll(".sidebar .nav-link").forEach(function(l){var h=l.getAttribute("href");if(h){if(cp===h||(h!=="/dashboard"&&cp.startsWith(h))||(h==="/dashboard"&&(cp==="/"||cp==="/dashboard"))){l.classList.add("active")}else{l.classList.remove("active")}}})}
+function setupLogout(){var btn=document.getElementById("logoutLink");if(!btn)return;btn.addEventListener("click",function(e){e.preventDefault();if(confirm("هل أنت متأكد من تسجيل الخروج؟")){fetch("/api/logout",{method:"POST",credentials:"include"}).then(function(){window.location.href="/login"}).catch(function(){window.location.href="/login"})}})}
+function init(){setPageTitle();loadUser();loadNotif();setupToggle();highlight();setupLogout();setInterval(loadNotif,30000)}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+</script>
+
+<!-- ===== المحتوى الرئيسي ===== -->
+<div class="wrapper">
+    <div class="main-content" id="mainContent">
+        <div class="page-content">
+
+            <!-- بطاقة الترحيب -->
+            <div class="welcome-card">
+                <div class="row align-items-center">
+                    <div class="col-lg-8">
+                        <h2>مرحباً بك في نظام الشوكاني</h2>
+                        <p>المنصة المتكاملة لإدارة الأيتام والرعاية الاجتماعية</p>
+                        <div class="deepseek-highlight">
+                            <i class="fas fa-robot me-2"></i> لوحة القيادة الذكية تعمل بكفاءة 👋
+                        </div>
+                    </div>
+                    <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+                        <span class="badge bg-dark text-light p-2 px-3 rounded-pill border border-secondary shadow-sm">
+                            <i class="fas fa-calendar-alt me-2 text-primary"></i>
+                            <span id="currentDate"></span>
+                        </span>
+                        <div class="mt-2">
+                            <span class="badge bg-secondary bg-opacity-25 text-light p-2 px-3 rounded-pill border border-secondary">
+                                الإصدار 2.0.0
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- الإحصائيات -->
+            <div class="stats-grid" id="statsGrid">
+                <!-- سيتم تعبئتها بواسطة JavaScript -->
+            </div>
+
+            <!-- الأزرار السريعة -->
+            <div class="quick-actions-grid">
+                <a href="/orphan-form" class="quick-action-btn">
+                    <i class="fas fa-user-plus"></i>
+                    <span>إضافة يتيم</span>
+                </a>
+                <a href="/orphans" class="quick-action-btn">
+                    <i class="fas fa-search"></i>
+                    <span>البحث عن يتيم</span>
+                </a>
+                <a href="/reports" class="quick-action-btn">
+                    <i class="fas fa-file-alt"></i>
+                    <span>التقارير</span>
+                </a>
+                <a href="/aid" class="quick-action-btn">
+                    <i class="fas fa-gift"></i>
+                    <span>المساعدات</span>
+                </a>
+                <a href="/clothing" class="quick-action-btn">
+                    <i class="fas fa-tshirt"></i>
+                    <span>الكسوة</span>
+                </a>
+                <a href="/sponsors" class="quick-action-btn">
+                    <i class="fas fa-hand-holding-heart"></i>
+                    <span>الجهات الداعمة</span>
+                </a>
+                <a href="/backups" class="quick-action-btn">
+                    <i class="fas fa-database"></i>
+                    <span>نسخ احتياطي</span>
+                </a>
+                <a href="/settings" class="quick-action-btn">
+                    <i class="fas fa-cog"></i>
+                    <span>الإعدادات</span>
+                </a>
+            </div>
+
+            <!-- القسم السفلي -->
+            <div class="bottom-section">
+
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-chart-pie"></i> توزيع الأيتام حسب الحالة
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="orphansChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-clock"></i> آخر النشاطات
+                    </div>
+                    <div class="card-body">
+                        <div class="activity-feed" id="recentActivities">
+                            <div class="empty-state">
+                                <i class="fas fa-spinner fa-spin"></i>
+                                جاري التحميل...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- ===== سكريبتات الصفحة ===== -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+    // ===== التاريخ =====
+    var dateEl = document.getElementById('currentDate');
+    if(dateEl){
+        dateEl.textContent = new Date().toLocaleDateString('ar-EG', {
+            year:'numeric', month:'long', day:'numeric', weekday:'long'
+        });
+    }
+
+    // ===== الإحصائيات =====
+    async function loadStats(){
+        var container = document.getElementById('statsGrid');
+        if(!container) return;
+        try{
+            var res = await fetch('/api/advanced-stats', {credentials:'include'});
+            if(!res.ok) throw new Error('HTTP '+res.status);
+            var stats = await res.json();
+            var cards = [
+                {label:'إجمالي الأيتام', value:stats.totalOrphans||0, icon:'fa-users', color:'stat-primary', category:'نظرة عامة'},
+                {label:'أيتام الداخلي', value:stats.internalOrphans||0, icon:'fa-home', color:'stat-success', category:'نظرة عامة'},
+                {label:'أيتام الخارجي', value:stats.externalOrphans||0, icon:'fa-globe', color:'stat-info', category:'نظرة عامة'},
+                {label:'الملفات المكتملة', value:stats.completeFiles||0, icon:'fa-check-circle', color:'stat-gold', category:'الملفات'},
+                {label:'الملفات الناقصة', value:stats.incompleteFiles||0, icon:'fa-exclamation-triangle', color:'stat-warning', category:'الملفات'},
+                {label:'الخريجين', value:stats.graduates||0, icon:'fa-graduation-cap', color:'stat-purple', category:'الحالة'},
+                {label:'المفصولين', value:stats.dismissed||0, icon:'fa-times-circle', color:'stat-danger', category:'الحالة'},
+                {label:'المنسحبين (هذا العام)', value:stats.dropouts||0, icon:'fa-sign-out-alt', color:'stat-warning', category:'الحالة'},
+                {label:'الكفالات النشطة', value:stats.activeSponsorships||0, icon:'fa-hand-holding-heart', color:'stat-success', category:'الكفالات'},
+                {label:'الكفالات المتوقفة', value:stats.pausedSponsorships||0, icon:'fa-pause-circle', color:'stat-danger', category:'الكفالات'},
+                {label:'المسجلين الجدد', value:stats.newRegistrations||0, icon:'fa-user-plus', color:'stat-info', category:'نظرة عامة'}
+            ];
+            container.innerHTML = cards.map(function(c){
+                return '<div class="stat-card '+c.color+'"><div class="stat-number">'+Number(c.value).toLocaleString('ar-EG')+'</div><div class="stat-label">'+c.label+'</div><div class="stat-category-badge">'+c.category+'</div></div>';
+            }).join('');
+        }catch(e){
+            container.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:24px;color:#f87171;">حدث خطأ في تحميل الإحصائيات</div>';
+        }
+    }
+
+    // ===== النشاطات =====
+    async function loadActivities(){
+        var container = document.getElementById('recentActivities');
+        if(!container) return;
+        try{
+            var res = await fetch('/api/activities/recent?limit=8', {credentials:'include'});
+            if(!res.ok) throw new Error('HTTP '+res.status);
+            var acts = await res.json();
+            if(!acts || acts.length===0){
+                container.innerHTML = '<div class="empty-state"><i class="fas fa-inbox"></i> لا توجد نشاطات حديثة</div>';
+                return;
+            }
+            var icons = {'إضافة':'fa-plus-circle','تعديل':'fa-edit','حذف':'fa-trash-alt','تسجيل دخول':'fa-sign-in-alt','طباعة':'fa-print','تصدير':'fa-file-export','أرشفة':'fa-archive','استعادة':'fa-undo'};
+            container.innerHTML = acts.map(function(a){
+                var icon = icons[a.action] || 'fa-circle';
+                var time = a.created_at ? new Date(a.created_at).toLocaleString('ar-EG') : 'الآن';
+                var user = a.user_name || a.user_id || 'مجهول';
+                var detail = (a.table_name ? ' في '+a.table_name : '') + (a.record_id ? ' #'+a.record_id : '');
+                return '<div class="activity-item"><div class="activity-icon"><i class="fas '+icon+'"></i></div><div class="activity-content"><div class="title">'+a.action+detail+' <span class="text-muted">بواسطة '+user+'</span></div><div class="time">'+time+'</div></div></div>';
+            }).join('');
+        }catch(e){
+            container.innerHTML = '<div class="empty-state"><i class="fas fa-exclamation-circle"></i> حدث خطأ في تحميل النشاطات</div>';
+        }
+    }
+
+    // ===== المخطط =====
+    var chartInstance = null;
+    async function loadChart(){
+        try{
+            var res = await fetch('/api/chart-data', {credentials:'include'});
+            if(!res.ok) throw new Error('HTTP '+res.status);
+            var data = await res.json();
+            var ctx = document.getElementById('orphansChart');
+            if(!ctx) return;
+            if(chartInstance) { chartInstance.destroy(); chartInstance = null; }
+            var labels = data.labels || ['نشط','منقطع','منتهي'];
+            var values = data.values || [0,0,0];
+            chartInstance = new Chart(ctx, {
+                type:'doughnut',
+                data:{ labels:labels, datasets:[{ data:values, backgroundColor:['#a78bfa','#fbbf24','#34d399'], borderWidth:0, hoverOffset:12 }] },
+                options:{ responsive:true, maintainAspectRatio:false, cutout:'65%', plugins:{ legend:{ position:'bottom', rtl:true, labels:{ font:{family:'Cairo',size:12}, padding:16, usePointStyle:true, pointStyle:'circle' } }, tooltip:{ rtl:true, callbacks:{ label:function(c){ var total = c.dataset.data.reduce(function(a,b){return a+b;},0); var pct = total>0 ? Math.round((c.parsed/total)*100) : 0; return c.label+': '+c.parsed+' ('+pct+'%)'; } } } } },
+                plugins:[{ id:'centerText', beforeDraw:function(chart){ var w=chart.width, h=chart.height, c=chart.ctx; c.save(); var total = chart.data.datasets[0].data.reduce(function(a,b){return a+b;},0); c.textAlign='center'; c.textBaseline='middle'; c.font='600 22px Tajawal, sans-serif'; c.fillStyle='#e5e7eb'; c.fillText(total, w/2, h/2-6); c.font='400 12px Cairo, sans-serif'; c.fillStyle='#9ca3af'; c.fillText('إجمالي الأيتام', w/2, h/2+24); c.restore(); } }]
+            });
+        }catch(e){ console.error('خطأ في المخطط:',e); }
+    }
+
+    // ===== تشغيل =====
+    loadStats();
+    loadActivities();
+    loadChart();
+    setInterval(function(){
+        var el = document.getElementById('currentDate');
+        if(el) el.textContent = new Date().toLocaleDateString('ar-EG', {year:'numeric',month:'long',day:'numeric',weekday:'long'});
+    }, 60000);
+});
+</script>
+
+</body>
+</html>

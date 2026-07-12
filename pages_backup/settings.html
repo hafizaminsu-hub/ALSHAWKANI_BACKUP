@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>الإعدادات - نظام الشوكاني</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/navbar.css">
+    <style>
+        .settings-tabs {
+            display: flex;
+            gap: 0.3rem;
+            background: var(--bg-card);
+            padding: 0.3rem;
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .settings-tabs .tab-btn {
+            padding: 0.5rem 1.2rem;
+            border: none;
+            border-radius: var(--radius-sm);
+            background: transparent;
+            color: var(--text-muted);
+            font-weight: 500;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .settings-tabs .tab-btn:hover { color: #fff; background: rgba(255,255,255,0.03); }
+        .settings-tabs .tab-btn.active {
+            background: var(--primary-gradient);
+            color: #fff;
+            box-shadow: 0 4px 16px rgba(167,139,250,0.25);
+        }
+        .settings-card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+        .settings-card .card-title {
+            font-weight: 700;
+            color: #fff;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1.2rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .settings-card .card-title i { color: var(--primary); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .logo-upload-area {
+            border: 2px dashed var(--border-color);
+            border-radius: var(--radius);
+            padding: 2rem;
+            text-align: center;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            min-height: 160px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .logo-upload-area:hover {
+            border-color: var(--primary);
+            background: rgba(167,139,250,0.05);
+        }
+        .logo-upload-area i {
+            font-size: 2.5rem;
+            display: block;
+            margin-bottom: 0.5rem;
+            opacity: 0.5;
+        }
+        .logo-upload-area img {
+            max-width: 150px;
+            max-height: 150px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            object-fit: contain;
+        }
+        .logo-upload-area .file-input {
+            display: none;
+        }
+        .logo-upload-area .logo-preview {
+            position: relative;
+            display: inline-block;
+        }
+        .logo-upload-area .logo-preview .remove-logo {
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--danger);
+            color: #fff;
+            border: none;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .logo-upload-area .logo-preview .remove-logo:hover {
+            transform: scale(1.1);
+        }
+        .logo-upload-area .upload-status {
+            margin-top: 0.5rem;
+            font-size: 0.8rem;
+        }
+        .logo-upload-area .upload-status.success { color: var(--success); }
+        .logo-upload-area .upload-status.error { color: var(--danger); }
+
+        .btn-gold {
+            background: var(--primary-gradient);
+            color: #fff;
+            border: none;
+            padding: 0.4rem 1.2rem;
+            border-radius: var(--radius-sm);
+            font-weight: 500;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            cursor: pointer;
+        }
+        .btn-gold:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(167,139,250,0.3);
+            color: #fff;
+        }
+        .btn-outline-secondary {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 0.35rem 1rem;
+            border-radius: var(--radius-sm);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        .btn-outline-secondary:hover {
+            border-color: var(--primary);
+            color: #fff;
+        }
+        .text-danger { color: var(--danger) !important; }
+
+        @media (max-width: 768px) {
+            .settings-tabs .tab-btn { padding: 0.4rem 0.8rem; font-size: 0.75rem; }
+            .settings-card { padding: 1rem; }
+        }
+        @media (max-width: 576px) {
+            .settings-tabs { flex-direction: column; }
+            .settings-tabs .tab-btn { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="wrapper">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <div class="main-content" id="mainContent">
+        <nav class="navbar-top">
+            <button class="toggle-sidebar" id="toggleSidebar"><i class="fas fa-bars"></i></button>
+            <div class="header-actions">
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">م</div>
+                    <div class="user-name-wrapper">
+                        <span class="user-name" id="userName">مدير النظام</span>
+                        <span class="user-role" id="userRole">صلاحيات كاملة</span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="page-content">
+            <div class="page-header">
+                <h4><i class="fas fa-cogs"></i> إعدادات النظام</h4>
+                <div class="no-print">
+                    <button class="btn btn-gold" id="saveAllSettings"><i class="fas fa-save"></i> حفظ الكل</button>
+                </div>
+            </div>
+
+            <div class="settings-tabs no-print">
+                <button class="tab-btn active" data-tab="general"><i class="fas fa-building"></i> عام</button>
+                <button class="tab-btn" data-tab="institution"><i class="fas fa-university"></i> المؤسسة</button>
+                <button class="tab-btn" data-tab="paths"><i class="fas fa-folder-tree"></i> المسارات</button>
+                <button class="tab-btn" data-tab="academic"><i class="fas fa-graduation-cap"></i> العام الدراسي</button>
+                <button class="tab-btn" data-tab="backup"><i class="fas fa-database"></i> النسخ الاحتياطي</button>
+                <button class="tab-btn" data-tab="system"><i class="fas fa-info-circle"></i> النظام</button>
+            </div>
+
+            <div id="settingsContent">
+
+                <!-- ===== تبويب: عام ===== -->
+                <div class="tab-content active" id="tab-general">
+                    <div class="settings-card">
+                        <div class="card-title"><i class="fas fa-globe"></i> الإعدادات العامة</div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">اسم النظام</label>
+                                <input type="text" class="form-control" id="appName" value="نظام الشوكاني لإدارة الأيتام">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">إصدار النظام</label>
+                                <input type="text" class="form-control" id="appVersion" value="2.0.0" readonly>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">اللغة الافتراضية</label>
+                                <select class="form-select" id="defaultLanguage">
+                                    <option value="ar" selected>العربية</option>
+                                    <option value="en">English</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">المنطقة الزمنية</label>
+                                <select class="form-select" id="timezone">
+                                    <option value="Asia/Riyadh">الرياض (UTC+3)</option>
+                                    <option value="Asia/Aden">عدن (UTC+3)</option>
+                                    <option value="UTC">UTC</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">العملة الافتراضية</label>
+                                <select class="form-select" id="defaultCurrency">
+                                    <option value="YER" selected>ريال يمني (YER)</option>
+                                    <option value="SAR">ريال سعودي (SAR)</option>
+                                    <option value="USD">دولار أمريكي (USD)</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="darkMode" checked>
+                                    <label class="form-check-label" for="darkMode">الوضع الداكن</label>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="rtlMode" checked>
+                                    <label class="form-check-label" for="rtlMode">اتجاه RTL (من اليمين لليسار)</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2 mt-3">
+                            <button class="btn btn-gold" onclick="saveSettings('general')"><i class="fas fa-save"></i> حفظ</button>
+                            <button class="btn btn-outline-secondary" onclick="resetSettings('general')"><i class="fas fa-undo-alt"></i> إعادة تعيين</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== تبويب: المؤسسة ===== -->
+                <div class="tab-content" id="tab-institution">
+                    <div class="settings-card">
+                        <div class="card-title"><i class="fas fa-university"></i> بيانات المؤسسة</div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">اسم المؤسسة</label>
+                                <input type="text" class="form-control" id="institutionName" value="مؤسسة الشوكاني الخيرية">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">رقم السجل</label>
+                                <input type="text" class="form-control" id="registrationNumber" value="123456789">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">البريد الإلكتروني</label>
+                                <input type="email" class="form-control" id="institutionEmail" value="info@alshawkani.org">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">رقم الهاتف</label>
+                                <input type="text" class="form-control" id="institutionPhone" value="+967-777-111-222">
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label">العنوان</label>
+                                <input type="text" class="form-control" id="institutionAddress" value="صنعاء - اليمن">
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label">الوصف</label>
+                                <textarea class="form-control" id="institutionDescription" rows="2">مؤسسة خيرية تعنى برعاية الأيتام وتقديم الدعم الاجتماعي والتعليمي.</textarea>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2 mt-3">
+                            <button class="btn btn-gold" onclick="saveSettings('institution')"><i class="fas fa-save"></i> حفظ</button>
+                            <button class="btn btn-outline-secondary" onclick="resetSettings('institution')"><i class="fas fa-undo-alt"></i> إعادة تعيين</button>
+                        </div>
+                    </div>
+
+                    <!-- ===== قسم رفع الشعار ===== -->
+                    <div class="settings-card">
+                        <div class="card-title"><i class="fas fa-image"></i> شعار المؤسسة</div>
+                        <div class="row g-4">
+                            <div class="col-12">
+                                <div id="logoUploadContainer">
+                                    <div class="logo-upload-area" id="logoUploadArea">
+                                        <i class="fas fa-cloud-upload-alt"></i>
+                                        <span id="logoUploadText">اضغط لرفع شعار المؤسسة</span>
+                                        <input type="file" class="file-input" id="logoFileInput" accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml">
+                                        <div id="logoPreviewContainer" style="margin-top:10px;"></div>
+                                        <div id="logoStatus" class="upload-status"></div>
+                                    </div>
+                                </div>
+                                <div class="mt-2">
+                                    <button class="btn btn-gold" id="uploadLogoBtn"><i class="fas fa-upload"></i> رفع الشعار</button>
+                                    <button class="btn btn-outline-secondary" id="removeLogoBtn"><i class="fas fa-trash"></i> حذف الشعار</button>
+                                    <span class="text-muted me-2" id="logoInfo" style="font-size:0.8rem;"></span>
+                                </div>
+                                <div class="mt-2 text-muted small">
+                                    <i class="fas fa-info-circle"></i>
+                                    يدعم الصيغ: PNG, JPG, GIF, WEBP, SVG | الحجم الموصى به: 200x200 بكسل
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== تبويب: المسارات ===== -->
+                <div class="tab-content" id="tab-paths">
+                    <div class="settings-card">
+                        <div class="card-title"><i class="fas fa-folder-tree"></i> مسارات الملفات</div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">مسار حفظ الملفات</label>
+                                <input type="text" class="form-control" id="filesPath" value="./uploads">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">مسار النسخ الاحتياطية</label>
+                                <input type="text" class="form-control" id="backupPath" value="./backups">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">مسار التقارير</label>
+                                <input type="text" class="form-control" id="reportsPath" value="./reports">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">مسار الملفات المؤقتة</label>
+                                <input type="text" class="form-control" id="tempPath" value="./temp">
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2 mt-3">
+                            <button class="btn btn-gold" onclick="saveSettings('paths')"><i class="fas fa-save"></i> حفظ</button>
+                            <button class="btn btn-outline-secondary" onclick="resetSettings('paths')"><i class="fas fa-undo-alt"></i> إعادة تعيين</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== تبويب: العام الدراسي ===== -->
+                <div class="tab-content" id="tab-academic">
+                    <div class="settings-card">
+                        <div class="card-title"><i class="fas fa-graduation-cap"></i> إعدادات العام الدراسي</div>
+                        <div class="row g-3">
+                            <div class="col-md-4"><label class="form-label">العام الدراسي الحالي</label><input type="text" class="form-control" id="academicYear" value="2025-2026"></div>
+                            <div class="col-md-4"><label class="form-label">بداية العام</label><input type="date" class="form-control" id="academicStart" value="2025-09-01"></div>
+                            <div class="col-md-4"><label class="form-label">نهاية العام</label><input type="date" class="form-control" id="academicEnd" value="2026-06-30"></div>
+                        </div>
+                        <div class="d-flex gap-2 mt-3">
+                            <button class="btn btn-gold" onclick="saveSettings('academic')"><i class="fas fa-save"></i> حفظ</button>
+                            <button class="btn btn-outline-secondary" onclick="resetSettings('academic')"><i class="fas fa-undo-alt"></i> إعادة تعيين</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== تبويب: النسخ الاحتياطي ===== -->
+                <div class="tab-content" id="tab-backup">
+                    <div class="settings-card">
+                        <div class="card-title"><i class="fas fa-database"></i> إعدادات النسخ الاحتياطي</div>
+                        <div class="row g-3">
+                            <div class="col-md-4"><label class="form-label">فترة الاحتفاظ (أيام)</label><input type="number" class="form-control" id="backupRetention" value="30" min="1"></div>
+                            <div class="col-md-4"><label class="form-label">الفاصل الزمني (ساعات)</label><input type="number" class="form-control" id="backupInterval" value="24" min="1"></div>
+                            <div class="col-md-4"><label class="form-label">الحد الأقصى للنسخ</label><input type="number" class="form-control" id="backupMaxFiles" value="10" min="1"></div>
+                            <div class="col-12"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="backupCompression"><label class="form-check-label" for="backupCompression">ضغط النسخ الاحتياطية (ZIP)</label></div></div>
+                        </div>
+                        <div class="d-flex gap-2 mt-3">
+                            <button class="btn btn-gold" onclick="saveSettings('backup')"><i class="fas fa-save"></i> حفظ</button>
+                            <button class="btn btn-outline-secondary" onclick="resetSettings('backup')"><i class="fas fa-undo-alt"></i> إعادة تعيين</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== تبويب: النظام ===== -->
+                <div class="tab-content" id="tab-system">
+                    <div class="settings-card">
+                        <div class="card-title"><i class="fas fa-info-circle"></i> معلومات النظام</div>
+                        <div class="system-info-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;">
+                            <div class="system-info-item" style="background:var(--bg-input);padding:0.8rem 1rem;border-radius:0.6rem;border:1px solid var(--border-color);"><div class="label" style="font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;">إصدار النظام</div><div class="value" style="font-weight:600;color:#fff;font-size:0.9rem;">2.0.0</div></div>
+                            <div class="system-info-item" style="background:var(--bg-input);padding:0.8rem 1rem;border-radius:0.6rem;border:1px solid var(--border-color);"><div class="label" style="font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;">Node.js</div><div class="value" style="font-weight:600;color:#fff;font-size:0.9rem;" id="nodeVersion">v18.17.0</div></div>
+                            <div class="system-info-item" style="background:var(--bg-input);padding:0.8rem 1rem;border-radius:0.6rem;border:1px solid var(--border-color);"><div class="label" style="font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;">قاعدة البيانات</div><div class="value" style="font-weight:600;color:#fff;font-size:0.9rem;">SQLite 3.42.0</div></div>
+                            <div class="system-info-item" style="background:var(--bg-input);padding:0.8rem 1rem;border-radius:0.6rem;border:1px solid var(--border-color);"><div class="label" style="font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;">عدد الأيتام</div><div class="value" style="font-weight:600;color:#fff;font-size:0.9rem;" id="totalOrphans">0</div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// ============================================================
+// إدارة الشعار (Logo)
+// ============================================================
+document.addEventListener('DOMContentLoaded', function() {
+    var fileInput = document.getElementById('logoFileInput');
+    var uploadArea = document.getElementById('logoUploadArea');
+    var previewContainer = document.getElementById('logoPreviewContainer');
+    var statusEl = document.getElementById('logoStatus');
+    var uploadBtn = document.getElementById('uploadLogoBtn');
+    var removeBtn = document.getElementById('removeLogoBtn');
+    var infoEl = document.getElementById('logoInfo');
+
+    // ===== تحميل الشعار الحالي =====
+    async function loadCurrentLogo() {
+        try {
+            var response = await fetch('/api/logo', { credentials: 'include' });
+            var data = await response.json();
+            if (data.exists && data.path) {
+                previewContainer.innerHTML = '<div class="logo-preview"><img src="' + data.path + '?t=' + Date.now() + '" alt="شعار المؤسسة" style="max-width:150px;max-height:150px;border-radius:8px;border:1px solid var(--border-color);"><button class="remove-logo" id="removeLogoBtnInline" title="حذف الشعار" style="position:absolute;top:-10px;left:-10px;width:28px;height:28px;border-radius:50%;background:#f87171;color:#fff;border:none;font-size:0.8rem;cursor:pointer;display:flex;align-items:center;justify-content:center;"><i class="fas fa-times"></i></button></div>';
+                document.getElementById('removeLogoBtnInline')?.addEventListener('click', removeLogo);
+                infoEl.textContent = '✅ الشعار موجود';
+                infoEl.style.color = '#34d399';
+                uploadArea.querySelector('span').textContent = 'تغيير الشعار';
+            } else {
+                previewContainer.innerHTML = '';
+                infoEl.textContent = '⚠️ لا يوجد شعار مرفوع';
+                infoEl.style.color = '#fbbf24';
+                uploadArea.querySelector('span').textContent = 'اضغط لرفع شعار المؤسسة';
+            }
+        } catch (e) {
+            console.error('خطأ في تحميل الشعار:', e);
+        }
+    }
+
+    // ===== رفع الشعار =====
+    async function uploadLogo(file) {
+        if (!file) {
+            statusEl.textContent = '⚠️ يرجى اختيار ملف أولاً';
+            statusEl.className = 'upload-status error';
+            return;
+        }
+
+        var formData = new FormData();
+        formData.append('logo', file);
+
+        statusEl.textContent = '⏳ جاري الرفع...';
+        statusEl.className = 'upload-status';
+
+        try {
+            var response = await fetch('/api/upload-logo', {
+                method: 'POST',
+                credentials: 'include',
+                body: formData
+            });
+            var data = await response.json();
+
+            if (data.success) {
+                statusEl.textContent = '✅ تم رفع الشعار بنجاح!';
+                statusEl.className = 'upload-status success';
+                loadCurrentLogo();
+                setTimeout(function() {
+                    location.reload();
+                }, 1500);
+            } else {
+                statusEl.textContent = '❌ ' + (data.error || 'فشل رفع الشعار');
+                statusEl.className = 'upload-status error';
+            }
+        } catch (e) {
+            statusEl.textContent = '❌ حدث خطأ في الاتصال بالخادم';
+            statusEl.className = 'upload-status error';
+            console.error(e);
+        }
+    }
+
+    // ===== حذف الشعار =====
+    async function removeLogo() {
+        if (!confirm('هل أنت متأكد من حذف شعار المؤسسة؟')) return;
+
+        try {
+            var response = await fetch('/api/logo', {
+                method: 'DELETE',
+                credentials: 'include'
+            });
+            var data = await response.json();
+            if (data.success) {
+                statusEl.textContent = '✅ تم حذف الشعار';
+                statusEl.className = 'upload-status success';
+                loadCurrentLogo();
+                setTimeout(function() { location.reload(); }, 1000);
+            } else {
+                statusEl.textContent = '❌ ' + (data.error || 'فشل حذف الشعار');
+                statusEl.className = 'upload-status error';
+            }
+        } catch (e) {
+            statusEl.textContent = '❌ حدث خطأ في الاتصال بالخادم';
+            statusEl.className = 'upload-status error';
+            console.error(e);
+        }
+    }
+
+    // ===== ربط الأحداث =====
+    uploadArea.addEventListener('click', function(e) {
+        if (e.target.closest('.remove-logo')) return;
+        fileInput.click();
+    });
+
+    fileInput.addEventListener('change', function(e) {
+        var file = this.files[0];
+        if (file) {
+            var reader = new FileReader();
+            reader.onload = function(ev) {
+                previewContainer.innerHTML = '<div style="display:inline-block;position:relative;"><img src="' + ev.target.result + '" alt="معاينة الشعار" style="max-width:150px;max-height:150px;border-radius:8px;border:1px solid var(--border-color);"></div>';
+                statusEl.textContent = '📷 تم اختيار الملف: ' + file.name;
+                statusEl.className = 'upload-status';
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    uploadBtn.addEventListener('click', function() {
+        var file = fileInput.files[0];
+        uploadLogo(file);
+    });
+
+    removeBtn.addEventListener('click', removeLogo);
+
+    // ===== دوال الإعدادات العامة =====
+    window.saveSettings = function(category) {
+        alert('تم حفظ إعدادات ' + category);
+    };
+    window.resetSettings = function(category) {
+        if (confirm('هل أنت متأكد من إعادة تعيين إعدادات ' + category + '؟')) {
+            alert('تم إعادة تعيين إعدادات ' + category);
+        }
+    };
+
+    // ===== تحميل الشعار عند بدء الصفحة =====
+    loadCurrentLogo();
+
+    // ===== علامات التبويب =====
+    document.querySelectorAll('.tab-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+            document.querySelectorAll('.tab-content').forEach(function(c) { c.classList.remove('active'); });
+            this.classList.add('active');
+            document.getElementById('tab-' + this.dataset.tab).classList.add('active');
+        });
+    });
+
+    console.log('✅ صفحة الإعدادات مع رفع الشعار جاهزة');
+});
+</script>
+</body>
+</html>
